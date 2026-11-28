@@ -71,6 +71,10 @@ npx skills add testchimphq/testchimp-skills
 
 Claude Code plugin users already have the skill; they do not need this extra install.
 
+## Feature Flag Coverage (optional)
+
+Skill 2.1.0 and `@testchimp/cli` ≥ 2.0.8 add `get-feature-flag-setup-status`, `get-feature-flag-coverage` and `set-story-feature-flag-relevance` (hosted MCP exposes them too). To instrument an app, ask the agent: "Set up feature flag coverage with TestChimp for this repo" (or run `/testchimp setup feature flag coverage`). It installs `@testchimp/flags`, shows a plan first, and tells you when to connect the flag provider in TestChimp Project settings. Never paste provider credentials into chat. Test-side capture is on by default in `@testchimp/playwright` ≥ 0.4.0; set `TESTCHIMP_FLAG_ECHO=1` only in test environments.
+
 ## Verify
 
 Ask the agent: "Use TestChimp to show the QA posture for this project." It should call `get-qa-posture`.

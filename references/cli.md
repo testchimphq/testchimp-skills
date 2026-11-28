@@ -1591,6 +1591,64 @@ testchimp ask-user-question-async --workflow-execution-id 01J... --question "Whi
 
 ---
 
+## Feature Flag Coverage (CLI ≥ **2.0.8**)
+
+Per-story feature flag arm coverage. Playbooks: [`setup-feature-flag-coverage.md`](./setup-feature-flag-coverage.md) (instrument the app, verify), [`feature-flag-coverage.md`](./feature-flag-coverage.md) (read arms, close gaps). Needs a backend with the three `/api/mcp/*` endpoints below. None of these tools ever returns provider credentials; never ask the user for any.
+
+### `get-feature-flag-setup-status`
+
+**API:** `POST /api/mcp/get_feature_flag_setup_status` (read-only, no arguments)
+
+Returns (camelCase): `providerConnected`, `providerId`, `lastSyncAtMillis` and `lastSyncStatus` (`FF_SYNC_OK` \| `FF_SYNC_FAILED`), `catalogFlagCount`, `anyEvaluationsIngested`, `lastEvaluationAtMillis`, `sourcesSeen` (`FRONTEND` \| `BACKEND` \| `FORCED`, last 30 days), `observedFlagKeys`, `observedUnmappedFlagKeys` (flags seen on tests linked to no story; capped at 50), `settingsUrl` (Project settings → Integrations → Feature flags), `coverageUrl`.
+
+`BACKEND` missing usually means `TESTCHIMP_FLAG_ECHO` is off in the test environment. If the provider is not connected, give the user `settingsUrl` so an org admin connects it there.
+
+```bash
+testchimp get-feature-flag-setup-status
+```
+
+### `get-feature-flag-coverage`
+
+**API:** `POST /api/mcp/get_feature_flag_coverage` (read-only)
+
+| Flag | Maps to JSON field | Notes |
+|------|-------------------|--------|
+| `--story-ordinal-ids <csv>` | `storyOrdinalIds` | Numbers of `US-<n>`, no prefix. |
+| `--folder-path <path>` | `scopes[].folderPath` | Slash-separated plans folder (e.g. `plans/stories/checkout`). |
+| `--artifact-type <type>` | `scopes[].artifactType` | `USER_STORY_ARTIFACT` \| `SCENARIO_ARTIFACT`; requires `--folder-path`. |
+| `--scopes <json>` | `scopes` | JSON array of `FileScope`; prefer `--json-input` for nested bodies. |
+| `--branch-name <s>` | `branchName` | An unknown branch returns **HTTP 400**: retry without it. |
+| `--environment <s>` | `environment` | |
+| `--release <label>` | `release` | Same release flag as the rest of the CLI. |
+| `--window-start-millis <ms>` / `--window-end-millis <ms>` | `windowStartMillis` / `windowEndMillis` | UTC epoch millis. Default window: last 30 days. |
+| `--all-arms` | `untestedOnly: false` | Include tested arms and stories with no untested arms. Default (omit) is `untestedOnly: true`. |
+| `--max-stories <n>` | `maxStories` | Default 20, max 100. |
+
+Response: `stories[]` (`storyId`, `storyOrdinalId`, `storyTitle`, `armsCovered`, `armsTotal`, `untestedArmCount`, `linkedScenarios[]`, `flags[]` with `flagKey`, `displayName`, `kind`, `relevance`, `catalogKnown`, `archived`, and `arms[]` with `variantKey`, `status`, `inCatalog`, `rolloutPercent`, `sources`, `coveringTests[]` (`testId`, `testName`, `latestFailed`)), plus `matchingStoryCount`, `truncated`, `flagsRelevant`, `armsCovered`, `armsTotal`, `providerConnected`, `anyEvaluationsIngested`, `observedUnmappedFlagKeys`, `coverageUrl`. Arm `status`: `ARM_TESTED` \| `ARM_TESTED_FORCED` \| `ARM_UNTESTED` \| `ARM_IGNORED`. How to read and act on it: [`feature-flag-coverage.md`](./feature-flag-coverage.md).
+
+```bash
+testchimp get-feature-flag-coverage --story-ordinal-ids 12,14
+testchimp get-feature-flag-coverage --folder-path plans/stories/checkout --max-stories 50
+testchimp get-feature-flag-coverage --release 1.4.0 --all-arms
+```
+
+### `set-story-feature-flag-relevance`
+
+**API:** `POST /api/mcp/set_story_feature_flag_relevance` (mutating, idempotent)
+
+| Flag | Maps to JSON field | Notes |
+|------|-------------------|--------|
+| `--story-ordinal-id <n>` | `storyOrdinalId` | Number of `US-<n>`. One of this or `--story-id` is required. |
+| `--story-id <id>` | `storyId` | |
+| `--flag-key <key>` | `flagKey` | Required. |
+| `--state <state>` | `state` | Required: `AUTO` (remove the override) \| `PINNED` \| `EXCLUDED`. |
+
+```bash
+testchimp set-story-feature-flag-relevance --story-ordinal-id 12 --flag-key new-checkout --state PINNED
+```
+
+---
+
 ## API operations coverage (CLI ≥ **0.1.28**; observability-aware guidance ≥ **0.1.80**)
 
 OpenAPI-backed API operation coverage (same payloads as the Operations UI). Prefer **`rootFilePath`** (repo-relative OpenAPI root) as the service resource id. **TestChimp operation id** = platform ULID (`id`), distinct from OAS `operationId`.

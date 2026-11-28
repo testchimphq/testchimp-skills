@@ -12,6 +12,7 @@ At the very end of these commands (for catalog workflows, after the closing `rep
 - `/testchimp run-qa` (`run-qa`)
 - `/testchimp create release` (`create-release`)
 - `/testchimp invite team`
+- `/testchimp setup feature flag coverage` (`setup-feature-flag-coverage`)
 - `/testchimp configure execution of tests in CI`
 - `/testchimp init` (`init`, legacy)
 
