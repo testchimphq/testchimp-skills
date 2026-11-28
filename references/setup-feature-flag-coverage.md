@@ -60,7 +60,7 @@ Read the manifests (`package.json` and the lockfile in every package or workspac
 | Next.js App Router route handlers, or any `(req, res)` handler | backend (Node) | `export const GET = withFlagCollection(handler)` |
 | Python / Java / Go / other backend flag SDK | backend | **out of scope in v1**: record it in the plan, do not change it |
 
-Limits to relay when they apply: PostHog JS lookups made with `send_event: false` emit no event and are not captured; LaunchDarkly `allFlags()` is not counted.
+Limits to relay when they apply: PostHog JS lookups made with `send_event: false` emit no event and are not captured; LaunchDarkly `allFlags()` is not counted; `posthog-node` `isFeatureEnabled` on a multivariate flag does not name the served variant, so it counts no arm (`getFeatureFlag` or `evaluateFlags` do).
 
 If **no** flag SDK is found, stop: tell the user nothing to instrument, and close the workflow (`ACTION_COMPLETED`, plan records "no flag SDK detected"). Do not invent instrumentation.
 
