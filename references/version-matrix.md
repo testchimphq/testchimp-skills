@@ -2,6 +2,10 @@
 
 _Moved from the `compatibility` frontmatter field of SKILL.md (v1.0.57) so that field stays short and YAML-safe. Only change: em dashes replaced with colons._
 
+**CLI 2.0.8 (Feature Flag Coverage):** skill **2.1.0** requires **`@testchimp/cli` ≥ 2.0.8** (96 tools). Adds `get-feature-flag-setup-status`, `get-feature-flag-coverage` and `set-story-feature-flag-relevance`. Needs a backend with `POST /api/mcp/get_feature_flag_setup_status`, `/get_feature_flag_coverage` and `/set_story_feature_flag_relevance`. Hosted MCP at `mcp.testchimp.io` must ship the same tools before the floor moves.
+
+**`@testchimp/playwright` ≥ 0.4.0 (flag capture):** records feature flag arms (`FRONTEND`, `BACKEND`, `FORCED`) through the `installTestChimp` fixtures. **On by default**, no enable variable; opt-out `TESTCHIMP_DISABLE_FLAG_CAPTURE=1`. It detects mocked LaunchDarkly / PostHog / Statsig bootstrap responses as `FORCED` and exports `testchimp.flags.force(flagKey, variant)`. **0.4.0 is not yet published** (check the registry): until it is, flag capture is absent from the npm build and the `setup-feature-flag-coverage` verify step cannot pass. App side: **`@testchimp/flags`** ≥ **0.1.0** (published). Backend echo needs `TESTCHIMP_FLAG_ECHO=1` in **test environments only**.
+
 **CLI 2.0.7 (verification issues):** skill **2.0.9** requires **`@testchimp/cli` ≥ 2.0.7**: `list-tests-with-verification-issues` lists tests a reviewer flagged as not properly covering a scenario, with the note. Fix the test, then `mark-tests-for-review` returns it to review. `get-qa-posture` adds `testsWithVerificationIssuesCount`. Needs a backend with `POST /api/mcp/list_tests_with_verification_issues`.
 
 **CLI 2.0.6 (multi-project connector):** skill **2.0.8** requires **`@testchimp/cli` ≥ 2.0.6**: every hosted tool takes a `projectId` argument, `list-projects` lists the user's projects, and the CLI reads `.testchimp/creds.json` (flat; sets `TESTCHIMP_USER_ID`) before the legacy `.testchimp/mcp.json`. Needs a backend with `POST /api/mcp/list_my_projects`.

@@ -106,6 +106,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp implement` | `implement` | Implement a story/scenario or a finetuned plan file end-to-end (skill-only; no Claude Code plugin command) |
 | `/testchimp explore` (Claude Code menu: `/testchimp:explore`) | `run-explorechimp` | ExploreChimp UX analytics on SmartTest pathways |
 | `/testchimp instrument` (Claude Code menu: `/testchimp:instrument-truecoverage`) | `instrument-truecoverage` | TrueCoverage / RUM instrumentation |
+| `/testchimp setup feature flag coverage` (Claude Code menu: `/testchimp:setup-feature-flag-coverage`) | `setup-feature-flag-coverage` | Feature Flag Coverage setup: detect the flag SDK, instrument the app with `@testchimp/flags`, verify the first evaluations. Untested flag arms are then closed by `upkeep` and `run-qa` |
 | `/testchimp create tests` (Claude Code menu: `/testchimp:create-tests`) | `create-tests` | Author/update SmartTests for a scope (plans, PR, or **API operation coverage**) |
 | `/testchimp create policy` | `create-policy` | Author a `*.policy.md` for a catalog workflow (skill-only; no Claude Code plugin command) |
 
@@ -134,6 +135,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
 
 ---
+
+## What’s new in 2.1.0
+
+Skill **2.1.0** requires **`@testchimp/cli` ≥ 2.0.8**. Adds **Feature Flag Coverage**: per user story, which feature flag arms (values) your tests ran and which are untested. `/testchimp setup feature flag coverage` detects your flag SDK (LaunchDarkly, PostHog, OpenFeature; Statsig through test mocks), instruments the app with **`@testchimp/flags`** and confirms the first evaluations reach TestChimp; the provider connection stays a user step in TestChimp settings, and the agent never handles provider credentials. **`upkeep`** and **`run-qa`** then read untested arms with **`get-feature-flag-coverage`** (skipped silently until evaluations exist) and close them. CLI **2.0.8** adds **`get-feature-flag-setup-status`**, **`get-feature-flag-coverage`** and **`set-story-feature-flag-relevance`** (96 tools). Flag capture on the test side is **on by default** in **`@testchimp/playwright` ≥ 0.4.0** (opt-out `TESTCHIMP_DISABLE_FLAG_CAPTURE=1`; not yet published). The Node backend echo needs `TESTCHIMP_FLAG_ECHO=1` in **test environments only**. Non-Node backends are out of scope in v1. MCP API stays **2.0.0**.
 
 ## What’s new in 2.0.9
 
@@ -208,6 +213,8 @@ testchimp-skills/
 │   ├── run-smart-regression.md  # legacy stub → run-smart-smoke
 │   ├── run-explorechimp.md
 │   ├── instrument-truecoverage.md
+│   ├── setup-feature-flag-coverage.md
+│   ├── feature-flag-coverage.md
 │   ├── create-policy.md
 │   ├── policies-and-traceability.md
 │   ├── write-smarttests.md
@@ -374,7 +381,7 @@ Natural-language equivalents still route correctly (e.g. “Write tests for this
 
 During **`/testchimp init`**, agents keep a plugin-provided server if it is already connected. They do not write a second TestChimp entry. Full steps: **`references/init-testchimp.md`** (Workstation gate). Agents verify CLI compatibility via **Preamble checks** in **`SKILL.md`**.
 
-Policy / workflow MCP tools (skill **2.0.7** requires MCP API **2.0.0** and **`@testchimp/cli` ≥ 2.0.5**): **`get-policies`**, **`upsert-policy`**, **`list-workflow-catalog`**, **`report-agent-action`**, **`get-workflow-executions`** (`workflowId` + `latestOnly=true` for last run), **`list-issues`**, **`create-security-scan`**, **`upsert-release`** (`focusAreas`), **`get-onboarding-status`**.
+Policy / workflow MCP tools (skill **2.0.7** requires MCP API **2.0.0** and **`@testchimp/cli` ≥ 2.0.5**): **`get-policies`**, **`upsert-policy`**, **`list-workflow-catalog`**, **`report-agent-action`**, **`get-workflow-executions`** (`workflowId` + `latestOnly=true` for last run), **`list-issues`**, **`create-security-scan`**, **`upsert-release`** (`focusAreas`), **`get-onboarding-status`**. Feature Flag Coverage (skill **2.1.0**, **`@testchimp/cli` ≥ 2.0.8**): **`get-feature-flag-setup-status`**, **`get-feature-flag-coverage`**, **`set-story-feature-flag-relevance`**.
 
 ---
 

@@ -33,7 +33,7 @@ As an intelligent QA workflow executor agent, TrueCoverage is a capability you c
 
 - **Fixture authoring:** Metadata slices that reference entity fields (see dot-notation metadata keys below) at an event help write fixtures that mimic real setups (for example: users without a form of payment attempting checkout—if you emit `user.has_fop` on checkout events, you can see how often that slice appears and prioritize fixtures and tests).
 - **Covering common event sequences:** TrueCoverage APIs expose what events typically follow a given event (and frequency). Use that to find common journeys that are under-tested and author useful tests.
-- **Funnels and gaps:** Per-event analytics follow the **4Ds** (RUM-based QA strategy—full mapping in [How TrueCoverage metrics work](https://docs.testchimp.io/truecoverage/how-it-works)): **Demand**, **Duration**, **Drop-off**, **Depth**. Together they prioritize which real-user paths deserve tests beyond raw transition lists.
+- **Funnels and gaps:** Per-event analytics follow the **4Ds** (RUM-based QA strategy—full mapping in [How TrueCoverage metrics work](https://testchimp.io/docs/coverage/real-user-behaviour/how-it-works/)): **Demand**, **Duration**, **Drop-off**, **Depth**. Together they prioritize which real-user paths deserve tests beyond raw transition lists.
 
 ### Authoritative SDKs (read before implementing)
 
@@ -44,7 +44,7 @@ As an intelligent QA workflow executor agent, TrueCoverage is a capability you c
 | **Android** | **JitPack** (primary for public installs), local module, optional Maven Central | [testchimp-rum-android](https://github.com/testchimphq/testchimp-rum-android) — **§ Android** |
 | **SmartTests runner** | `@testchimp/playwright` | [playwright-testchimp-reporter](https://github.com/testchimphq/playwright-testchimp-reporter) — `installTestChimp`; mobile UI: **`use.platform`** in config ([`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md)) |
 
-**Product overview:** [TrueCoverage intro](https://docs.testchimp.io/truecoverage/intro)
+**Product overview:** [TrueCoverage intro](https://testchimp.io/docs/coverage/real-user-behaviour/intro/)
 
 ---
 
@@ -412,7 +412,7 @@ Hard rule: **do not emit identifiers** as metadata keys or values (or plan for t
 
 Also avoid **free-text** or other high-cardinality dimensions unless the product logic genuinely branches on a small bounded set of values—the platform can mark keys as high-cardinality; prefer skipping those for coverage prioritization.
 
-When in doubt, refer documentation: https://docs.testchimp.io/truecoverage/how-it-works
+When in doubt, refer documentation: https://testchimp.io/docs/coverage/real-user-behaviour/how-it-works/
 
 ### Dot-scoped metadata (entity attributes)
 
