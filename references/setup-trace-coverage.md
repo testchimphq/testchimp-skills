@@ -50,7 +50,7 @@ These names and this order match the TestChimp app's setup progress. Keep them i
 4. Call **`get-org-capabilities`**. If `TRACE_COVERAGE` is not in `capabilities[]`, stop: tell the user pathway coverage is an enterprise feature that is not enabled for their organization, change nothing, and close the workflow (`ACTION_COMPLETED`, plan note "TRACE_COVERAGE not enabled"). A free trial does not enable it.
 5. If **`get-pathway-coverage-setup-status`** is not a known tool (CLI older than the pathway release, see [`cli.md`](./cli.md) § Pathway coverage), stop and tell the user to update `@testchimp/cli`.
 
-## Phase 1 — Analyze (read-only)
+## Phase 1: Analyze (read-only)
 
 ### 1. Read the setup status and resume
 
@@ -76,19 +76,19 @@ Read-only. Record in notes for the plan:
 - **Test environments:** the environments where tests run and their origins, from `connect-to-test-env.policy.md`, the Playwright config `baseURL`, CI workflow files and Compose or Bunnyshell manifests. Separate them clearly from production.
 - **`@testchimp/playwright` version** in the SmartTests package (lockfile, not just `package.json`). Trace tagging needs a release that includes it (the reporter source has it from **0.5.0**; confirm with `npm view @testchimp/playwright version`). If the registry has no such release yet, say so in the plan: tagging cannot be verified until it is published. Specs must import `test` from the fixtures barrel that applies `installTestChimp`. Reporters and `TESTCHIMP_API_KEY` in the runner: **Preamble #4**.
 
-## Phase 2 — Plan (persisted plan file only)
+## Phase 2: Plan (persisted plan file only)
 
 Write `<MAPPED_PLANS_ROOT>/knowledge/workflow_plans/setup-trace-coverage/<workflow_execution_id>.plan.md` with frontmatter (`workflow_id`, `workflow_execution_id`, `LastRunOnCommit`, `PlanApproved: pending`, `ApprovedBy:`), then **`upsert-plans-support-file`** (blocking). One section per step, in the order above, each with rationale and a checklist, plus:
 
-1. **Status at start** — the fields read, and the step the run resumes from.
-2. **Steps 1 to 7** — for each: what the agent will edit (exact files), what the user must do, and how it will be verified. Mark steps already done.
-3. **Edits (exact)** — per file: the change, and why that file is test-only where it concerns tagging.
-4. **User steps** — the ordered list of things only the user can do (create the gateway key, run the gateway, generate the OTLP token, upload the OpenAPI files, approve bundles). No secret values anywhere in the plan.
-5. **Out of scope** — Dynatrace, mobile traffic (not stamped by the test runner), k6 tagging, anything else found.
+1. **Status at start**: the fields read, and the step the run resumes from.
+2. **Steps 1 to 7**: for each: what the agent will edit (exact files), what the user must do, and how it will be verified. Mark steps already done.
+3. **Edits (exact)**: per file: the change, and why that file is test-only where it concerns tagging.
+4. **User steps**: the ordered list of things only the user can do (create the gateway key, run the gateway, generate the OTLP token, upload the OpenAPI files, approve bundles). No secret values anywhere in the plan.
+5. **Out of scope**: Dynatrace, mobile traffic (not stamped by the test runner), k6 tagging, anything else found.
 
 Show the plan, **get explicit user approval**, set `PlanApproved: yes`, **`upsert-plans-support-file` again** (blocking), then Execute. Do not edit files before approval.
 
-## Phase 3 — Execute
+## Phase 3: Execute
 
 Do the steps in order. After each step the user says is done, **re-run `get-pathway-coverage-setup-status`** and check the field that applies. **Never mark a step done on the user's word alone when the status can check it.** Where the status cannot check it (steps 2 and 3 before the first bundle), mark it **user-confirmed, pending bundle** in the plan and confirm it from the status once the bundles arrive. Bundles are not instant: after traffic starts, the first production bundle can take about an hour, so retry later rather than concluding it failed.
 
