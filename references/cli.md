@@ -158,7 +158,7 @@ Fetch the organization's enabled **capabilities**, **`planLabel`**, trial window
 | Field | Type | Notes |
 |-------|------|-------|
 | `organizationId` | string | |
-| `capabilities` | string[] | Enabled capability names: `TRUE_COVERAGE`, `API_CONTRACT_COVERAGE`, `PERFORMANCE_TESTING`, `OBSERVABILITY`, `MEETING_BOTS`. Treat unlisted capabilities as **off**. |
+| `capabilities` | string[] | Enabled capability names: `TRUE_COVERAGE`, `API_CONTRACT_COVERAGE`, `PERFORMANCE_TESTING`, `OBSERVABILITY`, `MEETING_BOTS`, `TRACE_COVERAGE` (enterprise only, never from a trial). Treat unlisted capabilities as **off**. |
 | `planLabel` | string | Plan tier: `trial` / `indie` / `teams` / `growth` (treat case-insensitively). Bonobi uses this for role/capability onboarding. Distinct from `orgPlan` (`TEAM_PLAN` \| `INDIE_PLAN` \| `GROWTH_PLAN`) and `orgTier` (`FREE_TIER` \| `PRO_TIER`). |
 | `freeTrialActive` | boolean | When `true`, gated capabilities may still be usable under trial even if not listed — do not hard-fail solely on capability absence without also checking this flag. |
 | `freeTrialExpiryTimestampMillis` | string | Trial end, epoch millis (protobuf int64 JSON string). Present when a trial window is known. |
@@ -173,7 +173,7 @@ testchimp get-org-capabilities
 # stdout: {"organizationId":"...","capabilities":["TRUE_COVERAGE","API_CONTRACT_COVERAGE"],"planLabel":"indie","freeTrialActive":true,"freeTrialExpiryTimestampMillis":"1790000000000","trialDaysRemaining":12,"chimphandsCredits":{"remainingUsd":40,"includedUsd":50,"usedUsd":10,"onDemandEnabled":false}}
 ```
 
-**Agent rule:** Soft-gate features from **`capabilities`** plus **`freeTrialActive`**. Do **not** skip TrueCoverage / API contract / perf solely from `planLabel`. When a capability is missing **and** `freeTrialActive` is `false`, soft-skip only the gated insight/analysis (mark **N/A** + reason); never abort the surrounding workflow. Bonobi reads **`planLabel`** for indie vs role-card onboarding.
+**Agent rule:** Soft-gate features from **`capabilities`** plus **`freeTrialActive`**. Do **not** skip TrueCoverage / API contract / perf solely from `planLabel`. When a capability is missing **and** `freeTrialActive` is `false`, soft-skip only the gated insight/analysis (mark **N/A** + reason); never abort the surrounding workflow. **Exception:** `TRACE_COVERAGE` (pathway coverage) is enterprise only and ops grant it, so `freeTrialActive` never enables it: skip it whenever it is not listed. Bonobi reads **`planLabel`** for indie vs role-card onboarding.
 
 ## `ask-about-testchimp` / `ask-testchimp-question`
 
@@ -1645,6 +1645,51 @@ testchimp get-feature-flag-coverage --release 1.4.0 --all-arms
 
 ```bash
 testchimp set-story-feature-flag-relevance --story-ordinal-id 12 --flag-key new-checkout --state PINNED
+```
+
+---
+
+## Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ **2.0.9**, next release after 2.0.8)
+
+Which request paths production traffic takes through your services that no test exercises. Playbooks: [`upkeep.md`](./upkeep.md) § Pathway coverage (read gaps, close them with tests) and [`setup-trace-coverage.md`](./setup-trace-coverage.md) (set up the gateway and test tagging). Both tools need the `TRACE_COVERAGE` capability (granted by ops, never by trial); soft-skip silently without it. Neither tool returns gateway keys, API keys or OTLP tokens; never ask the user for any.
+
+### `get-pathway-coverage-setup-status`
+
+**API:** `POST /api/mcp/get_pathway_coverage_setup_status` (read-only, no arguments)
+
+Returns (camelCase): `capabilityEnabled` (when `false` nothing else is meaningful), `gateways[]` (`id`, `displayName`, `gatewayVersion`, `hostname`, `lastSeenAtMillis`, `enrolledAtMillis`, `disabled`), `lastBundleReceivedAtMillis`, `anyProdData`, `testEnvironmentsWithData`, `anyTaggedTestData` (test traffic carries execution ids, so release and story scopes work), `entrypointsSeen`, `unmatchedEntrypoints` (entrypoints that matched no OpenAPI operation in the gateway), `nextStep` (`TRACE_SETUP_ENROLL_GATEWAY` \| `TRACE_SETUP_FIRST_PROD_BUNDLE` \| `TRACE_SETUP_FIRST_TEST_BUNDLE` \| `TRACE_SETUP_TAG_TESTS` \| `TRACE_SETUP_DONE`), `nextStepHint` (one sentence to act on or relay), `coverageUrl`, `prodEnvironment`.
+
+```bash
+testchimp get-pathway-coverage-setup-status
+```
+
+### `get-pathway-coverage`
+
+**API:** `POST /api/mcp/get_pathway_coverage` (read-only)
+
+| Flag | Maps to JSON field | Notes |
+|------|-------------------|--------|
+| `--story-ordinal-ids <csv>` | `storyOrdinalIds` | `12` or `US-12`. |
+| `--folder-path <path>` | `scopes[].folderPath` | Slash-separated plans folder (e.g. `plans/stories/checkout`). |
+| `--artifact-type <type>` | `scopes[].artifactType` | `USER_STORY_ARTIFACT` \| `SCENARIO_ARTIFACT`; requires `--folder-path`. |
+| `--scopes <json>` | `scopes` | JSON array of `FileScope`; prefer `--json-input` for nested bodies. |
+| `--operation-keys <csv>` | `operationKeys` | Entrypoint operation keys from a previous result. |
+| `--prod-environment <s>` | `prodEnvironment` | Default: the project's production environment. |
+| `--test-environments <csv>` | `testEnvironments` | Default: every non-production environment with data in the window. |
+| `--prod-window-days <n>` / `--test-window-days <n>` | `prodWindowDays` / `testWindowDays` | Default 30, max 90. |
+| `--test-window-start <date>` / `--test-window-end <date>` | `testWindowStartMillis` / `testWindowEndMillis` | Set both or neither. `YYYY-MM-DD` is a UTC day. Overrides `--test-window-days`. |
+| `--release <label>` | `release` | Only executions of the release count on the test side. |
+| `--max-entrypoints <n>` | `maxEntrypoints` | Default 20 for agents, max 500. |
+| `--max-gaps <n>` | `maxGapsPerEntrypoint` | Default 10, max 200. |
+| `--include-story-view` | `includeStoryView` | Adds the per-story view. |
+
+Response: `totals` (`entrypoints`, `pathways`, `untestedPathways`, `untestedSlices`, `percentTrafficFullyTested`, `requestsPerHour`, `errorRate`), `entrypoints[]` (`operationKey`, `serviceKey`, `requestsPerHour`, `errorRate`, `p95LatencyMillis`, `pathways`, `untestedPathways`, `untestedSlices`, `percentTrafficFullyTested`, `prodTruncated`, `testTruncated`, `gapCount`, and ranked `gaps[]`), `stories[]` (only with `--include-story-view`), `scope`, `scopeExecutionCount`, `anyProdData`, `entrypointsTotal`, `entrypointsTruncated`, `coverageUrl`. A gap has `kind` (`TRACE_GAP_PATHWAY` \| `TRACE_GAP_METADATA_SLICE`), `nodePath`, `metadataKey`, `bucketLabel`, `estimatedCount`, `prodShare`, `errorRate`, `latencyFactor`, `score`, `untestedDescendants` and an `exemplar` (`operationKey`, `serviceKey`, `httpMethod`, `pathTemplate`, `path[]` of `service` / `canonicalName` / `link`, `topLabels`). Labels are reduced values; no raw request data exists. Ignored gaps are not returned. How to act on it: [`upkeep.md`](./upkeep.md) § Pathway coverage.
+
+```bash
+testchimp get-pathway-coverage --folder-path plans/stories/checkout
+testchimp get-pathway-coverage --story-ordinal-ids 12,14 --max-gaps 20
+testchimp get-pathway-coverage --operation-keys "<key from a previous result>"
+testchimp get-pathway-coverage --release 1.4.0
 ```
 
 ---
