@@ -97,13 +97,14 @@ When policy says yes (default MAJOR): nest [`upkeep.md`](./upkeep.md).
 
 ### Suite execution
 
-Responsibility: the release must have executed coverage.
+Responsibility: the release must have executed coverage **and** those results must appear on the release’s **`default`** named test run (so opening the release page shows them). Exporting env tags alone is not done.
 
 1. If CI SmartTests wiring exists → `manage-test-run` with `id` + `commitRange: FIND` → show discovered batches → `commitRange: LINK` (or explicit ids after user OK when interactive). Prefer this over a redundant local full suite when batches already cover the cut.
 2. Else:
    - `full` → nest [`execute-tests.md`](./execute-tests.md) for release scope.
    - `smart-smoke` → nest [`run-smart-smoke.md`](./run-smart-smoke.md) scoped to prior→cut.
 3. Always export on local runners: **`TESTCHIMP_RELEASE=<label>`** and **`TESTCHIMP_TEST_RUN_ID=<id>`**.
+4. **Attach gate (required after every local suite):** Collect batch invocation id(s) from reporter output (`Batch invocation view:` / batch id) and call **`manage-test-run`** with the default run `id` + those **`batchInvocationIds`** (idempotent if the reporter already linked on ingest). Then check **`get-qa-posture`** / manage-test-run summary: if the suite produced executions and the default run still has **0** pass+fail, treat suite coverage as **failed** and LINK/fix before Phase E. Do not close create-release as covered on env tags alone.
 
 ### ExploreChimp
 
@@ -134,7 +135,7 @@ Suggested static defaults when creating scans (adjust to project norms): release
 
 1. **`get-release`** `--release '<label>'` `--detail GATE`.
 2. **`get-qa-posture`**.
-3. Summarise for the user: release label/type/cut, scope, test-run status, suite coverage posture, ExploreChimp/perf/security highlights, open blockers, and next recommended action.
+3. Summarise for the user: release label/type/cut, scope, **named test run URL + pass/fail counts**, suite coverage posture, ExploreChimp/perf/security highlights, open blockers, and next recommended action.
 4. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** — `ACTION_COMPLETED` with `WORKFLOW` + `create-release`.
 5. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)). If git integration is still missing (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo, or project-init stuck on folder mapping), include that file’s **create-release-only** git nudge after the next-command line.
 
@@ -147,7 +148,7 @@ Suggested static defaults when creating scans (adjust to project norms): release
 - [ ] Project `create-release.policy.md` locked (no seed banner) before nested actions
 - [ ] Release created/updated with `gitCommitSha` + `focusAreas` (default root `plans/stories`; no per-scenario enumeration unless user asked)
 - [ ] Named test run titled `default` created on the release
-- [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + test-run env tags)
+- [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + test-run env tags) **and** default test run shows non-zero pass+fail when the suite produced executions (post-suite `manage-test-run` LINK + posture check)
 - [ ] Nested ExploreChimp / perf / security only when policy enables; DAST always confirmed
 - [ ] GATE + QA posture summarised to the user
 - [ ] Workflow execution reported

@@ -35,7 +35,7 @@ These names and this order match the TestChimp app's setup progress. Keep them i
 | # | Step | Who | How it is verified |
 |---|------|-----|--------------------|
 | 1 | **Enroll the gateway** | User creates the key and runs the gateway; agent may write the Compose or Helm snippet | `get-pathway-coverage-setup-status`: `gateways[]` has an entry with `disabled: false`, and `nextStep` is no longer `TRACE_SETUP_ENROLL_GATEWAY` |
-| 2 | **Connect a telemetry source** | Agent edits OTLP exporter config in the repo; user does the gateway and secret side | Not in the status. The gateway's **Traces** page lists the sender under **Telemetry sources**; after bundles flow, `anyProdData` and `entrypointsSeen` confirm it |
+| 2 | **Connect a telemetry source** | Agent edits OTLP exporter config in the repo; user copies the OTLP token from gateway **Settings → Connect telemetry** into their secret manager | Not in the status. The gateway's **Traces** page lists the sender under **Telemetry sources**; after bundles flow, `anyProdData` and `entrypointsSeen` confirm it |
 | 3 | **Mark entrypoints** | Agent finds the OpenAPI files and lists services and operation ids; user uploads them in the gateway | After the first bundle: `entrypointsSeen` against `unmatchedEntrypoints` (a high unmatched share means files or the service mapping are missing) |
 | 4 | **Tag test traffic** | Agent edits test-environment config | `anyTaggedTestData` (together with step 5) |
 | 5 | **Capture the headers at the root span** | Agent edits the services' OpenTelemetry config | `anyTaggedTestData` (together with step 4) |
@@ -83,7 +83,7 @@ Write `<MAPPED_PLANS_ROOT>/knowledge/workflow_plans/setup-trace-coverage/<workfl
 1. **Status at start**: the fields read, and the step the run resumes from.
 2. **Steps 1 to 7**: for each: what the agent will edit (exact files), what the user must do, and how it will be verified. Mark steps already done.
 3. **Edits (exact)**: per file: the change, and why that file is test-only where it concerns tagging.
-4. **User steps**: the ordered list of things only the user can do (create the gateway key, run the gateway, generate the OTLP token, upload the OpenAPI files, approve bundles). No secret values anywhere in the plan.
+4. **User steps**: the ordered list of things only the user can do (create the gateway key, run the gateway, copy the OTLP token from **Settings → Connect telemetry** into their secret manager, upload the OpenAPI files, approve bundles). No secret values anywhere in the plan.
 5. **Out of scope**: Dynatrace, mobile traffic (not stamped by the test runner), k6 tagging, anything else found.
 
 Show the plan, **get explicit user approval**, set `PlanApproved: yes`, **`upsert-plans-support-file` again** (blocking), then Execute. Do not edit files before approval.
@@ -123,15 +123,19 @@ Also have the user check **Production environment** in **Project settings → In
 
 ### Step 2: Connect a telemetry source
 
-**OpenTelemetry OTLP push only.** Do not offer Dynatrace.
+**OpenTelemetry OTLP push only.** Do not offer Dynatrace (or Datadog) yet; those vendor tabs on the gateway are placeholders.
 
-1. Per entrypoint service, the agent edits the exporter config in the repo so that traces go to the gateway's collector (OTLP gRPC `4317`, HTTP `4318`):
+1. Tell the user to open the gateway UI → **Settings → Connect telemetry**:
+   - Reveal/copy the **OTLP bearer token** there (install/Helm already minted it). This is **not** the TestChimp gateway API key used to sign in or pair.
+   - Under **OpenTelemetry**, copy the env or Collector snippets if useful.
+   - They paste the token into their secret manager / deployment secret themselves. **Never ask them to paste the token into chat**, and never print it.
+2. Per entrypoint service, the agent edits the exporter config in the repo so that traces go to the gateway's collector (OTLP gRPC `4317`, HTTP `4318`):
    - `OTEL_EXPORTER_OTLP_ENDPOINT=https://<gateway-host>:4318` (placeholder host; ask the user for the real internal host name).
    - `OTEL_SERVICE_NAME` set to a stable name, and the resource attribute `deployment.environment.name` set per environment (it must match the production environment name for production, and a distinct name for each test environment).
-   - The collector **rejects requests without a bearer token**. The user generates a token on the gateway side (`tcgateway token generate`) and puts it in their secret manager. The agent wires the exporter to read `OTEL_EXPORTER_OTLP_HEADERS` (`Authorization=Bearer <token>`) **from the deployment's secret**, never from a value in a file or in chat.
+   - The collector **rejects requests without a bearer token** unless `TCGW_OTLP_INSECURE=true`. The agent wires the exporter to read `OTEL_EXPORTER_OTLP_HEADERS` (`Authorization=Bearer <token>`) **from the deployment's secret**, never from a value in a file or in chat.
    - Use TLS wherever the network is not fully isolated (the gateway supports TLS and mutual TLS).
-2. The user marks the test environments: on the gateway's **Traces** page under **Environments**, tick **Test environment** for each environment where tests run, then **Save environments**. Production cannot be a test environment.
-3. **Verify:** the user confirms the sender appears under **Telemetry sources** on the gateway's **Traces** page. The status cannot see this yet; record **user-confirmed, pending bundle**.
+3. The user marks the test environments: on the gateway's **Traces** page under **Environments**, tick **Test environment** for each environment where tests run, then **Save environments**. Production cannot be a test environment.
+4. **Verify:** the user confirms the sender appears under **Telemetry sources** on the gateway's **Traces** page. The status cannot see this yet; record **user-confirmed, pending bundle**.
 
 ### Step 3: Mark entrypoints
 
@@ -200,7 +204,7 @@ Do not tell the user setup is done on configuration alone. It is done when step 
 - [ ] No gateway key, API key, OTLP token, admin password or provider secret asked for, written to a file, or printed.
 - [ ] Dynatrace not offered.
 - [ ] Step 1: gateway enrolled (`disabled: false`) and the production environment checked.
-- [ ] Step 2: OTLP exporter config prepared with placeholders and secret references; test environments marked by the user.
+- [ ] Step 2: user pointed at **Settings → Connect telemetry** for the OTLP token; OTLP exporter config prepared with placeholders and secret references; test environments marked by the user.
 - [ ] Step 3: OpenAPI files and operation ids listed; the user uploaded them; `unmatchedEntrypoints` checked after the first bundle.
 - [ ] Step 4: tagging variables in test-only config; `git grep` clean; `@testchimp/playwright` version checked; CORS or same-origin gateway noted.
 - [ ] Step 5: header capture set on every entrypoint service (or "see your agent's docs" for other languages); attribute name checked.
