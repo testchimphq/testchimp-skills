@@ -184,10 +184,12 @@ Enable a given run with **`TESTCHIMP_SMART_SMOKE_ENABLED`**, not by flipping con
 
 - Ensure **connect-to-test-env** guidance was followed (`BASE_URL` / health).
 - **`cd`** SmartTests root; export **Preamble #4** env (`TESTCHIMP_API_KEY`, `TESTCHIMP_EXECUTION_SOURCE=LOCAL_AGENT|CLOUD_AGENT`, backend/ingress when configured) **and** smart-smoke env from §2.
+- When nested under **create-release** (or any named test-run scope), also export **`TESTCHIMP_RELEASE`** and **`TESTCHIMP_TEST_RUN_ID`**.
 - Run the **same** runner as usual — e.g. `npx playwright test` (plus any existing `--project` / path args for the scaffold). **No** `--smart-smoke` or other smart-smoke CLI flags.
 - Prefer **headless** for smoke unless debugging (headed default remains for **authoring** per `SKILL.md`).
 - Non-selected tests are **skipped** with skip-reason **`smart-smoke`** (distinct from explicit `test.skip`).
 - Re-run after fixes until **pass** or each failure is **explicitly blocked** with next steps. Keep smart-smoke env on re-runs so selection stays consistent.
+- **Attach gate when `TESTCHIMP_TEST_RUN_ID` was set:** after the suite, collect batch id(s) from reporter output and call **`manage-test-run`** with that run `id` + **`batchInvocationIds`**. Confirm the named test run shows results (`get-qa-posture`). Env tags alone are not done — release-stamped batches can exist while the default test run stays empty.
 
 ---
 
@@ -216,6 +218,7 @@ If a failure reveals a **missing** scenario for new behavior, add it to the plan
 - [ ] **`plans/smart-smoke/<branch>/related-perf-tests.json`** written when `k6/journeys` exists (or **`N/A`**); k6 not executed.
 - [ ] Smoke mode agreed: **related-tests-only** (safe default) or budgeted; env set (`TESTCHIMP_SMART_SMOKE_ENABLED` + overrides).
 - [ ] Suite executed with real runner (**`TESTCHIMP_API_KEY`** on process) via normal `npx playwright test`.
+- [ ] When `TESTCHIMP_TEST_RUN_ID` was set: batches LINK’d / verified on that named test run (non-zero pass+fail if the suite produced executions).
 - [ ] Failures triaged; tests and/or product updated; suite re-run to green or explicit blockers recorded.
 - [ ] When nested under run-qa with ExploreChimp **`yes`**: plan ExploreChimp targets updated to include **smoke-touched** UI specs.
 - [ ] Standalone: **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** done (`ACTION_COMPLETED` / `ACTION_FAILED` for `WORKFLOW` + `run-smart-smoke`).

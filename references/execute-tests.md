@@ -96,9 +96,17 @@ If the list is empty (no scenarios, or none linked), tell the user and stop.
    - **Tests path:** `npx playwright test <path>` (or the Mobilewright equivalent).
    - **Scenario-based scope:** `npx playwright test` on the grepped spec files (or the Mobilewright equivalent). Do **not** run smart-smoke / `related-tests.json` selection.
 
-### 4) Report and triage
+### 4) Attach to named test run (when `TESTCHIMP_TEST_RUN_ID` was set)
 
-1. Summarize pass/fail for the user (counts, notable failures). Include any in-scope `#TS-n` that had no linked test.
+Suite-end `complete_batch_invocation` attaches via `testRunId` when set, otherwise release auto-attach for any execution source when `TESTCHIMP_RELEASE` is stamped. Still verify — do not treat env export alone as linkage:
+
+1. Collect batch invocation id(s) from reporter logs (`Batch invocation view:` / batch id).
+2. Call **`manage-test-run`** with that named test run `id` and the **`batchInvocationIds`** (idempotent if already linked).
+3. Confirm the run shows results (`get-qa-posture` or manage-test-run summary). If the suite executed tests and pass+fail is still **0**, treat attach as failed and fix before closing.
+
+### 5) Report and triage
+
+1. Summarize pass/fail for the user (counts, notable failures). Include any in-scope `#TS-n` that had no linked test. When a named test run was in scope, include its URL and counts.
 2. For clear test bugs or flakes, fix or hand off to [`fix-test-execution.md`](./fix-test-execution.md) when the user wants deeper repair.
 3. Best-effort **`report-agent-action`** with workflow-id **`execute-tests`** and the plan ULID when you mutate specs or product code.
 4. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** (required when standalone): **`ACTION_COMPLETED`** with `WORKFLOW` + `execute-tests` even when no mutations occurred (so the platform records the run). Nested: parent closes.
@@ -112,5 +120,6 @@ If the list is empty (no scenarios, or none linked), tell the user and stop.
 - [ ] `connect-to-test-env` followed for the named env (reuse-if-healthy respected)
 - [ ] Scope tags forwarded on the runner (`TESTCHIMP_RELEASE` for release scope; `TESTCHIMP_TEST_RUN_ID` for named test-run scope; both only when explicitly supplied)
 - [ ] Scoped tests executed from SmartTests root with runner API key present
+- [ ] When `TESTCHIMP_TEST_RUN_ID` was set: batches LINK’d / verified on that named test run (non-zero pass+fail if the suite produced executions)
 - [ ] Results reported to the user; blockers called out with next steps
 - [ ] Standalone: workflow execution reported (`ACTION_COMPLETED` / `ACTION_FAILED`)

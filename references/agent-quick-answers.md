@@ -156,6 +156,10 @@ does not require a release lookup by the agent; the backend resolves and applies
 run's release to the automation batch. `TESTCHIMP_BATCH_INVOCATION_ID` is a different
 identifier and must not be used as the named test-run ID.
 
+After the suite, when `TESTCHIMP_TEST_RUN_ID` was set: verify the named test run has
+results (`get-qa-posture` / manage-test-run). If still empty, **`manage-test-run`** with
+the batch id(s) from reporter output. Release-stamped batches ≠ test-run linkage.
+
 Never pass CLI `--reporter` (drops `@testchimp/playwright` reporter). See `SKILL.md` Preamble **#4** and **#8**.
 
 ---

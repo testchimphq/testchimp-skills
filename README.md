@@ -137,6 +137,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.2.1
+
+Skill **2.2.1** tightens **create-release** / **execute-tests** / **run-smart-smoke** so suite coverage is not treated as done on env tags alone. After a local suite with **`TESTCHIMP_TEST_RUN_ID`**, agents must **`manage-test-run`** LINK the reporter batch id(s) onto the named test run and confirm non-zero pass+fail via **`get-qa-posture`** (or manage-test-run summary) before closing. Phase E now summarises the named test run URL and counts. Required CLI floor stays **`@testchimp/cli` ≥ 2.0.8**. MCP API stays **2.0.0**.
+
 ## What’s new in 2.2.0
 
 Skill **2.2.0** adds **Pathway coverage** (enterprise, needs the `TRACE_COVERAGE` capability): which request paths production traffic takes through your services that no test exercises, ranked by production traffic and errors. `/testchimp setup trace coverage` (alias `/testchimp setup pathway coverage`) walks seven steps and resumes from the first open one using **`get-pathway-coverage-setup-status`**: enroll the gateway, connect a telemetry source (OpenTelemetry OTLP only for now), mark entrypoints from your OpenAPI files, tag test traffic (`TESTCHIMP_ENABLE_TRACE_TAGGING=1` and `TESTCHIMP_TRACE_TAG_ORIGINS` in test environments only), capture the two test headers at the root span, then confirm the first production and test bundles. The agent never asks for or prints gateway keys, API keys or OTLP tokens (operators copy the OTLP token from gateway **Settings → Connect telemetry**). **`upkeep`** then reads untested pathways with **`get-pathway-coverage`** (skipped silently without `TRACE_COVERAGE`), writes tests from the returned exemplar and names the pathway each test covers. The two pathway tools ship in the next CLI release (**2.0.9**); the required floor stays **`@testchimp/cli` ≥ 2.0.8** and pathway steps skip silently when the tools are missing. Tagging test traffic needs a `@testchimp/playwright` release that includes it (source version 0.5.0, not yet on the registry when this was written). MCP API stays **2.0.0**.
