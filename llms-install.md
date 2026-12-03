@@ -75,6 +75,10 @@ Claude Code plugin users already have the skill; they do not need this extra ins
 
 Skill 2.1.0 and `@testchimp/cli` ≥ 2.0.8 add `get-feature-flag-setup-status`, `get-feature-flag-coverage` and `set-story-feature-flag-relevance` (hosted MCP exposes them too). To instrument an app, ask the agent: "Set up feature flag coverage with TestChimp for this repo" (or run `/testchimp setup feature flag coverage`). It installs `@testchimp/flags`, shows a plan first, and tells you when to connect the flag provider in TestChimp Project settings. Never paste provider credentials into chat. Test-side capture is on by default in `@testchimp/playwright` ≥ 0.4.0; set `TESTCHIMP_FLAG_ECHO=1` only in test environments.
 
+## Pathway coverage (optional, enterprise)
+
+Skill 2.2.0 adds `get-pathway-coverage` and `get-pathway-coverage-setup-status` (`@testchimp/cli` 2.0.9 and later; the hosted MCP exposes them too). They need the `TRACE_COVERAGE` capability, which TestChimp grants to enterprise organizations. To set up, ask the agent: "Set up pathway coverage with TestChimp for this repo" (or run `/testchimp setup trace coverage`). It shows a plan first and walks you through the TestChimp Gateway, OpenTelemetry traces and test tagging. Never paste a gateway key, API key or OTLP token into chat: you create them in TestChimp settings and the gateway. Set `TESTCHIMP_ENABLE_TRACE_TAGGING` and `TESTCHIMP_TRACE_TAG_ORIGINS` in test environments only.
+
 ## Verify
 
 Ask the agent: "Use TestChimp to show the QA posture for this project." It should call `get-qa-posture`.

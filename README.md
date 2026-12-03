@@ -19,7 +19,7 @@ The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-i
    If the `npx` route gets in the way, copy the install prompt from TestChimp's create-project wizard ("copy prompt to install the skill") into your agent; it does the same install and ends by running `/testchimp connect-project`.
 3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo.
 
-**Manual link (no OAuth, or CI):** create `.testchimp/creds.json` yourself (see [`references/connect-project.md`](references/connect-project.md)) with `projectId`, `projectApiKey`, `userId` (and `backendUrl` / `ingressUrl` for non-production), `chmod 600`, and keep `.testchimp/` gitignored.
+**Manual link (no OAuth, or CI):** create `.testchimp/creds.json` yourself (see [`references/connect-project.md`](references/connect-project.md)) with `projectId`, `projectApiKey`, `userId` (and `backendUrl` / `ingressUrl` for non-production), `chmod 600`, and gitignore secrets/caches only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `.testchimp/coverage/` — not the whole `.testchimp/` directory).
 
 ## Claude Code plugin (optional alternative)
 
@@ -107,6 +107,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp explore` (Claude Code menu: `/testchimp:explore`) | `run-explorechimp` | ExploreChimp UX analytics on SmartTest pathways |
 | `/testchimp instrument` (Claude Code menu: `/testchimp:instrument-truecoverage`) | `instrument-truecoverage` | TrueCoverage / RUM instrumentation |
 | `/testchimp setup feature flag coverage` (Claude Code menu: `/testchimp:setup-feature-flag-coverage`) | `setup-feature-flag-coverage` | Feature Flag Coverage setup: detect the flag SDK, instrument the app with `@testchimp/flags`, verify the first evaluations. Untested flag arms are then closed by `upkeep` and `run-qa` |
+| `/testchimp setup trace coverage` or `/testchimp setup pathway coverage` (Claude Code menu: `/testchimp:setup-trace-coverage`) | `setup-trace-coverage` | Pathway coverage setup (enterprise): enroll the TestChimp Gateway, connect OpenTelemetry traces, mark entrypoints, tag test traffic, capture the headers at the root span, verify the first production and test bundles. Untested pathways are then closed by `upkeep` (`/testchimp fix coverage gaps`) |
 | `/testchimp create tests` (Claude Code menu: `/testchimp:create-tests`) | `create-tests` | Author/update SmartTests for a scope (plans, PR, or **API operation coverage**) |
 | `/testchimp create policy` | `create-policy` | Author a `*.policy.md` for a catalog workflow (skill-only; no Claude Code plugin command) |
 
@@ -135,6 +136,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
 
 ---
+
+## What’s new in 2.2.0
+
+Skill **2.2.0** adds **Pathway coverage** (enterprise, needs the `TRACE_COVERAGE` capability): which request paths production traffic takes through your services that no test exercises, ranked by production traffic and errors. `/testchimp setup trace coverage` (alias `/testchimp setup pathway coverage`) walks seven steps and resumes from the first open one using **`get-pathway-coverage-setup-status`**: enroll the gateway, connect a telemetry source (OpenTelemetry OTLP only for now), mark entrypoints from your OpenAPI files, tag test traffic (`TESTCHIMP_ENABLE_TRACE_TAGGING=1` and `TESTCHIMP_TRACE_TAG_ORIGINS` in test environments only), capture the two test headers at the root span, then confirm the first production and test bundles. The agent never asks for or prints gateway keys, API keys or OTLP tokens. **`upkeep`** then reads untested pathways with **`get-pathway-coverage`** (skipped silently without `TRACE_COVERAGE`), writes tests from the returned exemplar and names the pathway each test covers. The two pathway tools ship in the next CLI release (**2.0.9**); the required floor stays **`@testchimp/cli` ≥ 2.0.8** and pathway steps skip silently when the tools are missing. Tagging test traffic needs a `@testchimp/playwright` release that includes it (source version 0.5.0, not yet on the registry when this was written). MCP API stays **2.0.0**.
 
 ## What’s new in 2.1.0
 
@@ -215,6 +220,7 @@ testchimp-skills/
 │   ├── instrument-truecoverage.md
 │   ├── setup-feature-flag-coverage.md
 │   ├── feature-flag-coverage.md
+│   ├── setup-trace-coverage.md
 │   ├── create-policy.md
 │   ├── policies-and-traceability.md
 │   ├── write-smarttests.md
@@ -381,7 +387,7 @@ Natural-language equivalents still route correctly (e.g. “Write tests for this
 
 During **`/testchimp init`**, agents keep a plugin-provided server if it is already connected. They do not write a second TestChimp entry. Full steps: **`references/init-testchimp.md`** (Workstation gate). Agents verify CLI compatibility via **Preamble checks** in **`SKILL.md`**.
 
-Policy / workflow MCP tools (skill **2.0.7** requires MCP API **2.0.0** and **`@testchimp/cli` ≥ 2.0.5**): **`get-policies`**, **`upsert-policy`**, **`list-workflow-catalog`**, **`report-agent-action`**, **`get-workflow-executions`** (`workflowId` + `latestOnly=true` for last run), **`list-issues`**, **`create-security-scan`**, **`upsert-release`** (`focusAreas`), **`get-onboarding-status`**. Feature Flag Coverage (skill **2.1.0**, **`@testchimp/cli` ≥ 2.0.8**): **`get-feature-flag-setup-status`**, **`get-feature-flag-coverage`**, **`set-story-feature-flag-relevance`**.
+Policy / workflow MCP tools (skill **2.0.7** requires MCP API **2.0.0** and **`@testchimp/cli` ≥ 2.0.5**): **`get-policies`**, **`upsert-policy`**, **`list-workflow-catalog`**, **`report-agent-action`**, **`get-workflow-executions`** (`workflowId` + `latestOnly=true` for last run), **`list-issues`**, **`create-security-scan`**, **`upsert-release`** (`focusAreas`), **`get-onboarding-status`**. Feature Flag Coverage (skill **2.1.0**, **`@testchimp/cli` ≥ 2.0.8**): **`get-feature-flag-setup-status`**, **`get-feature-flag-coverage`**, **`set-story-feature-flag-relevance`**. Pathway coverage (skill **2.2.0**, enterprise, **`@testchimp/cli` ≥ 2.0.9**): **`get-pathway-coverage`**, **`get-pathway-coverage-setup-status`**.
 
 ---
 
