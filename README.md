@@ -19,7 +19,7 @@ The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-i
    If the `npx` route gets in the way, copy the install prompt from TestChimp's create-project wizard ("copy prompt to install the skill") into your agent; it does the same install and ends by running `/testchimp connect-project`.
 3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo.
 
-**Manual link (no OAuth, or CI):** create `.testchimp/creds.json` yourself (see [`references/connect-project.md`](references/connect-project.md)) with `projectId`, `projectApiKey`, `userId` (and `backendUrl` / `ingressUrl` for non-production), `chmod 600`, and keep `.testchimp/` gitignored.
+**Manual link (no OAuth, or CI):** create `.testchimp/creds.json` yourself (see [`references/connect-project.md`](references/connect-project.md)) with `projectId`, `projectApiKey`, `userId` (and `backendUrl` / `ingressUrl` for non-production), `chmod 600`, and gitignore secrets/caches only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `.testchimp/coverage/` — not the whole `.testchimp/` directory).
 
 ## Claude Code plugin (optional alternative)
 

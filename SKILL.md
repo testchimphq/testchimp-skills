@@ -269,12 +269,15 @@ Optional layout: a **TestChimp-mapped repo** that is mostly `plans/` + `tests/`,
 3. **API keys, backend URL, ingress URL, and 401s.** **`TESTCHIMP_API_KEY`**, (when configured) **`TESTCHIMP_BACKEND_URL`**, and (when configured) **`TESTCHIMP_INGRESS_URL`:** canonical **`.testchimp/creds.json`** (legacy: `mcp.json` / MCP **`env`**) plus **runner/CLI export** — full rules in **Preamble checks #4** and **[Finding project MCP config](#finding-project-mcp-config-testchimp)**. On **401**, first verify the correct host was exported (`TESTCHIMP_BACKEND_URL` for CLI/MCP; `TESTCHIMP_INGRESS_URL` for reporter ingest), then the key. Obtain keys: **TestChimp** → **Project Settings** → **Key management**. **Do not** document **PAT**s or alternate user-auth env pairs for agents.
 
 4. **Gitignore generated report folders.** Playwright / Mobilewright (and reporters) can create generated artifacts (HTML reports, traces, screenshots, videos, raw results). These must **not** be committed. Append **only** these path patterns to **`.gitignore`** when missing (one pattern per line, nothing else — **never** copy markdown `---` section breaks from this skill into `.gitignore`):
-   - `.testchimp/`
+   - `.testchimp/creds.json`
+   - `.testchimp/mcp.json`
+   - `.testchimp/coverage/`
    - `playwright-report/`
    - `mobilewright-report/`
    - `test-results/`
    - `blob-report/`
    - any other repo-specific generated report/output directory configured by the test runner or CI
+   Do **not** ignore the whole `.testchimp/` directory (committed config such as `git-sync.yml` / `coverage.json` lives there).
 
 5. **Persist infra learnings (required).**
    - **Test-env connectivity (startup / health / `BASE_URL`)** belongs in **`plans/knowledge/policies/connect-to-test-env.policy.md`** (`## Local Agent`, `## CI / Cloud`). Update that policy when bring-up steps change; bump `version` and **`upsert-policy`**. **Do not** create `ai-test-instructions.md` just to document env bring-up.
@@ -550,6 +553,7 @@ See also [`references/seeding-endpoints.md`](references/seeding-endpoints.md) (a
 | [`references/init-testchimp.md`](references/init-testchimp.md) | Per-developer thin init: workstation MCP, local test env, connectivity gate |
 | [`references/onboarding-next-step.md`](references/onboarding-next-step.md) | End-of-workflow hand-back: **`get-onboarding-status`** → tell the user the next setup step |
 | [`references/connect-project.md`](references/connect-project.md) | `/testchimp connect-project` — per-developer first step: link the repo to a project (`.testchimp/creds.json`) and verify |
+| [`references/restricted-git-sync.md`](references/restricted-git-sync.md) | CI-workflow allowlisted git sync (`restricted-git-sync` Action) when GitHub App / full git is unavailable |
 | [`references/check-connectivity.md`](references/check-connectivity.md) | Retired stub for `/testchimp check connectivity` |
 | [`references/invite-team.md`](references/invite-team.md) | `/testchimp invite team` — invite teammates via **`invite-team-members`** |
 | [`references/import-plans.md`](references/import-plans.md) | `/testchimp import plans` — migrate existing plan markdown into mapped **`plans/`** |
