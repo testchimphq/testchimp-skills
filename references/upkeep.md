@@ -190,7 +190,7 @@ When OpenAPI roots are configured for the project (Operations / API coverage):
 
 ### Changed-code coverage (`fix-coverage-gaps` / New tests)
 
-1. Read the newest release's untested changed functions: `testchimp get-release-code-coverage --release <label> --states NOT_EXECUTED,PARTIAL,CHANGED_AFTER_LAST_TEST --limit 50`. Skip silently when the call errors, `changeSetStatus` is not `CODE_CHANGE_SET_AVAILABLE`, or every state is `UNMEASURED` (collection is not set up; mention `setup code coverage` once, never nag).
+1. Read the newest release's untested changed functions: `testchimp get-code-coverage --release <label> --scope changed --states NOT_EXECUTED,PARTIAL,CHANGED_AFTER_LAST_TEST --limit 50` (or omit `--release` for latest). Skip silently when the call errors, `changeSetStatus` is not `CODE_CHANGE_SET_AVAILABLE`, or every state is `UNMEASURED` (collection is not set up; mention `setup code coverage` once, never nag).
 2. Group by file and component. Read the function source in the repo (the response carries path, signature and line numbers, never code). Write E2E tests for the user-visible behaviour the function serves; do not write tests that only call internal functions.
 3. `NOT_REACHED` means the function's file was loaded but no test path hit it; `NOT_INSTRUMENTED` means no collector covers that component, so do not write tests for it, suggest the collector.
 4. `CHANGED_AFTER_LAST_TEST` means a test ran an older version: re-run the existing test first before adding new ones.

@@ -46,7 +46,7 @@ Source is read from **git objects on the developer's or CI machine**. Only these
    ```
 
    A restricted CI key needs the scope **`ci_code_coverage_ingest`** and cannot read the release, so pass both shas. See [`restricted-git-sync.md`](./restricted-git-sync.md) for CI keys.
-6. **Verify:** after a real `/testchimp create release` (which **automatically** runs `coverage release-scan` when this config exists and the org has `CODE_COVERAGE` — do not ask the user to run the scan separately), `testchimp get-release-code-coverage --release <label> --limit 20` returns `changeSetStatus: CODE_CHANGE_SET_AVAILABLE`.
+6. **Verify:** after a real `/testchimp create release` (which confirms reporting scope once, then runs `coverage release-scan --scope …` when this config exists and the org has `CODE_COVERAGE` — do not ask the user to run the scan separately), `testchimp get-code-coverage --release <label> --scope changed --limit 20` returns `changeSetStatus: CODE_CHANGE_SET_AVAILABLE`. (`get-release-code-coverage` remains a deprecated CHANGED-only alias.)
 
 7. **Add collectors** to each component (what measures it). Frontend coverage is per test; backend coverage is per Playwright run (one batch). Chromium only for the browser.
 
@@ -61,7 +61,7 @@ Source is read from **git objects on the developer's or CI machine**. Only these
    Server `buildSha` defaults to `head` (the server runs the checked-out commit); use `env` or `url` when it runs an image built elsewhere. **`meta` is browser only.** Bind inspector and JaCoCo ports to `127.0.0.1`; inside a container publish them as `-p 127.0.0.1:9229:9229`. Never expose them beyond the machine.
 8. **Turn it on for the test run:** `@testchimp/playwright` reporter with `TESTCHIMP_CODE_COVERAGE=1` (needs a release of the reporter that includes code coverage), and `npm i -D @testchimp/code-coverage`. Also add `globalTeardown: require.resolve('@testchimp/playwright/coverage-teardown')` to `playwright.config.ts` (chain it if one already exists): it reads server counters before Playwright stops the `webServer`, so without it backend coverage can be lost. The reporter opens the batch, collects, uploads and closes. Change coverage is a Growth plan feature (included in the free trial); on other plans the upload is refused with a 403 and the reporter and CLI say so. Set `TESTCHIMP_COVERAGE_SHARED=1` when other runs use the same server (counters are then not reset and the batch is flagged).
 9. **Check:** `testchimp coverage doctor` reports every collector as ok, warn or error (unreachable inspector, missing classes dir, missing tool).
-10. **Verify:** commit, run the E2E suite once, then `testchimp get-release-code-coverage --release <label>` shows states other than `UNMEASURED`. A dirty working tree under a source root marks the batch **DIRTY** and it does not count: commit first.
+10. **Verify:** commit, run the E2E suite once, then `testchimp get-code-coverage --release <label>` shows states other than `UNMEASURED`. A dirty working tree under a source root marks the batch **DIRTY** and it does not count: commit first.
 
 ## Close
 
