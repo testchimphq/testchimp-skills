@@ -84,6 +84,7 @@ This is the compound workflow for **creating a release and getting release QA po
 
 1. **`upsert-release`** with `version`, `gitCommitSha`, `priorReleaseVersion`, `releaseType`, and `focusAreas` (default: root `plans/stories` — see Phase A §5; narrower only when the user asked). Check response `created`; if not created and user did not approve update, stop.
 2. **`manage-test-run`** omit `id`, pass `release` (= version), and **`title`: `default`**. Keep the returned **`id`** as `TESTCHIMP_TEST_RUN_ID` for later runs.
+3. **Code coverage change set** (only when `.testchimp/coverage.json` exists): run `testchimp coverage release-scan --release '<label>'` from the repo root. It uploads the functions that changed since the prior release (hashes, signatures, paths and line numbers only). If it reports that the scanner is missing, run `npm i -D @testchimp/code-coverage` and retry once; if it still fails, report it and continue (it never blocks the release). If the CLI has no `coverage` command (older than the release that adds it, see [`version-matrix.md`](./version-matrix.md)), skip silently. With no `.testchimp/coverage.json`, skip silently and offer `/testchimp setup code coverage` once in the Phase E summary.
 
 ---
 

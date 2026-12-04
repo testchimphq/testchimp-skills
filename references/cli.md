@@ -2058,3 +2058,28 @@ MCP tool **names** match CLI **subcommands** (kebab-case) on **MCP API 2.0.0** (
 - [write-smarttests.md](./write-smarttests.md) — tool shapes and coverage calls.
 - [chimphands.md](./chimphands.md) — ChimpHands on CI: session branch + end-of-turn commit.
 - [chimphands-faq.md](./chimphands-faq.md) — ChimpHands CI auth and self-heal.
+
+## Code coverage (changed functions per release)
+
+Playbook: [`setup-code-coverage.md`](./setup-code-coverage.md). Needs a backend with `/api/ingest_release_code_change_set` and `/api/mcp/get_release_code_coverage`.
+
+### `coverage release-scan`
+
+Finds the functions that changed between the prior release's commit and this release's commit and uploads them. Reads git objects locally; uploads only hashes, signatures, paths and line numbers. Needs `@testchimp/code-coverage` installed.
+
+```
+testchimp coverage release-scan --release 1.4.0
+testchimp coverage release-scan --release 1.4.0 --head-sha <sha> --prior-sha <sha>   # restricted CI key
+testchimp coverage release-scan --release 1.0.0 --first-release --dry-run
+```
+
+Flags: `--release`, `--head-sha`, `--prior-sha`, `--first-release` (every function counts as changed), `--config <path>` (default `.testchimp/coverage.json`), `--no-cache`, `--dry-run`, `--json`. With a project key the commits come from the release. A restricted CI key (scope `ci_code_coverage_ingest`) cannot read releases, so pass both shas. It refuses to guess a first release when the release cannot be read.
+
+### `get-release-code-coverage`
+
+```
+testchimp get-release-code-coverage --release 1.4.0 --states NOT_EXECUTED,CHANGED_AFTER_LAST_TEST --limit 100
+```
+
+Response: `changeSetStatus` (`CODE_CHANGE_SET_MISSING` \| `UPLOADING` \| `AVAILABLE`), `headSha`, `priorSha`, `summary` (`changedCount`, `stateCounts`, per-component), `functions[]` (`function` with `functionId`, `displaySignature`, `path`, `startLine`, `changeKind`; `state`), `totalMatching`, `nextPageToken`, `measurementAvailable`, `releaseScanCommand`. State is `UNMEASURED` until test-side collection ships. If `changeSetStatus` is MISSING, run `releaseScanCommand` in the repo and call again.
+

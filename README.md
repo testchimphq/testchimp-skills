@@ -107,6 +107,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp explore` (Claude Code menu: `/testchimp:explore`) | `run-explorechimp` | ExploreChimp UX analytics on SmartTest pathways |
 | `/testchimp instrument` (Claude Code menu: `/testchimp:instrument-truecoverage`) | `instrument-truecoverage` | TrueCoverage / RUM instrumentation |
 | `/testchimp setup feature flag coverage` (Claude Code menu: `/testchimp:setup-feature-flag-coverage`) | `setup-feature-flag-coverage` | Feature Flag Coverage setup: detect the flag SDK, instrument the app with `@testchimp/flags`, verify the first evaluations. Untested flag arms are then closed by `upkeep` and `run-qa` |
+| `/testchimp setup code coverage` (Claude Code menu: `/testchimp:setup-code-coverage`) | `setup-code-coverage` | Code Coverage setup: declare components in `.testchimp/coverage.json` and upload each release's changed functions with `testchimp coverage release-scan`. Source never leaves the machine; only hashes, signatures, paths and line numbers do |
 | `/testchimp setup trace coverage` or `/testchimp setup pathway coverage` (Claude Code menu: `/testchimp:setup-trace-coverage`) | `setup-trace-coverage` | Pathway coverage setup (enterprise): enroll the TestChimp Gateway, connect OpenTelemetry traces, mark entrypoints, tag test traffic, capture the headers at the root span, verify the first production and test bundles. Untested pathways are then closed by `upkeep` (`/testchimp fix coverage gaps`) |
 | `/testchimp create tests` (Claude Code menu: `/testchimp:create-tests`) | `create-tests` | Author/update SmartTests for a scope (plans, PR, or **API operation coverage**) |
 | `/testchimp create policy` | `create-policy` | Author a `*.policy.md` for a catalog workflow (skill-only; no Claude Code plugin command) |
@@ -222,6 +223,7 @@ testchimp-skills/
 │   ├── run-smart-regression.md  # legacy stub → run-smart-smoke
 │   ├── run-explorechimp.md
 │   ├── instrument-truecoverage.md
+│   ├── setup-code-coverage.md
 │   ├── setup-feature-flag-coverage.md
 │   ├── feature-flag-coverage.md
 │   ├── setup-trace-coverage.md

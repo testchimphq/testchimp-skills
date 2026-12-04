@@ -188,6 +188,7 @@ For branch scope vs default branch, use merge-base / `git log` as in [`policies-
 | `upkeep` / `evolve` | `upkeep` |
 | `create tests` | `create-tests` |
 | `explore` | `run-explorechimp` |
+| `setup code coverage` | `setup-code-coverage` |
 | `setup feature flag coverage` | `setup-feature-flag-coverage` |
 | `setup trace coverage` / `setup pathway coverage` | `setup-trace-coverage` |
 | `fix coverage gaps` | `upkeep` |
