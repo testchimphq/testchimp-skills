@@ -4,11 +4,11 @@
 
 **Workflow id:** `setup-code-coverage` (also **`/testchimp setup code coverage`**; Claude Code menu alias **`/testchimp:setup-code-coverage`**). Not a composite subflow of `run-qa` or `upkeep`.
 
-**Code coverage** (change coverage) answers, per release: *which functions changed since the prior release, and did the end-to-end tests run them?* This playbook sets up the first half: the **release change set**. Test-side coverage collection is not available yet; until it ships, every changed function shows as **Not measured yet** on the release page.
+**Code coverage** (change coverage) answers, per release: *which functions changed since the prior release, and did the end-to-end tests run them?* This playbook sets up both halves: the **release change set** (steps 1–6) and **test-side collection** (steps 7–10). Until collection runs, every changed function shows as **Not measured yet** on the release page.
 
 ## What leaves the machine
 
-Source is read from **git objects on the developer's or CI machine**. Only these are uploaded: function name and signature, file path, line numbers, and two hashes. **Never source code.** Say this to the user in the plan.
+Source is read from **git objects on the developer's or CI machine**. Only these are uploaded: function name and signature, file path, line numbers, and two hashes. **Never source code.** Test-side collection reads coverage counters on the test machine and uploads only function ids, hashes and line numbers. Say this to the user in the plan.
 
 ## Scope (say these in the plan)
 
@@ -36,7 +36,7 @@ Source is read from **git objects on the developer's or CI machine**. Only these
    }
    ```
 
-   Do not add `collectors` yet.
+   Add `collectors` in step 7.
 3. **Install the scanner:** `npm i -D @testchimp/code-coverage` (any project; it is only loaded by `coverage release-scan`).
 4. **Dry run** at the current commit: `testchimp coverage release-scan --release dry-run --first-release --dry-run`. Show the user the counts. A count of 0 means a `sourceRoots` path is wrong; thousands is normal for a first release.
 5. **CI (optional but recommended).** Add a step that runs after the release is created, with `fetch-depth: 0` on checkout (the prior release's commit must be present):
@@ -48,6 +48,21 @@ Source is read from **git objects on the developer's or CI machine**. Only these
    A restricted CI key needs the scope **`ci_code_coverage_ingest`** and cannot read the release, so pass both shas. See [`restricted-git-sync.md`](./restricted-git-sync.md) for CI keys.
 6. **Verify:** after a real `/testchimp create release`, `testchimp get-release-code-coverage --release <label> --limit 20` returns `changeSetStatus: CODE_CHANGE_SET_AVAILABLE`.
 
+7. **Add collectors** to each component (what measures it). Frontend coverage is per test; backend coverage is per Playwright run (one batch). Chromium only for the browser.
+
+   | Component | Collector |
+   |---|---|
+   | React / Angular / Next client | `{ "type": "browser", "sourceMaps": { "from": "served" } }` (`inline` or `{ "from": "disk", "dir": "dist" }` when maps are not served). Pass the build commit: `"buildSha": { "from": "meta" }` with `<meta name="testchimp-build-sha" content="$GIT_SHA">`, or `head` when tests run on the tree you built |
+   | Node / Next server | `{ "type": "node-inspector", "endpoints": ["127.0.0.1:9229"] }`; start the server with `node --inspect=127.0.0.1:9229` (Next: `NODE_OPTIONS=--inspect=127.0.0.1:9229`, one port per process you want measured) |
+   | Java (Spring) | `{ "type": "jacoco-tcp", "endpoint": "127.0.0.1:6300", "classesDir": "build/classes/java/main" }`; start with `-javaagent:jacocoagent.jar=output=tcpserver,address=127.0.0.1,port=6300`. The CLI jar is downloaded once and checked against a pinned digest |
+   | Python | `{ "type": "coverage-py", "dataDir": ".testchimp/py" }`; start the server fresh per run with `coverage run --parallel-mode --data-file=.testchimp/py/.coverage --source=<root> -m <server>`, then run `testchimp coverage collect --batch <id>` after it exits |
+   | .NET | `{ "type": "dotnet-coverage", "sessionId": "..." }` (experimental, not yet verified against a live server) |
+
+   Server `buildSha` defaults to `head` (the server runs the checked-out commit); use `env` or `url` when it runs an image built elsewhere. **`meta` is browser only.** Bind inspector and JaCoCo ports to `127.0.0.1`; inside a container publish them as `-p 127.0.0.1:9229:9229`. Never expose them beyond the machine.
+8. **Turn it on for the test run:** `@testchimp/playwright` reporter with `TESTCHIMP_CODE_COVERAGE=1` (needs a release of the reporter that includes code coverage), and `npm i -D @testchimp/code-coverage`. The reporter opens the batch, collects, reads server counters at the end of the run (before the web server stops), uploads and closes. Set `TESTCHIMP_COVERAGE_SHARED=1` when other runs use the same server (counters are then not reset and the batch is flagged).
+9. **Check:** `testchimp coverage doctor` reports every collector as ok, warn or error (unreachable inspector, missing classes dir, missing tool).
+10. **Verify:** commit, run the E2E suite once, then `testchimp get-release-code-coverage --release <label>` shows states other than `UNMEASURED`. A dirty working tree under a source root marks the batch **DIRTY** and it does not count: commit first.
+
 ## Close
 
-Report what was written, the dry-run counts, and that test-side coverage is not collected yet. Run **Report workflow execution** (`ACTION_COMPLETED`).
+Report what was written, the dry-run counts, which collectors were added and the doctor result. Run **Report workflow execution** (`ACTION_COMPLETED`).
