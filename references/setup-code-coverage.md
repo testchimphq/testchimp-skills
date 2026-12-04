@@ -46,7 +46,7 @@ Source is read from **git objects on the developer's or CI machine**. Only these
    ```
 
    A restricted CI key needs the scope **`ci_code_coverage_ingest`** and cannot read the release, so pass both shas. See [`restricted-git-sync.md`](./restricted-git-sync.md) for CI keys.
-6. **Verify:** after a real `/testchimp create release`, `testchimp get-release-code-coverage --release <label> --limit 20` returns `changeSetStatus: CODE_CHANGE_SET_AVAILABLE`.
+6. **Verify:** after a real `/testchimp create release` (which **automatically** runs `coverage release-scan` when this config exists and the org has `CODE_COVERAGE` — do not ask the user to run the scan separately), `testchimp get-release-code-coverage --release <label> --limit 20` returns `changeSetStatus: CODE_CHANGE_SET_AVAILABLE`.
 
 7. **Add collectors** to each component (what measures it). Frontend coverage is per test; backend coverage is per Playwright run (one batch). Chromium only for the browser.
 

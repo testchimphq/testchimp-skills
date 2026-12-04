@@ -24,8 +24,9 @@ This is the compound workflow for **creating a release and getting release QA po
 1. Lock release **label**, **type** (`MAJOR` \| `MINOR` \| `HOTFIX`), **tag convention**, **scope**, and **create-release policy**.
 2. Create the catalog release (`upsert-release`) with `gitCommitSha` and focus-area scope (default: root `plans/stories`).
 3. Create a named test run titled **`default`** on that release.
-4. Drive policy-selected nested QA actions so the suite has executed for the release (CI attach or local).
-5. Summarise release QA posture (`get-release` `detail=GATE` + `get-qa-posture`).
+4. When code coverage is already configured (and the org has `CODE_COVERAGE`), upload the release change set via `coverage release-scan` — no separate user step.
+5. Drive policy-selected nested QA actions so the suite has executed for the release (CI attach or local).
+6. Summarise release QA posture (`get-release` `detail=GATE` + `get-qa-posture`).
 
 ---
 
@@ -84,7 +85,11 @@ This is the compound workflow for **creating a release and getting release QA po
 
 1. **`upsert-release`** with `version`, `gitCommitSha`, `priorReleaseVersion`, `releaseType`, and `focusAreas` (default: root `plans/stories` — see Phase A §5; narrower only when the user asked). Check response `created`; if not created and user did not approve update, stop.
 2. **`manage-test-run`** omit `id`, pass `release` (= version), and **`title`: `default`**. Keep the returned **`id`** as `TESTCHIMP_TEST_RUN_ID` for later runs.
-3. **Code coverage change set** (only when `.testchimp/coverage.json` exists): run `testchimp coverage release-scan --release '<label>'` from the repo root. It uploads the functions that changed since the prior release (hashes, signatures, paths and line numbers only). If it reports that the scanner is missing, run `npm i -D @testchimp/code-coverage` and retry once; if it still fails, report it and continue (it never blocks the release). If the CLI has no `coverage` command (older than the release that adds it, see [`version-matrix.md`](./version-matrix.md)), skip silently. With no `.testchimp/coverage.json`, skip silently and offer `/testchimp setup code coverage` once in the Phase E summary.
+3. **Code coverage change set** (automatic — do **not** ask the user to run a separate scan when already configured):
+   - **Configured** = `.testchimp/coverage.json` exists at the repo root (from [`setup-code-coverage.md`](./setup-code-coverage.md)).
+   - Soft-check **`get-org-capabilities`**: if `CODE_COVERAGE` is not in `capabilities[]`, skip with one line (Growth / trial feature) and continue. If the capability call fails, still attempt the scan when the config exists (fail open; ingest returns 403 when the plan does not allow it).
+   - When configured **and** capability is present (or the capability check failed): run `testchimp coverage release-scan --release '<label>'` from the repo root. It uploads the functions that changed since the prior release (hashes, signatures, paths and line numbers only — never source). If it reports that the scanner is missing, run `npm i -D @testchimp/code-coverage` and retry once; if it still fails or returns 403, report it and continue (it never blocks the release). If the CLI has no `coverage` command (older than the release that adds it, see [`version-matrix.md`](./version-matrix.md)), skip silently.
+   - With no `.testchimp/coverage.json`: skip silently. If `CODE_COVERAGE` is in `capabilities[]`, offer `/testchimp setup code coverage` once in the Phase E summary.
 
 ---
 
@@ -136,9 +141,10 @@ Suggested static defaults when creating scans (adjust to project norms): release
 
 1. **`get-release`** `--release '<label>'` `--detail GATE`.
 2. **`get-qa-posture`**.
-3. Summarise for the user: release label/type/cut, scope, **named test run URL + pass/fail counts**, suite coverage posture, ExploreChimp/perf/security highlights, open blockers, and next recommended action.
-4. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** — `ACTION_COMPLETED` with `WORKFLOW` + `create-release`.
-5. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)). If git integration is still missing (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo, or project-init stuck on folder mapping), include that file’s **create-release-only** git nudge after the next-command line.
+3. When Phase C ran `coverage release-scan` successfully, best-effort **`get-release-code-coverage`** `--release '<label>'` `--limit 5` (or the scan CLI summary) and include **change-set status** (`CODE_CHANGE_SET_AVAILABLE` / counts) in the summary. Skip silently if the tool/CLI is missing.
+4. Summarise for the user: release label/type/cut, scope, **named test run URL + pass/fail counts**, suite coverage posture, **code coverage change set** (or one-line skip/setup offer), ExploreChimp/perf/security highlights, open blockers, and next recommended action.
+5. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** — `ACTION_COMPLETED` with `WORKFLOW` + `create-release`.
+6. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)). If git integration is still missing (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo, or project-init stuck on folder mapping), include that file’s **create-release-only** git nudge after the next-command line.
 
 ---
 
@@ -149,7 +155,8 @@ Suggested static defaults when creating scans (adjust to project norms): release
 - [ ] Project `create-release.policy.md` locked (no seed banner) before nested actions
 - [ ] Release created/updated with `gitCommitSha` + `focusAreas` (default root `plans/stories`; no per-scenario enumeration unless user asked)
 - [ ] Named test run titled `default` created on the release
+- [ ] Code coverage `release-scan` run when `.testchimp/coverage.json` exists and org has `CODE_COVERAGE` (or skipped with reason; never a separate user step)
 - [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + test-run env tags) **and** default test run shows non-zero pass+fail when the suite produced executions (post-suite `manage-test-run` LINK + posture check)
 - [ ] Nested ExploreChimp / perf / security only when policy enables; DAST always confirmed
-- [ ] GATE + QA posture summarised to the user
+- [ ] GATE + QA posture summarised to the user (include change-set status when scan ran)
 - [ ] Workflow execution reported
