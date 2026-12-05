@@ -17,12 +17,21 @@
 
 This is the compound workflow for **creating a release and getting release QA posture**. Suite maintenance alone stays [`upkeep`](./upkeep.md); this workflow may nest upkeep when policy says so.
 
+## Relation to `/testchimp test release`
+
+**`create-release`** and **`test-release`** are the same compound QA posture workflow. The difference is semantic sugar for how the user arrived:
+
+- **`create release`** — agent ensures the catalog release exists (creates when missing), then runs nested QA.
+- **`test release`** — release was usually created in the platform UI first; agent still **ensures** it exists, then runs the same nested QA. Extra local-agent duty: check out the release’s branch + commit before testing — see [`test-release.md`](./test-release.md).
+
+Both paths are **idempotent w.r.t. release creation**: if the label already exists, skip create (after user confirm when interactive) and continue with test-run + nested QA. If **`test release`** is asked for a label that does not exist, follow this playbook end-to-end (create then test).
+
 ---
 
 ## Purpose
 
 1. Lock release **label**, **type** (`MAJOR` \| `MINOR` \| `HOTFIX`), **tag convention**, **scope**, and **create-release policy**.
-2. Create the catalog release (`upsert-release`) with `gitCommitSha` and focus-area scope (default: root `plans/stories`).
+2. **Ensure** the catalog release exists (`upsert-release` when missing; skip create when it already exists after user confirm) with `gitCommitSha` and focus-area scope (default: root `plans/stories`).
 3. Ensure **one** named test run titled **`default`** on that release (`manage-test-run` find-or-create). Keep its `id` for the rest of the workflow; do **not** create additional test runs.
 4. When code coverage is already configured (and the org has `CODE_COVERAGE`), confirm **reporting scope** once (**changed code**, strongly preferred default, vs **full code**), stamp it into the plan, and run `coverage release-scan --scope …` — no separate user scan step.
 5. Drive policy-selected nested QA actions so the suite has executed for the release (CI attach or local), attaching every suite/batch to that same default test-run id.
@@ -57,9 +66,11 @@ This is the compound workflow for **creating a release and getting release QA po
 ## Phase A — Interactive lock-in (before Plan file)
 
 1. **Parse** label + type from the prompt. Missing → ask (prefer **`ask-user-question-async`** when available / cloud).
-2. **`get-release`** with **no** `version` (list). If the label **already exists** → **stop and inform** the user. Do not silent-update. Continue as update only if they explicitly confirm.
+2. **`get-release`** with **no** `version` (list). **Ensure-exists (idempotent):**
+   - If the label **already exists** → tell the user the release is already on the platform and you will **reuse it** (skip catalog create). Do **not** silent-update fields. Continue with nested QA only after they confirm (interactive), or immediately when `--mode=non-interactive`. If they want metadata changes, confirm explicitly before any `upsert-release` update.
+   - If the label is **missing** → proceed to create it in Phase C (same as a fresh create-release).
 3. If label missing: suggest the next tag from the latest catalog label + any locked **tag convention**; if convention unset, ask and lock it into the project policy (`### Tag convention`).
-4. **`gitCommitSha`:** current `HEAD` (or user-supplied SHA). Always send on create. Resolve **`priorReleaseVersion`** from the list (latest prior when sensible).
+4. **`gitCommitSha`:** current `HEAD` (or user-supplied SHA / the existing release’s cut SHA when reusing). Always send on create. Resolve **`priorReleaseVersion`** from the list (latest prior when sensible).
 5. **Scope** from locked policy (MAJOR `full` / MINOR+HOTFIX `changed`). If unlocked, include scope in the accept-defaults write.
    - **Prefer folder scope over individual scenarios (P0):** Never expand release `focusAreas` into per-scenario file paths or `ids` lists unless the user **explicitly** asks to narrow to specific scenarios. Listing individual scenarios under-scopes the release and misses linked coverage.
    - **Canonical “include all” focus area** — root stories folder (resolves every story and its linked scenarios):
@@ -89,7 +100,9 @@ This is the compound workflow for **creating a release and getting release QA po
 
 ## Phase C — Must-do Execute
 
-1. **`upsert-release`** with `version`, `gitCommitSha`, `priorReleaseVersion`, `releaseType`, and `focusAreas` (default: root `plans/stories` — see Phase A §5; narrower only when the user asked). Check response `created`; if not created and user did not approve update, stop.
+1. **Ensure catalog release:**
+   - If Phase A found the label **missing** → **`upsert-release`** with `version`, `gitCommitSha`, `priorReleaseVersion`, `releaseType`, and `focusAreas` (default: root `plans/stories` — see Phase A §5; narrower only when the user asked). Check response `created`.
+   - If Phase A found the label **already exists** and the user confirmed reuse → **skip** `upsert-release` (unless they explicitly approved a metadata update). Do not stop the workflow solely because the release pre-existed.
 2. **`manage-test-run`** omit `id`, pass `release` (= version), and **`title`: `default`** (always pass that title — omitting it titles the run as the release label). This is **find-or-create** on release+title+env: if a non-archived `default` already exists, the server returns it with `created=false`. Keep the returned **`id`** as `TESTCHIMP_TEST_RUN_ID` for the rest of this workflow. **Do not** call omit-`id` create again for other nested suites — reuse this id (LINK / `batchInvocationIds` / env tags only).
 3. **Code coverage change set** (automatic — do **not** ask the user to run a separate scan when already configured; scope was confirmed in Phase A):
    - **Configured** = `.testchimp/coverage.json` exists at the repo root (from [`setup-code-coverage.md`](./setup-code-coverage.md)).
@@ -156,10 +169,10 @@ Suggested static defaults when creating scans (adjust to project norms): release
 
 ## Completion gate
 
-- [ ] Label + type locked; existing label handled (inform / stop unless user confirmed update)
+- [ ] Label + type locked; existing label handled idempotently (reuse after confirm, or create when missing)
 - [ ] Tag convention locked when previously unset
 - [ ] Project `create-release.policy.md` locked (no seed banner) before nested actions
-- [ ] Release created/updated with `gitCommitSha` + `focusAreas` (default root `plans/stories`; no per-scenario enumeration unless user asked)
+- [ ] Release ensured (created when missing; reused when present) with `gitCommitSha` + `focusAreas` on create (default root `plans/stories`; no per-scenario enumeration unless user asked)
 - [ ] Exactly one named test run titled `default` on the release (find-or-create once; no duplicate omit-`id` creates)
 - [ ] Code coverage reporting scope confirmed (`changed` default vs `all`) when configured; stamped in plan; `release-scan --scope …` run (or skipped with reason; never a separate user scan step)
 - [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + **same** `TESTCHIMP_TEST_RUN_ID`) **and** that default test run shows non-zero pass+fail when the suite produced executions (post-suite `manage-test-run` LINK + posture check)
