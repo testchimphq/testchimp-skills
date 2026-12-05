@@ -2065,7 +2065,7 @@ Playbook: [`setup-code-coverage.md`](./setup-code-coverage.md). Needs a backend 
 
 ### `coverage release-scan`
 
-Finds the functions in scope for a release and uploads them. Default `--scope changed` is the delta since the prior release; `--scope all` inventories every function at head (full universe; coexists with the changed set). Reads git objects locally; uploads only hashes, signatures, paths and line numbers. Needs `@testchimp/code-coverage` installed.
+Finds the functions in scope for a release and uploads them. Default `--scope changed` is the delta since the prior release; `--scope all` inventories every function at head. Releases chain: the first scan for a project must be `--scope all` (the baseline); a later `--scope changed` scan must start at the commit the previous scanned release ended at, otherwise the server reports `GAP` and applies nothing until a `--scope all` scan resyncs. Only the latest scanned release can be rescanned. Reads git objects locally; uploads only hashes, signatures, paths and line numbers. Needs `@testchimp/code-coverage` installed.
 
 ```
 testchimp coverage release-scan --release 1.4.0

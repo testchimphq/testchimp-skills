@@ -39,6 +39,7 @@ Source is read from **git objects on the developer's or CI machine**. Only these
    Add `collectors` in step 7.
 3. **Install the scanner:** `npm i -D @testchimp/code-coverage` (any project; it is only loaded by `coverage release-scan`).
 4. **Dry run** at the current commit: `testchimp coverage release-scan --release dry-run --first-release --dry-run`. Show the user the counts. A count of 0 means a `sourceRoots` path is wrong; thousands is normal for a first release.
+   **Baseline:** the first scan that is applied for a project must be a full inventory, because later scans only upload what changed. Run `testchimp coverage release-scan --release <label> --scope all` once for the first release. Releases form a chain: each later `--scope changed` scan must start at the commit the previous scanned release ended at, otherwise the release page shows "gap" and nothing is applied until another `--scope all` scan resyncs it. Only the latest scanned release can be scanned again.
 5. **CI (optional but recommended).** Add a step that runs after the release is created, with `fetch-depth: 0` on checkout (the prior release's commit must be present):
 
    ```
@@ -46,7 +47,7 @@ Source is read from **git objects on the developer's or CI machine**. Only these
    ```
 
    A restricted CI key needs the scope **`ci_code_coverage_ingest`** and cannot read the release, so pass both shas. See [`restricted-git-sync.md`](./restricted-git-sync.md) for CI keys.
-6. **Verify:** after a real `/testchimp create release` (which confirms reporting scope once, then runs `coverage release-scan --scope …` when this config exists and the org has `CODE_COVERAGE` — do not ask the user to run the scan separately), `testchimp get-code-coverage --release <label> --scope changed --limit 20` returns `changeSetStatus: CODE_CHANGE_SET_AVAILABLE`. (`get-release-code-coverage` remains a deprecated CHANGED-only alias.)
+6. **Verify:** after a real `/testchimp create release` (which confirms reporting scope once, then runs `coverage release-scan --scope …` when this config exists and the org has `CODE_COVERAGE` — do not ask the user to run the scan separately), `testchimp get-code-coverage --release <label> --scope changed --limit 20` returns `changeSetStatus: CODE_CHANGE_SET_AVAILABLE`. `CODE_CHANGE_SET_NEEDS_BASELINE` or `CODE_CHANGE_SET_GAP` (with `changeSetMessage`) means run `testchimp coverage release-scan --release <label> --scope all`. (`get-release-code-coverage` remains a deprecated CHANGED-only alias.)
 
 7. **Add collectors** to each component (what measures it). Frontend coverage is per test; backend coverage is per Playwright run (one batch). Chromium only for the browser.
 
