@@ -62,7 +62,7 @@ When the user says to **create a release**, follow the full compound workflow **
 
 Do **not** use a short-cut create-only path that skips policy and nested QA posture unless the user explicitly asks only to register a catalog label.
 
-Quick MCP reminders used inside that playbook: **`get-release`** (omit `version` to list), **`upsert-release`**, **`manage-test-run`** (create → FIND → LINK), **`create-security-scan`** then **`run-release-check`**, **`get-release` `detail=GATE`**, **`get-qa-posture`**.
+Quick MCP reminders used inside that playbook: **`get-release`** (omit `version` to list), **`upsert-release`**, **`manage-test-run`** (one `title: default` find-or-create → FIND → LINK on that id), **`create-security-scan`** then **`run-release-check`**, **`get-release` `detail=GATE`**, **`get-qa-posture`**.
 
 ## Adoption routine
 

@@ -531,7 +531,7 @@ testchimp get-release --detail GATE --release '1.2.0'
 
 **API:** `POST /api/mcp/manage_test_run`
 
-Create a named test run on a release, update its status, and/or link batch executions. **There is no `action` enum.** Omit `id` to create (`release` required). There is **no** `agentTraceability` on this tool.
+Create or reuse a named test run on a release, update its status, and/or link batch executions. **There is no `action` enum.** Omit `id` to create (`release` required): if a non-archived run already exists with the same release + title + environment, that run is returned (`created=false`) instead of inserting another. Pass **`title: default`** for create-release (omitting title uses the release label as the title). There is **no** `agentTraceability` on this tool.
 
 | Flag | Required | Maps to JSON field | Notes |
 |------|----------|-------------------|-------|

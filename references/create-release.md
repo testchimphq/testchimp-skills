@@ -23,9 +23,9 @@ This is the compound workflow for **creating a release and getting release QA po
 
 1. Lock release **label**, **type** (`MAJOR` \| `MINOR` \| `HOTFIX`), **tag convention**, **scope**, and **create-release policy**.
 2. Create the catalog release (`upsert-release`) with `gitCommitSha` and focus-area scope (default: root `plans/stories`).
-3. Create a named test run titled **`default`** on that release.
+3. Ensure **one** named test run titled **`default`** on that release (`manage-test-run` find-or-create). Keep its `id` for the rest of the workflow; do **not** create additional test runs.
 4. When code coverage is already configured (and the org has `CODE_COVERAGE`), confirm **reporting scope** once (**changed code**, strongly preferred default, vs **full code**), stamp it into the plan, and run `coverage release-scan --scope …` — no separate user scan step.
-5. Drive policy-selected nested QA actions so the suite has executed for the release (CI attach or local).
+5. Drive policy-selected nested QA actions so the suite has executed for the release (CI attach or local), attaching every suite/batch to that same default test-run id.
 6. Summarise release QA posture (`get-release` `detail=GATE` + `get-qa-posture`).
 
 ---
@@ -47,6 +47,8 @@ This is the compound workflow for **creating a release and getting release QA po
 | **HOTFIX** | `changed` | suite `smart-smoke` only |
 
 **Suite CI rule (Execute):** If the project already has SmartTests CI wiring, prefer `manage-test-run` **FIND → LINK** for batches since the prior release cut and skip a redundant local run when coverage is already attached. Else run locally (`execute-tests` for full / `run-smart-smoke` for smart-smoke) with **`TESTCHIMP_RELEASE`** and **`TESTCHIMP_TEST_RUN_ID`**. Write policy as `full` / `smart-smoke`; CI preference is runtime behaviour.
+
+**Code coverage on the suite (when `.testchimp/coverage.json` exists):** `release-scan` only uploads the change set. **SERVER/CLIENT measurement** happens on the suite batch. Before local execute / smart-smoke: nest **`connect-to-test-env`** so the QA SUT is the process collectors target; export **`TESTCHIMP_CODE_COVERAGE=1`** (and `TESTCHIMP_COVERAGE_SHARED=1` when the SUT is long-lived); run **`testchimp coverage doctor`** and **stop on ERROR** (especially JaCoCo classesDir ≠ running image). Suite `BASE_URL` / backend URL must hit that instrumented SUT — never point the browser at a remote env while JaCoCo listens on localhost. After the suite, **`get-code-coverage`**: if the log showed `stale classesDir` / collector not collected, treat measurement as **failed** and fix doctor before closing create-release as coverage-green.
 
 **DAST:** always ask the user before `create-security-scan` + `run-release-check`, even when policy enables it (can be dangerous). Static scanners may proceed without a second confirm when policy enables them.
 
@@ -88,7 +90,7 @@ This is the compound workflow for **creating a release and getting release QA po
 ## Phase C — Must-do Execute
 
 1. **`upsert-release`** with `version`, `gitCommitSha`, `priorReleaseVersion`, `releaseType`, and `focusAreas` (default: root `plans/stories` — see Phase A §5; narrower only when the user asked). Check response `created`; if not created and user did not approve update, stop.
-2. **`manage-test-run`** omit `id`, pass `release` (= version), and **`title`: `default`**. Keep the returned **`id`** as `TESTCHIMP_TEST_RUN_ID` for later runs.
+2. **`manage-test-run`** omit `id`, pass `release` (= version), and **`title`: `default`** (always pass that title — omitting it titles the run as the release label). This is **find-or-create** on release+title+env: if a non-archived `default` already exists, the server returns it with `created=false`. Keep the returned **`id`** as `TESTCHIMP_TEST_RUN_ID` for the rest of this workflow. **Do not** call omit-`id` create again for other nested suites — reuse this id (LINK / `batchInvocationIds` / env tags only).
 3. **Code coverage change set** (automatic — do **not** ask the user to run a separate scan when already configured; scope was confirmed in Phase A):
    - **Configured** = `.testchimp/coverage.json` exists at the repo root (from [`setup-code-coverage.md`](./setup-code-coverage.md)).
    - Soft-check **`get-org-capabilities`**: if `CODE_COVERAGE` is not in `capabilities[]`, skip with one line (Growth / trial feature) and continue. If the capability call fails, still attempt the scan when the config exists (fail open; ingest returns 403 when the plan does not allow it).
@@ -113,8 +115,8 @@ Responsibility: the release must have executed coverage **and** those results mu
 2. Else:
    - `full` → nest [`execute-tests.md`](./execute-tests.md) for release scope.
    - `smart-smoke` → nest [`run-smart-smoke.md`](./run-smart-smoke.md) scoped to prior→cut.
-3. Always export on local runners: **`TESTCHIMP_RELEASE=<label>`** and **`TESTCHIMP_TEST_RUN_ID=<id>`**.
-4. **Attach gate (required after every local suite):** Collect batch invocation id(s) from reporter output (`Batch invocation view:` / batch id) and call **`manage-test-run`** with the default run `id` + those **`batchInvocationIds`** (idempotent if the reporter already linked on ingest). Then check **`get-qa-posture`** / manage-test-run summary: if the suite produced executions and the default run still has **0** pass+fail, treat suite coverage as **failed** and LINK/fix before Phase E. Do not close create-release as covered on env tags alone.
+3. Always export on local runners: **`TESTCHIMP_RELEASE=<label>`** and **`TESTCHIMP_TEST_RUN_ID=<id>`**. When `.testchimp/coverage.json` exists: also **`TESTCHIMP_CODE_COVERAGE=1`**, instrumented SUT per connect-to-test-env / coverage.json, and **`coverage doctor` exit 0** before spawn.
+4. **Attach gate (required after every local suite):** Collect batch invocation id(s) from reporter output (`Batch invocation view:` / batch id) and call **`manage-test-run`** with the default run `id` + those **`batchInvocationIds`** (idempotent if the reporter already linked on ingest). Then check **`get-qa-posture`** / manage-test-run summary: if the suite produced executions and the default run still has **0** pass+fail, treat suite coverage as **failed** and LINK/fix before Phase E. Do not close create-release as covered on env tags alone. When code coverage is configured, also confirm reporter logs show collectors **OK** (not `stale classesDir` / `could not be read`) and **`get-code-coverage`** reflects measurement (`measurementAvailable` and not all SERVER rows stuck from a failed dump).
 
 ### ExploreChimp
 
@@ -158,9 +160,9 @@ Suggested static defaults when creating scans (adjust to project norms): release
 - [ ] Tag convention locked when previously unset
 - [ ] Project `create-release.policy.md` locked (no seed banner) before nested actions
 - [ ] Release created/updated with `gitCommitSha` + `focusAreas` (default root `plans/stories`; no per-scenario enumeration unless user asked)
-- [ ] Named test run titled `default` created on the release
+- [ ] Exactly one named test run titled `default` on the release (find-or-create once; no duplicate omit-`id` creates)
 - [ ] Code coverage reporting scope confirmed (`changed` default vs `all`) when configured; stamped in plan; `release-scan --scope …` run (or skipped with reason; never a separate user scan step)
-- [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + test-run env tags) **and** default test run shows non-zero pass+fail when the suite produced executions (post-suite `manage-test-run` LINK + posture check)
+- [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + **same** `TESTCHIMP_TEST_RUN_ID`) **and** that default test run shows non-zero pass+fail when the suite produced executions (post-suite `manage-test-run` LINK + posture check)
 - [ ] Nested ExploreChimp / perf / security only when policy enables; DAST always confirmed
 - [ ] GATE + QA posture summarised to the user (include change-set status when scan ran)
 - [ ] Workflow execution reported
