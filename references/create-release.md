@@ -51,9 +51,9 @@ Both paths are **idempotent w.r.t. release creation**: if the label already exis
 
 | Type | Scope | Actions |
 |------|-------|---------|
-| **MAJOR** | `full` | `upkeep` yes; suite `full`; `explorechimp` yes; perf = `upkeep-perf` + `run-perf-tests`; security static **and** DAST |
-| **MINOR** | `changed` | suite `smart-smoke`; `explorechimp` yes; perf = `run-perf-tests` only; security off |
-| **HOTFIX** | `changed` | suite `smart-smoke` only |
+| **MAJOR** | `full` | `upkeep` yes; suite `full`; `explorechimp` yes; perf = `upkeep-perf` + `run-perf-tests`; security static **and** DAST; **`release_notes: no`** (enable via `/testchimp enable release notes`) |
+| **MINOR** | `changed` | suite `smart-smoke`; `explorechimp` yes; perf = `run-perf-tests` only; security off; **`release_notes: no`** |
+| **HOTFIX** | `changed` | suite `smart-smoke` only; **`release_notes: no`** |
 
 **Suite CI rule (Execute):** If the project already has SmartTests CI wiring, prefer `manage-test-run` **FIND → LINK** for batches since the prior release cut and skip a redundant local run when coverage is already attached. Else run locally (`execute-tests` for full / `run-smart-smoke` for smart-smoke) with **`TESTCHIMP_RELEASE`** and **`TESTCHIMP_TEST_RUN_ID`**. Write policy as `full` / `smart-smoke`; CI preference is runtime behaviour.
 
@@ -162,8 +162,9 @@ Suggested static defaults when creating scans (adjust to project norms): release
 2. **`get-qa-posture`**.
 3. When Phase C ran `coverage release-scan` successfully, best-effort **`get-code-coverage`** `--release '<label>'` `--scope <changed|all>` (from plan) `--limit 5` (prefer this name; **`get-release-code-coverage`** still works as a CHANGED-only alias). Include **change-set status** (`CODE_CHANGE_SET_AVAILABLE` / counts) and reporting scope in the summary. Omit `--release` only when intentionally checking the latest catalog release. Skip silently if the tool/CLI is missing.
 4. Summarise for the user: release label/type/cut, scope, **named test run URL + pass/fail counts**, suite coverage posture, **code coverage change set + reporting scope** (or one-line skip/setup offer), ExploreChimp/perf/security highlights, open blockers, and next recommended action.
-5. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** — `ACTION_COMPLETED` with `WORKFLOW` + `create-release`.
-6. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)). If git integration is still missing (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo, or project-init stuck on folder mapping), include that file’s **create-release-only** git nudge after the next-command line.
+5. **Release notes (last Execute step — default skip):** When the locked create-release policy for this type has **`release_notes: yes`**, nest the authoring path in [`write-release-notes.md`](./write-release-notes.md) (consult **`release-notes.policy.md`**, write `plans/knowledge/release-notes/<label>.release.md`, call **`upsert-release-note`**). Reuse this parent plan (no second approval). If `release_notes` is missing/`no`, skip silently. If `release_notes: yes` but **`release-notes.policy.md`** is missing, note the gap once and offer `/testchimp enable release notes for releases` — do not invent a full outline.
+6. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** — `ACTION_COMPLETED` with `WORKFLOW` + `create-release`.
+7. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)). If git integration is still missing (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo, or project-init stuck on folder mapping), include that file’s **create-release-only** git nudge after the next-command line.
 
 ---
 
@@ -178,4 +179,5 @@ Suggested static defaults when creating scans (adjust to project norms): release
 - [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + **same** `TESTCHIMP_TEST_RUN_ID`) **and** that default test run shows non-zero pass+fail when the suite produced executions (post-suite `manage-test-run` LINK + posture check)
 - [ ] Nested ExploreChimp / perf / security only when policy enables; DAST always confirmed
 - [ ] GATE + QA posture summarised to the user (include change-set status when scan ran)
+- [ ] Release notes written + **`upsert-release-note`** when policy `release_notes: yes` for this type (else skipped)
 - [ ] Workflow execution reported

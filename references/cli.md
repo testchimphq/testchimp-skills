@@ -495,6 +495,33 @@ Create a queued security scan on a release. Provide **exactly one** of `dastChec
 testchimp create-security-scan --release '2026.10' --json-input '{"sastCheckConfig":{"scope":"RELEASE_SCOPED","rules":"STANDARD"}}'
 ```
 
+### `upsert-release-note`
+
+**API:** `POST /api/mcp/upsert_release_note`
+
+Upsert markdown release notes for an **existing** catalog release. Writes the knowledge support file at `knowledge/release-notes/<label>.release.md` and sets `releaseNotesSupportFileId` on the release row (content is not duplicated on the row). Prefer MCP when the CLI wrapper is not yet available.
+
+| Field (JSON / MCP) | Required | Notes |
+|------|----------|-------|
+| `version` | **Yes** | Release catalog label. |
+| `content` | **Yes** | Full markdown body. |
+
+**Response:** `{ supportFileId, filePath, created, release }` — `release` includes joined `releaseNotesMarkdown` when present.
+
+**Agent rule:** Also write the same content to the local mapped path `plans/knowledge/release-notes/<label>.release.md` so git and the platform stay aligned. Consult `plans/knowledge/policies/release-notes.policy.md` before drafting — see [`write-release-notes.md`](./write-release-notes.md).
+
+### `get-release-note`
+
+**API:** `POST /api/mcp/get_release_note`
+
+Fetch release notes for a catalog label (linked support file, with canonical-path fallback).
+
+| Field (JSON / MCP) | Required | Notes |
+|------|----------|-------|
+| `version` | **Yes** | Release catalog label. |
+
+**Response:** `{ found, supportFileId, filePath, content }`.
+
 ### `get-release`
 
 **API:** `POST /api/mcp/get_release`

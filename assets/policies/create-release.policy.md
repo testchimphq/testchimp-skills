@@ -32,6 +32,7 @@ version: 1.0.0
 # - perf:                   # upkeep-and-run | run | never
 # - security_static:        # yes | no
 # - security_dast:          # ask | never
+# - release_notes:          # yes | no  (default no until `/testchimp enable release notes`)
 
 ## MINOR
 
@@ -42,6 +43,7 @@ version: 1.0.0
 # - perf:
 # - security_static:
 # - security_dast:
+# - release_notes:
 
 ## HOTFIX
 
@@ -52,6 +54,7 @@ version: 1.0.0
 # - perf:
 # - security_static:
 # - security_dast:
+# - release_notes:
 
 ### Subflows
 
