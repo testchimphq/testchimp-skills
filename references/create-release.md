@@ -33,7 +33,7 @@ Both paths are **idempotent w.r.t. release creation**: if the label already exis
 1. Lock release **label**, **type** (`MAJOR` \| `MINOR` \| `HOTFIX`), **tag convention**, **scope**, and **create-release policy**.
 2. **Ensure** the catalog release exists (`upsert-release` when missing; skip create when it already exists after user confirm) with `gitCommitSha` and focus-area scope (default: root `plans/stories`).
 3. Ensure **one** named test run titled **`default`** on that release (`manage-test-run` find-or-create). Keep its `id` for the rest of the workflow; do **not** create additional test runs.
-4. When code coverage is already configured (and the org has `CODE_COVERAGE`), confirm **reporting scope** once (**changed code**, strongly preferred default, vs **full code**), stamp it into the plan, and run `coverage release-scan --scope …` — no separate user scan step.
+4. When code coverage is already configured (and the org has `CODE_COVERAGE`), run `coverage release-scan` with the default (changed) upload — no question for the user and no separate user scan step. Coverage is measured for every function the tests run, changed or not; "changed" is only a view filter when reading.
 5. Drive policy-selected nested QA actions so the suite has executed for the release (CI attach or local), attaching every suite/batch to that same default test-run id.
 6. Summarise release QA posture (`get-release` `detail=GATE` + `get-qa-posture`).
 
@@ -82,17 +82,13 @@ Both paths are **idempotent w.r.t. release creation**: if the label already exis
      Use this as the **default** on create for `full` scope (and whenever scope is ambiguous). Prefer sending this explicitly over omitting `focusAreas`. Do **not** send an empty array to “clear” on update — empty/omit leaves existing focus areas unchanged.
    - **`changed` (best-effort):** prior SHA → cut SHA git diff → map to **story-area folders** under `plans/stories/…` (`artifactType: USER_STORY_ARTIFACT`), not individual scenario files. If the diff does not cleanly map to one or a few story folders, **fall back to the root `plans/stories` entry above** rather than enumerating scenarios. **State clearly** that changed-scope is best-effort and that **MAJOR should prefer full**.
 6. **Policy gate:** if unlocked → propose recommended defaults (table above) in plain language → Accept / Customize → write locked project policy (no banner) + **`upsert-policy`**.
-7. **Code coverage reporting scope** (only when `.testchimp/coverage.json` exists and `CODE_COVERAGE` is present or the capability check failed open):
-   - Confirm once: **changed code** (default — strongly preferred; delta since prior release) vs **full code** (entire inventory at head). Prefer **`ask-user-question-async`** when available / cloud.
-   - Non-interactive / no answer: default **`changed`**.
-   - Record as `codeCoverageScope: changed | all` for the plan and Phase C scan / Phase E verify.
 
 ---
 
 ## Phase B — Plan → approve
 
 1. Mint ULID `workflow_execution_id`.
-2. Write `knowledge/workflow_plans/create-release/<workflow_execution_id>.plan.md` with the locked label/type/scope/policy actions checklist, including **`codeCoverageScope`** when coverage will run.
+2. Write `knowledge/workflow_plans/create-release/<workflow_execution_id>.plan.md` with the locked label/type/scope/policy actions checklist, noting that code coverage will run when configured.
 3. **`upsert-plans-support-file`** (blocking).
 4. Explicit user approval unless `--mode=non-interactive` or policy allows non-interactive.
 
@@ -107,7 +103,7 @@ Both paths are **idempotent w.r.t. release creation**: if the label already exis
 3. **Code coverage change set** (automatic — do **not** ask the user to run a separate scan when already configured; scope was confirmed in Phase A):
    - **Configured** = `.testchimp/coverage.json` exists at the repo root (from [`setup-code-coverage.md`](./setup-code-coverage.md)).
    - Soft-check **`get-org-capabilities`**: if `CODE_COVERAGE` is not in `capabilities[]`, skip with one line (Growth / trial feature) and continue. If the capability call fails, still attempt the scan when the config exists (fail open; ingest returns 403 when the plan does not allow it).
-   - When configured **and** capability is present (or the capability check failed): run `testchimp coverage release-scan --release '<label>' --scope <changed|all>` from the repo root using **`codeCoverageScope`** from the plan (default `changed`). `changed` uploads the delta since the prior release; `all` inventories every function at head. Use `all` when this is the project's first scanned release, or when `get-code-coverage` reports `NEEDS_BASELINE` or `GAP` (changed-only scans chain from the previous release's commit). Hashes, signatures, paths and line numbers only — never source. If it reports that the scanner is missing, run `npm i -D @testchimp/code-coverage` and retry once; if it still fails or returns 403, report it and continue (it never blocks the release). If the CLI has no `coverage` command or no `--scope` (older than the release that adds it, see [`version-matrix.md`](./version-matrix.md)), skip silently or omit `--scope` (server defaults to CHANGED).
+   - When configured **and** capability is present (or the capability check failed): run `testchimp coverage release-scan --release '<label>'` from the repo root with the default upload (`--scope changed`, the delta since the prior release). Do not ask the user to choose: the upload mode never changes which functions get coverage, because the server keeps a full function inventory and credits every function the tests executed, changed or not. Add `--scope all` (re-inventories every function at head) only for the project's first scanned release, or when `get-code-coverage` reports `NEEDS_BASELINE`, `GAP` or `MISSING` with no prior scan (changed-only scans chain from the previous release's commit). Hashes, signatures, paths and line numbers only — never source. If it reports that the scanner is missing, run `npm i -D @testchimp/code-coverage` and retry once; if it still fails or returns 403, report it and continue (it never blocks the release). If the CLI has no `coverage` command (older than the release that adds it, see [`version-matrix.md`](./version-matrix.md)), skip silently.
    - With no `.testchimp/coverage.json`: skip silently. If `CODE_COVERAGE` is in `capabilities[]`, offer `/testchimp setup code coverage` once in the Phase E summary.
 
 ---
@@ -160,8 +156,8 @@ Suggested static defaults when creating scans (adjust to project norms): release
 
 1. **`get-release`** `--release '<label>'` `--detail GATE`.
 2. **`get-qa-posture`**.
-3. When Phase C ran `coverage release-scan` successfully, best-effort **`get-code-coverage`** `--release '<label>'` `--scope <changed|all>` (from plan) `--limit 5` (prefer this name; **`get-release-code-coverage`** still works as a CHANGED-only alias). Include **change-set status** (`CODE_CHANGE_SET_AVAILABLE` / counts) and reporting scope in the summary. Omit `--release` only when intentionally checking the latest catalog release. Skip silently if the tool/CLI is missing.
-4. Summarise for the user: release label/type/cut, scope, **named test run URL + pass/fail counts**, suite coverage posture, **code coverage change set + reporting scope** (or one-line skip/setup offer), ExploreChimp/perf/security highlights, open blockers, and next recommended action.
+3. When Phase C ran `coverage release-scan` successfully, best-effort **`get-code-coverage`** `--release '<label>'` `--limit 5` (prefer this name; **`get-release-code-coverage`** still works as a CHANGED-only alias). The default view lists changed functions; pass `--scope all` to list every function alive at the release, including unchanged ones the tests covered. Include **change-set status** (`CODE_CHANGE_SET_AVAILABLE` / counts) and the covered share of changed code in the summary (and of all code from `summary.totalCount` / `allStateCounts` when present). Omit `--release` only when intentionally checking the latest catalog release. Skip silently if the tool/CLI is missing.
+4. Summarise for the user: release label/type/cut, scope, **named test run URL + pass/fail counts**, suite coverage posture, **code coverage change set and covered share** (or one-line skip/setup offer), ExploreChimp/perf/security highlights, open blockers, and next recommended action.
 5. **Release notes (last Execute step — default skip):** When the locked create-release policy for this type has **`release_notes: yes`**, nest the authoring path in [`write-release-notes.md`](./write-release-notes.md) (consult **`release-notes.policy.md`**, write `plans/knowledge/release-notes/<label>.release.md`, call **`upsert-release-note`**). Reuse this parent plan (no second approval). If `release_notes` is missing/`no`, skip silently. If `release_notes: yes` but **`release-notes.policy.md`** is missing, note the gap once and offer `/testchimp enable release notes for releases` — do not invent a full outline.
 6. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** — `ACTION_COMPLETED` with `WORKFLOW` + `create-release`.
 7. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)). If git integration is still missing (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo, or project-init stuck on folder mapping), include that file’s **create-release-only** git nudge after the next-command line.
@@ -175,7 +171,7 @@ Suggested static defaults when creating scans (adjust to project norms): release
 - [ ] Project `create-release.policy.md` locked (no seed banner) before nested actions
 - [ ] Release ensured (created when missing; reused when present) with `gitCommitSha` + `focusAreas` on create (default root `plans/stories`; no per-scenario enumeration unless user asked)
 - [ ] Exactly one named test run titled `default` on the release (find-or-create once; no duplicate omit-`id` creates)
-- [ ] Code coverage reporting scope confirmed (`changed` default vs `all`) when configured; stamped in plan; `release-scan --scope …` run (or skipped with reason; never a separate user scan step)
+- [ ] Code coverage `release-scan` run with the default upload when configured (`--scope all` only for a first scan or NEEDS_BASELINE / GAP); skipped with reason otherwise; never a question or a separate user scan step
 - [ ] Suite coverage ensured (CI LINK and/or local execute / smart-smoke with release + **same** `TESTCHIMP_TEST_RUN_ID`) **and** that default test run shows non-zero pass+fail when the suite produced executions (post-suite `manage-test-run` LINK + posture check)
 - [ ] Nested ExploreChimp / perf / security only when policy enables; DAST always confirmed
 - [ ] GATE + QA posture summarised to the user (include change-set status when scan ran)
