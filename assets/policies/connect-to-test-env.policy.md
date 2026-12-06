@@ -27,8 +27,7 @@ REQUIRED: concrete local (or EaaS) bring-up for authoring SmartTests on a featur
 3. BASE_URL / backend URL mapping for the runner
 4. Teardown notes if needed
 5. If the repo has .testchimp/coverage.json: how to attach server collectors on this SUT
-   (e.g. JaCoCo -javaagent + published 127.0.0.1 ports matching coverage.json; classesDir =
-   the bytecode that process loads). Suite BASE_URL must hit this process when
+   (e.g. JaCoCo -javaagent=address=0.0.0.0 + container/containerClassesPath, Node --inspect=0.0.0.0:9229 + pathMap + inline source maps, coverage.py / dotnet-coverage bind mounts + pathMap, all host-published on 127.0.0.1 matching coverage.json). Suite BASE_URL must hit this process when
    TESTCHIMP_CODE_COVERAGE=1.
 
 Pick one: local spin-up | EaaS (e.g. Bunnyshell) | custom instructions | SKIP (do not attempt feature-scoped QA env procurement; tell the user it was skipped)

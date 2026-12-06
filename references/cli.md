@@ -2123,3 +2123,19 @@ testchimp get-release-code-coverage --release 1.4.0 --states NOT_EXECUTED,CHANGE
 
 Same as `get-code-coverage` with release required and `coverageScope=CHANGED`. Prefer `get-code-coverage`.
 
+### `coverage collect`
+
+Finishes deferred server collectors (`coverage-py` and `dotnet-coverage` with `"mode": "deferred"`) after the server or container has stopped cleanly and flushed its coverage files. Remaps container paths using `pathMap` (and `.coveragerc` `[paths]` / `docker exec` for Python), uploads `SERVER` function evidence and closes the collector on the batch.
+
+```
+testchimp coverage collect --batch <batchInvocationId>
+```
+
+### `coverage doctor`
+
+Checks `.testchimp/coverage.json` against running servers and containers: Node inspector reachability plus non-destructive script/source-map/`pathMap` resolution to `sourceRoots`, JaCoCo TCP agent reachability plus bytecode match (host `classesDir` or extracted `container` + `containerClassesPath`), and tool/container checks for `coverage-py` and `dotnet-coverage`.
+
+```
+testchimp coverage doctor
+```
+
