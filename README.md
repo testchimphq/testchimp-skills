@@ -138,6 +138,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.3.0
+
+Skill **2.3.0** adds **Code coverage** (change coverage): per release, which functions changed since the prior release and whether your end-to-end tests ran them. `/testchimp setup code coverage` declares components and server collectors (Node, JVM/JaCoCo, .NET, Python, including containerised test environments) and checks them with `testchimp coverage doctor`. **create-release** then runs `testchimp coverage release-scan` for you (default scope `changed`, `all` for the full function inventory), and **upkeep** reads gaps with `get-code-coverage`. Only function names, signatures, paths, line numbers and hashes leave the machine, never source. Also adds **release notes**: `/testchimp enable release notes` and `/testchimp write release notes` store notes per release, and `/testchimp test release <label>` runs the create-release flow on a release that already exists. Code coverage needs `@testchimp/cli` **2.1.0** and `@testchimp/code-coverage` **0.1.0**; the skill skips those steps when the `coverage` command is missing, so the required CLI floor stays **`@testchimp/cli` ≥ 2.0.8**. MCP API stays **2.0.0**.
+
 ## What’s new in 2.2.1
 
 Skill **2.2.1** tightens **create-release** / **execute-tests** / **run-smart-smoke** so suite coverage is not treated as done on env tags alone. After a local suite with **`TESTCHIMP_TEST_RUN_ID`**, agents must **`manage-test-run`** LINK the reporter batch id(s) onto the named test run and confirm non-zero pass+fail via **`get-qa-posture`** (or manage-test-run summary) before closing. Phase E now summarises the named test run URL and counts. Required CLI floor stays **`@testchimp/cli` ≥ 2.0.8**. MCP API stays **2.0.0**.

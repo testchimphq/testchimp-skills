@@ -1676,7 +1676,7 @@ testchimp set-story-feature-flag-relevance --story-ordinal-id 12 --flag-key new-
 
 ---
 
-## Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ **2.0.9**, next release after 2.0.8)
+## Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ **2.1.0**, next release after 2.0.8)
 
 Which request paths production traffic takes through your services that no test exercises. Playbooks: [`upkeep.md`](./upkeep.md) § Pathway coverage (read gaps, close them with tests) and [`setup-trace-coverage.md`](./setup-trace-coverage.md) (set up the gateway and test tagging). Both tools need the `TRACE_COVERAGE` capability (granted by ops, never by trial); soft-skip silently without it. Neither tool returns gateway keys, API keys or OTLP tokens; never ask the user for any.
 

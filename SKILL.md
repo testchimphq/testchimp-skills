@@ -4,7 +4,7 @@ description: "TestChimp is QA posture monitoring and feedback-loop orchestration
 compatibility: "Requires Node.js 18+, TestChimp MCP API 2.0.0 (metadata.required_mcp_version), @testchimp/cli at or above metadata.required_cli_version, TESTCHIMP_API_KEY and network access to TestChimp APIs. Web projects need @playwright/test and playwright 1.59.0 or later; mobile projects need mobilewright. Per-version CLI notes: references/version-matrix.md."
 license: MIT
 metadata:
-  version: 2.2.1
+  version: 2.3.0
   required_cli_version: "2.0.8"
   required_mcp_version: "2.0.0"
   homepage: "https://testchimp.io"
@@ -334,7 +334,7 @@ The MCP server exposes tools grouped by area. **This skill requires TestChimp MC
 - **Ephemeral deploy diagnostics (BunnyShell)** — `list-bunnyshell-environment-events`, `list-bunnyshell-workflow-jobs`, `get-bunnyshell-workflow-job-logs`
 - **TrueCoverage analytics** — `list-rum-environments`, `get-truecoverage-events`, `get-truecoverage-event-details`, `get-truecoverage-child-event-tree`, `get-truecoverage-event-transition`, `get-truecoverage-event-time-series`, `get-truecoverage-session-metadata-keys`, `get-truecoverage-event-metadata-keys` — set **`platform`** on each **`ExecutionScope`** in `--json-input` (see [`references/cli.md`](references/cli.md) § TrueCoverage)
 - **Feature Flag Coverage (CLI ≥ 2.0.8)** — `get-feature-flag-setup-status` (read-only: `providerConnected`, `anyEvaluationsIngested`, `sourcesSeen`, `settingsUrl`, `coverageUrl`; never credentials), `get-feature-flag-coverage` (read-only: per story, flags, arms and `ARM_TESTED` / `ARM_TESTED_FORCED` / `ARM_UNTESTED` / `ARM_IGNORED`; untested arms only by default), `set-story-feature-flag-relevance` (mutating, idempotent: `AUTO` / `PINNED` / `EXCLUDED`) — [`references/feature-flag-coverage.md`](references/feature-flag-coverage.md), [`references/cli.md`](references/cli.md) § Feature Flag Coverage
-- **Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ 2.0.9, next release after 2.0.8)**: `get-pathway-coverage` (read-only: per entrypoint, ranked untested pathways and metadata slices with an `exemplar`; scope with `--folder-path` / `--story-ordinal-ids` / `--operation-keys` / `--release`; never raw request data), `get-pathway-coverage-setup-status` (read-only: gateways, `anyProdData`, `testEnvironmentsWithData`, `anyTaggedTestData`, `nextStep`; never keys). See [`references/upkeep.md`](references/upkeep.md) § Pathway coverage, [`references/setup-trace-coverage.md`](references/setup-trace-coverage.md), [`references/cli.md`](references/cli.md) § Pathway coverage
+- **Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ 2.1.0, next release after 2.0.8)**: `get-pathway-coverage` (read-only: per entrypoint, ranked untested pathways and metadata slices with an `exemplar`; scope with `--folder-path` / `--story-ordinal-ids` / `--operation-keys` / `--release`; never raw request data), `get-pathway-coverage-setup-status` (read-only: gateways, `anyProdData`, `testEnvironmentsWithData`, `anyTaggedTestData`, `nextStep`; never keys). See [`references/upkeep.md`](references/upkeep.md) § Pathway coverage, [`references/setup-trace-coverage.md`](references/setup-trace-coverage.md), [`references/cli.md`](references/cli.md) § Pathway coverage
 - **Feedback to TestChimp (CLI ≥ 0.1.87)** — `send-feedback` ("contact us" for agents; see [§ Feedback to TestChimp](#feedback-to-testchimp))
 
 Use the repo, plans, policies, and those tools to decide what to test and how to run them.
