@@ -495,6 +495,33 @@ Create a queued security scan on a release. Provide **exactly one** of `dastChec
 testchimp create-security-scan --release '2026.10' --json-input '{"sastCheckConfig":{"scope":"RELEASE_SCOPED","rules":"STANDARD"}}'
 ```
 
+### `upsert-release-note`
+
+**API:** `POST /api/mcp/upsert_release_note`
+
+Upsert markdown release notes for an **existing** catalog release. Writes the knowledge support file at `knowledge/release-notes/<label>.release.md` and sets `releaseNotesSupportFileId` on the release row (content is not duplicated on the row). Prefer MCP when the CLI wrapper is not yet available.
+
+| Field (JSON / MCP) | Required | Notes |
+|------|----------|-------|
+| `version` | **Yes** | Release catalog label. |
+| `content` | **Yes** | Full markdown body. |
+
+**Response:** `{ supportFileId, filePath, created, release }` — `release` includes joined `releaseNotesMarkdown` when present.
+
+**Agent rule:** Also write the same content to the local mapped path `plans/knowledge/release-notes/<label>.release.md` so git and the platform stay aligned. Consult `plans/knowledge/policies/release-notes.policy.md` before drafting — see [`write-release-notes.md`](./write-release-notes.md).
+
+### `get-release-note`
+
+**API:** `POST /api/mcp/get_release_note`
+
+Fetch release notes for a catalog label (linked support file, with canonical-path fallback).
+
+| Field (JSON / MCP) | Required | Notes |
+|------|----------|-------|
+| `version` | **Yes** | Release catalog label. |
+
+**Response:** `{ found, supportFileId, filePath, content }`.
+
 ### `get-release`
 
 **API:** `POST /api/mcp/get_release`
@@ -531,7 +558,7 @@ testchimp get-release --detail GATE --release '1.2.0'
 
 **API:** `POST /api/mcp/manage_test_run`
 
-Create a named test run on a release, update its status, and/or link batch executions. **There is no `action` enum.** Omit `id` to create (`release` required). There is **no** `agentTraceability` on this tool.
+Create or reuse a named test run on a release, update its status, and/or link batch executions. **There is no `action` enum.** Omit `id` to create (`release` required): if a non-archived run already exists with the same release + title + environment, that run is returned (`created=false`) instead of inserting another. Pass **`title: default`** for create-release (omitting title uses the release label as the title). There is **no** `agentTraceability` on this tool.
 
 | Flag | Required | Maps to JSON field | Notes |
 |------|----------|-------------------|-------|
@@ -1649,7 +1676,7 @@ testchimp set-story-feature-flag-relevance --story-ordinal-id 12 --flag-key new-
 
 ---
 
-## Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ **2.0.9**, next release after 2.0.8)
+## Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ **2.1.0**, next release after 2.0.8)
 
 Which request paths production traffic takes through your services that no test exercises. Playbooks: [`upkeep.md`](./upkeep.md) § Pathway coverage (read gaps, close them with tests) and [`setup-trace-coverage.md`](./setup-trace-coverage.md) (set up the gateway and test tagging). Both tools need the `TRACE_COVERAGE` capability (granted by ops, never by trial); soft-skip silently without it. Neither tool returns gateway keys, API keys or OTLP tokens; never ask the user for any.
 
@@ -2058,3 +2085,57 @@ MCP tool **names** match CLI **subcommands** (kebab-case) on **MCP API 2.0.0** (
 - [write-smarttests.md](./write-smarttests.md) — tool shapes and coverage calls.
 - [chimphands.md](./chimphands.md) — ChimpHands on CI: session branch + end-of-turn commit.
 - [chimphands-faq.md](./chimphands-faq.md) — ChimpHands CI auth and self-heal.
+
+## Code coverage (changed or full inventory per release)
+
+Playbook: [`setup-code-coverage.md`](./setup-code-coverage.md). Needs a backend with `/api/ingest_release_code_change_set` and `/api/mcp/get_code_coverage` (deprecated alias `/api/mcp/get_release_code_coverage`).
+
+### `coverage release-scan`
+
+Finds the functions in scope for a release and uploads them. `--scope` only decides what is uploaded, never which functions get coverage (coverage is measured for every function the tests run, changed or not). Default `--scope changed` uploads the delta since the prior release; `--scope all` uploads the full function inventory at head. Releases chain: the first scan for a project must be `--scope all` (the baseline); a later `--scope changed` scan must start at the commit the previous scanned release ended at, otherwise the server reports `GAP` and applies nothing until a `--scope all` scan resyncs. Only the latest scanned release can be rescanned. Reads git objects locally; uploads only hashes, signatures, paths and line numbers. Needs `@testchimp/code-coverage` installed.
+
+```
+testchimp coverage release-scan --release 1.4.0
+testchimp coverage release-scan --release 1.4.0 --scope all
+testchimp coverage release-scan --release 1.4.0 --head-sha <sha> --prior-sha <sha>   # restricted CI key
+testchimp coverage release-scan --release 1.0.0 --first-release --dry-run
+```
+
+Flags: `--release`, `--scope changed|all` (default `changed`), `--head-sha`, `--prior-sha`, `--first-release` (every function counts as changed), `--config <path>` (default `.testchimp/coverage.json`), `--no-cache`, `--dry-run`, `--json`. With a project key the commits come from the release. A restricted CI key (scope `ci_code_coverage_ingest`) cannot read releases, so pass both shas. It refuses to guess a first release when the release cannot be read.
+
+### `get-code-coverage`
+
+Preferred read tool. Omit `--release` to use the latest non-archived catalog release. `--scope changed|all` (default changed) is a view filter: changed lists functions changed since the prior release, all lists every function alive at the release, including unchanged ones the tests covered. `summary.changedCount` / `stateCounts` are over changed functions; `summary.totalCount` / `allStateCounts` are over all code. Optional `--function-id` adds drill-down (missed lines, batches, tests).
+
+```
+testchimp get-code-coverage --release 1.4.0 --scope changed --states NOT_EXECUTED,CHANGED_AFTER_LAST_TEST --limit 100
+testchimp get-code-coverage --scope all --limit 20
+testchimp get-code-coverage --release 1.4.0 --function-id <id>
+```
+
+Response: resolved `release`, `coverageScope`, `resolvedLatestRelease`, `changeSetStatus` (`CODE_CHANGE_SET_MISSING` \| `UPLOADING` \| `AVAILABLE`), `headSha`, `priorSha`, `summary`, `functions[]`, `totalMatching`, `nextPageToken`, `measurementAvailable`, `releaseScanCommand`, plus drill-down fields when `functionId` was set. If `changeSetStatus` is MISSING, run `releaseScanCommand` in the repo and call again.
+
+### `get-release-code-coverage` (deprecated alias)
+
+```
+testchimp get-release-code-coverage --release 1.4.0 --states NOT_EXECUTED,CHANGED_AFTER_LAST_TEST --limit 100
+```
+
+Same as `get-code-coverage` with release required and `coverageScope=CHANGED`. Prefer `get-code-coverage`.
+
+### `coverage collect`
+
+Finishes deferred server collectors (`coverage-py` and `dotnet-coverage` with `"mode": "deferred"`) after the server or container has stopped cleanly and flushed its coverage files. Remaps container paths using `pathMap` (and `.coveragerc` `[paths]` / `docker exec` for Python), uploads `SERVER` function evidence and closes the collector on the batch.
+
+```
+testchimp coverage collect --batch <batchInvocationId>
+```
+
+### `coverage doctor`
+
+Checks `.testchimp/coverage.json` against running servers and containers: Node inspector reachability plus non-destructive script/source-map/`pathMap` resolution to `sourceRoots`, JaCoCo TCP agent reachability plus bytecode match (host `classesDir` or extracted `container` + `containerClassesPath`), and tool/container checks for `coverage-py` and `dotnet-coverage`.
+
+```
+testchimp coverage doctor
+```
+

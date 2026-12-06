@@ -77,8 +77,8 @@ If the list is empty (no scenarios, or none linked), tell the user and stop.
 ### 2) Connect to the test environment (required)
 
 1. Read the resolved **`connect-to-test-env`** policy (or ai-test-instructions fallback).
-2. Set **`TESTCHIMP_ENV`** to the named env; ensure **`.env-<env>`** has **`BASE_URL`** (and other URLs the suite needs).
-3. **Reuse a running env:** If the required endpoint from **`.env-<env>`** / policy is **already reachable** (e.g. localhost health check succeeds), **do not** spin up a new environment — connect / export **`BASE_URL`** and proceed. Only provision, restart, or redeploy when the policy requires it **or** there are **new changes that must be deployed** before this run is valid.
+2. Set **`TESTCHIMP_ENV`** to the named env; ensure **`.env-<env>`** has **`BASE_URL`** (and other URLs the suite needs). **`BASE_URL` must be the QA SUT under test** (same process server collectors attach to when `.testchimp/coverage.json` is present).
+3. **Reuse a running env:** If the required endpoint from **`.env-<env>`** / policy is **already reachable** (e.g. localhost health check succeeds), **do not** spin up a new environment — connect / export **`BASE_URL`** and proceed. Only provision, restart, or redeploy when the policy requires it **or** there are **new changes that must be deployed** before this run is valid. When code coverage is configured: confirm agents are up (`testchimp coverage doctor` exit 0) and export **`TESTCHIMP_CODE_COVERAGE=1`** before Playwright; do not reuse a “healthy” remote UI that has no JaCoCo/inspector while collectors point at localhost.
 4. Follow [`environment-management.md`](./environment-management.md) for local vs EaaS vs Branch Management patterns as the policy dictates.
 
 ### 3) Execute the scoped suite

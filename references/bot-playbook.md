@@ -58,11 +58,11 @@ The user just vibe-codes. You pick up the testing.
 
 ## Release DevX
 
-When the user says to **create a release**, follow the full compound workflow **[`create-release.md`](./create-release.md)** (`/testchimp create release`) — policy lock-in, `upsert-release` (with `gitCommitSha` / `focusAreas` / `releaseType`), named test run, nested suite / ExploreChimp / perf / security per policy, then GATE + `get-qa-posture` summary. Default `focusAreas` to root **`plans/stories`** (`USER_STORY_ARTIFACT`) so the whole set is included — do not enumerate individual scenarios unless the user asks to narrow.
+When the user says to **create a release**, follow the full compound workflow **[`create-release.md`](./create-release.md)** (`/testchimp create release`) — policy lock-in, ensure-exists `upsert-release` (with `gitCommitSha` / `focusAreas` / `releaseType`), named test run, **`coverage release-scan` when `.testchimp/coverage.json` exists and the org has `CODE_COVERAGE`** (no separate user step), nested suite / ExploreChimp / perf / security per policy, then GATE + `get-qa-posture` summary. Default `focusAreas` to root **`plans/stories`** (`USER_STORY_ARTIFACT`) so the whole set is included — do not enumerate individual scenarios unless the user asks to narrow. When they say **test release** (release already on the platform), follow **[`test-release.md`](./test-release.md)** — same compound path; check out the release cut locally first.
 
 Do **not** use a short-cut create-only path that skips policy and nested QA posture unless the user explicitly asks only to register a catalog label.
 
-Quick MCP reminders used inside that playbook: **`get-release`** (omit `version` to list), **`upsert-release`**, **`manage-test-run`** (create → FIND → LINK), **`create-security-scan`** then **`run-release-check`**, **`get-release` `detail=GATE`**, **`get-qa-posture`**.
+Quick MCP reminders used inside that playbook: **`get-release`** (omit `version` to list), **`upsert-release`**, **`manage-test-run`** (one `title: default` find-or-create → FIND → LINK on that id), **`create-security-scan`** then **`run-release-check`**, **`get-release` `detail=GATE`**, **`get-qa-posture`**.
 
 ## Adoption routine
 

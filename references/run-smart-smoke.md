@@ -182,7 +182,7 @@ Enable a given run with **`TESTCHIMP_SMART_SMOKE_ENABLED`**, not by flipping con
 
 ## 3) Execute the smoke suite
 
-- Ensure **connect-to-test-env** guidance was followed (`BASE_URL` / health).
+- Ensure **connect-to-test-env** guidance was followed (`BASE_URL` / health). When `.testchimp/coverage.json` exists, that SUT must be the instrumented stack collectors target; run **`testchimp coverage doctor`** (exit 0) and export **`TESTCHIMP_CODE_COVERAGE=1`**.
 - **`cd`** SmartTests root; export **Preamble #4** env (`TESTCHIMP_API_KEY`, `TESTCHIMP_EXECUTION_SOURCE=LOCAL_AGENT|CLOUD_AGENT`, backend/ingress when configured) **and** smart-smoke env from §2.
 - When nested under **create-release** (or any named test-run scope), also export **`TESTCHIMP_RELEASE`** and **`TESTCHIMP_TEST_RUN_ID`**.
 - Run the **same** runner as usual — e.g. `npx playwright test` (plus any existing `--project` / path args for the scaffold). **No** `--smart-smoke` or other smart-smoke CLI flags.

@@ -77,7 +77,7 @@ Skill 2.1.0 and `@testchimp/cli` ≥ 2.0.8 add `get-feature-flag-setup-status`, 
 
 ## Pathway coverage (optional, enterprise)
 
-Skill 2.2.0 adds `get-pathway-coverage` and `get-pathway-coverage-setup-status` (`@testchimp/cli` 2.0.9 and later; the hosted MCP exposes them too). They need the `TRACE_COVERAGE` capability, which TestChimp grants to enterprise organizations. To set up, ask the agent: "Set up pathway coverage with TestChimp for this repo" (or run `/testchimp setup trace coverage`). It shows a plan first and walks you through the TestChimp Gateway, OpenTelemetry traces and test tagging. Never paste a gateway key, API key or OTLP token into chat: you create them in TestChimp settings and the gateway. Set `TESTCHIMP_ENABLE_TRACE_TAGGING` and `TESTCHIMP_TRACE_TAG_ORIGINS` in test environments only.
+Skill 2.2.0 adds `get-pathway-coverage` and `get-pathway-coverage-setup-status` (`@testchimp/cli` 2.1.0 and later; the hosted MCP exposes them too). They need the `TRACE_COVERAGE` capability, which TestChimp grants to enterprise organizations. To set up, ask the agent: "Set up pathway coverage with TestChimp for this repo" (or run `/testchimp setup trace coverage`). It shows a plan first and walks you through the TestChimp Gateway, OpenTelemetry traces and test tagging. Never paste a gateway key, API key or OTLP token into chat: you create them in TestChimp settings and the gateway. Set `TESTCHIMP_ENABLE_TRACE_TAGGING` and `TESTCHIMP_TRACE_TAG_ORIGINS` in test environments only.
 
 ## Verify
 

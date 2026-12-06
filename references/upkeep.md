@@ -16,6 +16,7 @@ Systematically improve **requirement coverage**, **execution health**, **TrueCov
 - **Pathway coverage (enterprise, `TRACE_COVERAGE` only):** a fifth gap source. Production request paths through your services that no test exercises, ranked by production traffic and errors. See [Pathway coverage](#pathway-coverage-fix-coverage-gaps--new-tests).
 - **Optimize for business impact:** Prefer gaps where analytics show **high frequency**, meaningful **drop-off**, **depth** in funnels (top-of-funnel being higher priority), or **duration** / **high-demand** events. For API operations, also prioritize uncovered operations with fresh high `requestCount`/`rpm`, high `errorRate`/error count, or elevated p95/p99 latency; latency primarily nominates performance-test work. When the platform exposes histograms or time series, use percentile-style reading alongside averages—wording should match what the API returns; do not invent metrics. Use those same signals to prioritize which UI tests to run with `EXPLORECHIMP_ENABLED`.
 - **Coverage semantics (strict):** Treat TrueCoverage gaps as "tests are not traversing those emitted business paths/slices yet." Do not misstate this as a missing test-link instrumentation issue when `installTestChimp()` is already wired in `fixtures/index.js` (default scaffold path).
+- **Changed-code gaps (code coverage):** when the latest release has a change set and test collection is set up, `fix-coverage-gaps` also lists changed functions no E2E test ran. See [Changed-code coverage](#changed-code-coverage-fix-coverage-gaps--new-tests).
 - **Feature flag arms:** when flag evaluations exist, `fix-coverage-gaps` also reads which flag arms the linked tests have not run ([`feature-flag-coverage.md`](./feature-flag-coverage.md)); setup is [`setup-feature-flag-coverage.md`](./setup-feature-flag-coverage.md).
 
 ---
@@ -186,6 +187,14 @@ When OpenAPI roots are configured for the project (Operations / API coverage):
 1. **`get-feature-flag-coverage`** for the run's scope (`--folder-path` / `--story-ordinal-ids`, `--release` when releasing). Default is **untested arms only**, 20 stories; if `truncated`, narrow the scope.
 2. Prioritize untested arms by `rolloutPercent`, story and scenario weight, and journeys already in this plan. Ignore `ARM_IGNORED` arms. Treat `ARM_TESTED_FORCED` as weaker evidence ([`feature-flag-coverage.md`](./feature-flag-coverage.md#forced-only-coverage-is-weaker-evidence)).
 3. Close the arms **in New tests (section 5)** per [`feature-flag-coverage.md`](./feature-flag-coverage.md): extend an existing linked test per arm, put the app into the arm in the preferred order (provider targeting as a **user step**, the app's own override, mocked bootstrap), then re-read coverage. Pin or exclude flags per story only as listed in the plan.
+
+### Changed-code coverage (`fix-coverage-gaps` / New tests)
+
+1. Read the newest release's untested changed functions: `testchimp get-code-coverage --release <label> --scope changed --states NOT_EXECUTED,PARTIAL,CHANGED_AFTER_LAST_TEST --limit 50` (or omit `--release` for latest). Skip silently when the call errors, `changeSetStatus` is not `CODE_CHANGE_SET_AVAILABLE`, or every state is `UNMEASURED` (collection is not set up; mention `setup code coverage` once, never nag).
+2. Group by file and component. Read the function source in the repo (the response carries path, signature and line numbers, never code). Write E2E tests for the user-visible behaviour the function serves; do not write tests that only call internal functions.
+3. `NOT_REACHED` means the function's file was loaded but no test path hit it; `NOT_INSTRUMENTED` means no collector covers that component, so do not write tests for it, suggest the collector.
+4. `CHANGED_AFTER_LAST_TEST` means a test ran an older version: re-run the existing test first before adding new ones.
+5. After the tests pass, say the state moves to `COVERED` only after the next batch is uploaded (CI or a local run with `TESTCHIMP_CODE_COVERAGE=1`). Do not claim a function is covered from a green test alone.
 
 ### Pathway coverage (`fix-coverage-gaps` / New tests)
 
