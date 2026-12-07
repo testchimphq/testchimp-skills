@@ -99,7 +99,7 @@ testchimp-git-sync:
         - .testchimp/git-sync.yml
         - .gitlab-ci.yml
   script:
-    - npx -y @testchimp/cli git-sync
+    - npx -y @testchimp/cli@^2.2.0 git-sync
 ```
 
 **Bitbucket** (step in `bitbucket-pipelines.yml`; the variable must be **Secured**; Bitbucket gives the job no default branch, so put `defaultBranch` in `git-sync.yml`):
@@ -120,7 +120,7 @@ pipelines:
               - ".testchimp/git-sync.yml"
               - "bitbucket-pipelines.yml"
         script:
-          - npx -y @testchimp/cli git-sync
+          - npx -y @testchimp/cli@^2.2.0 git-sync
   custom:
     testchimp-git-sync:
       - step:
@@ -129,10 +129,10 @@ pipelines:
           clone:
             depth: full
           script:
-            - npx -y @testchimp/cli git-sync
+            - npx -y @testchimp/cli@^2.2.0 git-sync
 ```
 
-**Other CI**: run `npx -y @testchimp/cli git-sync` from the repo root with full history and `TESTCHIMP_API_KEY` available. If the CI does not expose them, set `TESTCHIMP_GIT_PROVIDER` (`GITHUB|GITLAB|BITBUCKET`), `TESTCHIMP_GIT_REPOSITORY` (provider path, `owner/name`), `TESTCHIMP_GIT_BRANCH`, `TESTCHIMP_GIT_AFTER_SHA`, optionally `TESTCHIMP_GIT_BEFORE_SHA`, `TESTCHIMP_GIT_DEFAULT_BRANCH`, `TESTCHIMP_GIT_HOST_URL` (self-hosted).
+**Other CI**: run `npx -y @testchimp/cli@^2.2.0 git-sync` from the repo root with full history and `TESTCHIMP_API_KEY` available. If the CI does not expose them, set `TESTCHIMP_GIT_PROVIDER` (`GITHUB|GITLAB|BITBUCKET`), `TESTCHIMP_GIT_REPOSITORY` (provider path, `owner/name`), `TESTCHIMP_GIT_BRANCH`, `TESTCHIMP_GIT_AFTER_SHA`, optionally `TESTCHIMP_GIT_BEFORE_SHA`, `TESTCHIMP_GIT_DEFAULT_BRANCH`, `TESTCHIMP_GIT_HOST_URL` (self-hosted).
 
 Staging or enterprise backends: set `TESTCHIMP_BACKEND_URL` (CLI) or the `backend-url` input (Action) to the featureservice URL; do not hard-code the SaaS URL.
 

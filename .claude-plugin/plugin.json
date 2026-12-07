@@ -1,7 +1,7 @@
 {
   "name": "testchimp",
   "displayName": "TestChimp",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "QA posture monitoring and feedback-loop orchestration for coding agents. Claude Code: /testchimp project-init once per repo, then /testchimp init per developer.",
   "author": {
     "name": "TestChimp",

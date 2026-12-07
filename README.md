@@ -139,6 +139,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.4.0
+
+Skill **2.4.0** adds **mapped folder monitoring**: `/testchimp setup mapped folder monitoring` wires a small CI job that syncs only your plans, tests and OpenAPI folders to TestChimp, with a read-only CI integration key and no GitHub App. It detects GitHub, GitLab, Bitbucket or other CI, writes the workflow on a `testchimp-` branch, waits for the first run to register, then raises a PR/MR to the default branch. **project-init** no longer needs a git connection: the scaffold step writes `.testchimp/git-sync.yml` instead of calling `update-git-folder-mapping` (still used when the repo is fully connected). GitLab, Bitbucket and other CI need `@testchimp/cli` **2.2.0** (`git-sync`), pinned in the generated job; the local CLI floor stays **`@testchimp/cli` ≥ 2.0.8**. MCP API stays **2.0.0**.
+
 ## What’s new in 2.3.0
 
 Skill **2.3.0** adds **Code coverage** (change coverage): per release, which functions changed since the prior release and whether your end-to-end tests ran them. `/testchimp setup code coverage` declares components and server collectors (Node, JVM/JaCoCo, .NET, Python, including containerised test environments) and checks them with `testchimp coverage doctor`. **create-release** then runs `testchimp coverage release-scan` for you (default scope `changed`, `all` for the full function inventory), and **upkeep** reads gaps with `get-code-coverage`. Only function names, signatures, paths, line numbers and hashes leave the machine, never source. Also adds **release notes**: `/testchimp enable release notes` and `/testchimp write release notes` store notes per release, and `/testchimp test release <label>` runs the create-release flow on a release that already exists. Code coverage needs `@testchimp/cli` **2.1.0** and `@testchimp/code-coverage` **0.1.0**; the skill skips those steps when the `coverage` command is missing, so the required CLI floor stays **`@testchimp/cli` ≥ 2.0.8**. MCP API stays **2.0.0**.

@@ -2028,9 +2028,9 @@ testchimp workspace map --project-id "$PROJECT_ID" --folder ~/code/shop --projec
 testchimp workspace get --project-id "$PROJECT_ID" | jq -r '.folders[0].path'
 ```
 
-### Mapped folder sync in CI (`git-sync`)
+### Mapped folder sync in CI (`git-sync`, CLI ≥ 2.2.0)
 
-Used by the CI job that [`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md) writes for GitLab, Bitbucket and other CI (GitHub uses the `testchimp/restricted-git-sync@v1` Action, which runs the same logic). Needs a CLI release that ships `git-sync`; older CLIs print `unknown command`, so pin or use `npx -y @testchimp/cli@latest git-sync`.
+Used by the CI job that [`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md) writes for GitLab, Bitbucket and other CI (GitHub uses the `testchimp/restricted-git-sync@v1` Action, which runs the same logic). Needs **`@testchimp/cli` ≥ 2.2.0**; older CLIs print `unknown command`. Always invoke it as `npx -y @testchimp/cli@^2.2.0 git-sync`, so a repo's own older devDependency cannot shadow it.
 
 | Command | Notes |
 | --- | --- |

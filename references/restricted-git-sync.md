@@ -8,7 +8,7 @@ Use it when the project does **not** install the GitHub App / GitLab / Bitbucket
 
 - Marks the project **git connected** as **CI_WORKFLOW** (provider, default branch, repo) on the first run from any branch.
 - On every run, uploads only paths listed in the committed `.testchimp/git-sync.yml` (a diff against the previous push, or the full mapped folders when no base is available).
-- Runs through the GitHub Action `testchimp/restricted-git-sync@v1`, or `npx -y @testchimp/cli git-sync` for GitLab, Bitbucket and other CI. Both run the same logic.
+- Runs through the GitHub Action `testchimp/restricted-git-sync@v1`, or `npx -y @testchimp/cli@^2.2.0 git-sync` for GitLab, Bitbucket and other CI. Both run the same logic.
 - Surfaces that need a live remote (Raise PR, push-to-git, ChimpHands App install) stay unavailable until a **FULL** connection is made. TestChimp asks for it when the user reaches one of those actions.
 
 ## The CI key
