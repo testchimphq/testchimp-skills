@@ -187,7 +187,7 @@ Agent discovery (report findings first):
      ```yaml
      testsFolder: tests            # repo-root relative
      plansFolder: plans
-     openapiRootPaths: []          # OpenAPI entry files, when the repo has them
+     openapiRootPaths: []          # OpenAPI root files, folders or globs (services/*/openapi.yaml), when the repo has them
      # defaultBranch: main         # only needed for Bitbucket CI
      ```
 

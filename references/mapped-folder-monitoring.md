@@ -24,7 +24,7 @@ This is the launchpad step "Set up mapped folder monitoring". It is **optional**
    ```yaml
    testsFolder: tests          # repo-root relative
    plansFolder: plans
-   openapiRootPaths: []        # entry files, e.g. services/api/openapi.yaml
+   openapiRootPaths: []        # spec root files, folders or globs, e.g. services/*/openapi.yaml
    # defaultBranch: main       # only for Bitbucket, which does not expose it
    ```
 
@@ -49,7 +49,9 @@ If the host is ambiguous, ask once.
 
 ## 2. Write the job
 
-Generate the **trigger paths** from `.testchimp/git-sync.yml`: `<testsFolder>/**`, `<plansFolder>/**`, every OpenAPI root's parent folder, then always **`.testchimp/git-sync.yml`** and **the workflow file itself**. Listing the workflow file makes the push that adds it the first heartbeat.
+Generate the **trigger paths** from `.testchimp/git-sync.yml`. Run `npx -y @testchimp/cli git-sync --print-trigger-paths` (local, needs no key): it prints `<testsFolder>/**`, `<plansFolder>/**`, the folder of **every file an OpenAPI root references** (shared schemas can live outside the spec's folder) and the config file, one per line. If the CLI is unavailable, derive the same list by hand: follow each root's local `$ref`s and list those folders. Then always add **the workflow file itself**; listing it makes the push that adds it the first heartbeat.
+
+`openapiRootPaths` entries are spec **root** files, folders, or globs (`services/*/openapi.yaml`, `**/openapi.{yaml,json}`); the job follows each root's local `$ref`s anywhere in the repo and uploads exactly that set. Tell the user to re-run the command (or add the folder to the path filter) when a spec later references a file in a new folder. A spec with an unresolved reference is skipped with a warning in the job log.
 
 **GitHub** (`.github/workflows/testchimp-git-sync.yml`):
 
@@ -91,7 +93,7 @@ testchimp-git-sync:
   variables:
     GIT_DEPTH: "0"
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE =~ /^(web|api|trigger)$/'
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
       changes:
         - tests/**/*
@@ -129,12 +131,22 @@ pipelines:
           clone:
             depth: full
           script:
-            - npx -y @testchimp/cli@^2.2.0 git-sync
+            - npx -y @testchimp/cli@^2.2.0 git-sync --force-baseline
 ```
 
 **Other CI**: run `npx -y @testchimp/cli@^2.2.0 git-sync` from the repo root with full history and `TESTCHIMP_API_KEY` available. If the CI does not expose them, set `TESTCHIMP_GIT_PROVIDER` (`GITHUB|GITLAB|BITBUCKET`), `TESTCHIMP_GIT_REPOSITORY` (provider path, `owner/name`), `TESTCHIMP_GIT_BRANCH`, `TESTCHIMP_GIT_AFTER_SHA`, optionally `TESTCHIMP_GIT_BEFORE_SHA`, `TESTCHIMP_GIT_DEFAULT_BRANCH`, `TESTCHIMP_GIT_HOST_URL` (self-hosted).
 
 Staging or enterprise backends: set `TESTCHIMP_BACKEND_URL` (CLI) or the `backend-url` input (Action) to the featureservice URL; do not hard-code the SaaS URL.
+
+## Forcing a full resync
+
+A manually started run always uploads the mapped folders in full (GitHub `workflow_dispatch`, GitLab `web`/`api`/`trigger` pipelines; the Bitbucket custom pipeline and other CI pass `--force-baseline`). Use it when the job log says an OpenAPI spec was not synced (the server needed files the job could not provide) and the user has fixed it, or when the TestChimp side looks out of date. Start it for the user:
+
+- GitHub: `gh workflow run testchimp-git-sync.yml --ref <branch>` (the workflow must have `workflow_dispatch:` on that branch), then `gh run watch`.
+- GitLab: `glab ci run --branch <branch>`.
+- Bitbucket: tell the user to start the `testchimp-git-sync` custom pipeline (or `POST /2.0/repositories/<workspace>/<repo>/pipelines/` with a `custom` selector, if they have a token).
+
+Never run `npx @testchimp/cli git-sync` locally: the CI key is a CI secret, not on this machine.
 
 ## 3. Secret
 
