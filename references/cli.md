@@ -2028,6 +2028,14 @@ testchimp workspace map --project-id "$PROJECT_ID" --folder ~/code/shop --projec
 testchimp workspace get --project-id "$PROJECT_ID" | jq -r '.folders[0].path'
 ```
 
+### Mapped folder sync in CI (`git-sync`)
+
+Used by the CI job that [`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md) writes for GitLab, Bitbucket and other CI (GitHub uses the `testchimp/restricted-git-sync@v1` Action, which runs the same logic). Needs a CLI release that ships `git-sync`; older CLIs print `unknown command`, so pin or use `npx -y @testchimp/cli@latest git-sync`.
+
+| Command | Notes |
+| --- | --- |
+| `testchimp git-sync [--config <path>] [--force-baseline] [--provider <github\|gitlab\|bitbucket>] [--repository <path>] [--branch <b>] [--default-branch <b>] [--before-sha <sha>] [--after-sha <sha>] [--host-url <url>]` | **Mutating (uploads mapped files)**. Reads `TESTCHIMP_API_KEY` (a CI integration key; no project id or other MCP env is needed) and detects provider, repository, branch and commits from the CI's own variables (GitHub, GitLab, Bitbucket); `TESTCHIMP_GIT_PROVIDER` / `_REPOSITORY` / `_BRANCH` / `_BEFORE_SHA` / `_AFTER_SHA` / `_DEFAULT_BRANCH` / `_HOST_URL` override or supply them. Uploads only paths under `testsFolder`, `plansFolder` and `openapiRootPaths` from `.testchimp/git-sync.yml`. Prints `{"status":"synced"\|"skipped","reason"?}`. Exit 0 when the key is missing (`NO_API_KEY`) or a full git connection is active (`FULL_GIT_CONNECTED`), so a pipeline never fails for either; exit 1 on a rejected key or a failed sync. Needs full git history for diffs |
+
 ---
 
 ## Team invites (CLI ≥ **0.1.91**)

@@ -98,6 +98,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp invite team` (Claude Code menu: `/testchimp:invite-team`) | — | Invite teammates by email (`invite-team-members`) |
 | `/testchimp init` (Claude Code menu: `/testchimp:init`) | `init` (One-Off) | Legacy per-developer workstation setup; new setups use connect-project |
 | `/testchimp project-init` (Claude Code menu: `/testchimp:project-init`) / `/testchimp project init` | `project-init` (One-Off) | One-time project setup: folder mapping, shared env, CI, optional imports |
+| `/testchimp setup mapped folder monitoring` (Claude Code menu: `/testchimp:setup-mapped-folder-monitoring`) | `setup-mapped-folder-monitoring` | Optional, skippable: wires CI (GitHub, GitLab, Bitbucket, other) to sync only the mapped plans / tests / OpenAPI folders to TestChimp. No GitHub App needed; the agent never sees the CI key |
 | `/testchimp import` (Claude Code menu: `/testchimp:import-tests`) | `import` (One-Off) | Import existing E2E into SmartTests (Playwright as-is or translate) |
 | `/testchimp import plans` (Claude Code menu: `/testchimp:import-plans`) | `import-plans` (One-Off) | Import existing plan markdown into mapped `plans/` |
 | `/testchimp import-perf-tests` | `import-perf-tests` (One-Off) | Import existing Locust/k6/JMeter/etc. into the TestChimp `k6/` folder (skill-only; no Claude Code plugin command) |
@@ -231,6 +232,7 @@ testchimp-skills/
 │   ├── setup-feature-flag-coverage.md
 │   ├── feature-flag-coverage.md
 │   ├── setup-trace-coverage.md
+│   ├── mapped-folder-monitoring.md
 │   ├── create-policy.md
 │   ├── policies-and-traceability.md
 │   ├── write-smarttests.md

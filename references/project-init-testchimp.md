@@ -1,6 +1,6 @@
 # /testchimp project init
 
-**One-time per project** (repo / team), and deliberately small: **platform comms**, **folder mapping** (plans + tests folders reported to the platform), **connect-to-test-env**, plus optional **imports** of existing plans and tests. Runs in ChimpHands or a local agent workspace.
+**One-time per project** (repo / team), and deliberately small: **platform comms**, **folder mapping** (scaffold: markers plus the committed `.testchimp/git-sync.yml`; also reported to the platform when git is fully connected), **connect-to-test-env**, plus optional **imports** of existing plans and tests. Runs in ChimpHands or a local agent workspace.
 
 **Not part of project init** (each is its own command, suggested afterwards): writing new plans (**`/testchimp author plans`**), writing new tests (**`/testchimp run-qa`**), CI test execution (**`/testchimp configure execution of tests in CI`**), inviting teammates (**`/testchimp invite team`**).
 
@@ -113,7 +113,7 @@ A teammate who clones after project init runs **`/testchimp connect-project`** o
 
 When project init starts, set expectations before deep work:
 
-- **During project init**, TestChimp wires **one-time project infrastructure**: Git **plans/tests folder mapping** (reported to the platform), **how to reach the test environment** (`connect-to-test-env`), then optionally **imports** existing plans (Jira / Linear / Azure DevOps / markdown — work out the source with the user) and existing tests. Basic SmartTests scaffold (markers, Playwright/Mobilewright harness) lands with folder mapping. No new plans or tests are written here.
+- **During project init**, TestChimp wires **one-time project infrastructure**: **plans/tests folder mapping** (markers and `.testchimp/git-sync.yml`; reported to the platform only when git is fully connected), **how to reach the test environment** (`connect-to-test-env`), then optionally **imports** existing plans (Jira / Linear / Azure DevOps / markdown — work out the source with the user) and existing tests. Basic SmartTests scaffold (markers, Playwright/Mobilewright harness) lands with folder mapping. No new plans or tests are written here.
 - **Next**, the setup guide in TestChimp suggests **`/testchimp author plans`**, then **`/testchimp run-qa`**, then **`/testchimp create release`**. CI test execution (**`/testchimp configure execution of tests in CI`**) and team invites (**`/testchimp invite team`**) are separate, later steps.
 - **Per developer**, each teammate runs **`/testchimp connect-project`** once.
 
@@ -166,11 +166,11 @@ Seed composite policies under **`plans/knowledge/policies/`** when missing (`run
 
 ### Key Area 2 — Folder mapping
 
-**Agent-first (preferred).** Use CLI tools; manual TestChimp → Project Settings → Integrations is **fallback only** when CLI calls fail or Git integration is not yet connected.
+**Agent-first.** Project init does **not** depend on a git connection. "Folder mapping done" means the **scaffold** is done: marker files on disk plus the committed `.testchimp/git-sync.yml`. Whether TestChimp also has a platform mapping depends on the connection kind (below). Never send the user to connect git as a prerequisite of this step.
 
 Agent discovery (report findings first):
 
-1. **`get-git-folder-mapping`** — platform `plans_folder_path`, `tests_folder_path`, repository.
+1. **`get-git-folder-mapping`** — platform `plans_folder_path`, `tests_folder_path`, repository, and **`gitConnectionKind`** (`full` | `ci_workflow` | `none`). A missing `gitConnectionKind` means an older server: treat it as `full` and follow the legacy path below, falling back to the `none` path if `update-git-folder-mapping` answers **409**, or **400** with `integrations not configured`.
 2. On disk — locate marker files (terminal: `find . -name '.testchimp-*'`; Glob may miss dotfiles):
    - `.testchimp-plans` → plans root
    - `.testchimp-tests` → SmartTests root
@@ -180,11 +180,22 @@ Agent discovery (report findings first):
 
 1. Propose **`plans/`** and **`tests/`** paths (or team-preferred names) with the user.
 2. Scaffold the SmartTests tree per [`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md) — markers, `playwright.config.*` / `mobilewright.config.ts`, fixture barrels ([`fixture-usage.md`](./fixture-usage.md)), deps ([`write-smarttests.md`](./write-smarttests.md)).
-3. Call **`update-git-folder-mapping`** with the **local** paths (`plans_folder_path`, `tests_folder_path`, `repository_full_name` when needed) as soon as markers exist on disk. Do **not** block on a merge.
+3. Record the mapping, by connection kind:
+   - **`full`** (GitHub App / token connected): call **`update-git-folder-mapping`** with the **local** paths (`plans_folder_path`, `tests_folder_path`, `repository_full_name` when needed) as soon as markers exist on disk. Do **not** block on a merge. A full **Bitbucket** connection answers 400 `github or gitlab integration required`: ask the user to set the folders in TestChimp → Project Settings → Integrations → Bitbucket, and still write `git-sync.yml`.
+   - **`none` or `ci_workflow`** (no full connection; the normal case for new projects): write **`.testchimp/git-sync.yml`** from the same paths and **do not call `update-git-folder-mapping`** (it answers 409 without a full connection). Format:
+
+     ```yaml
+     testsFolder: tests            # repo-root relative
+     plansFolder: plans
+     openapiRootPaths: []          # OpenAPI entry files, when the repo has them
+     # defaultBranch: main         # only needed for Bitbucket CI
+     ```
+
+     Keep `.testchimp/` committable: gitignore `.testchimp/creds.json`, `.testchimp/mcp.json` and `.testchimp/coverage/` only. If `git-sync.yml` already exists and matches the markers, leave it.
 4. **Suggest** a commit / PR on branch prefix **`testchimp-`** so the team can review the scaffold — remaining local steps (env policy, status updates, optional imports) must continue even if the user defers or the PR is unmerged.
 5. Confirm both markers exist locally. Use **`git -C <dir>`** rather than `cd <dir> && git …`.
 
-**Fallback (CLI blocked or no Git integration yet):** Ask the user to connect the repo in TestChimp → Project Settings → Integrations → Git and map folders in the UI. Pull platform sync PRs when they exist so markers appear locally, but keep going with a local scaffold if a merge is still pending. Retry **`get-git-folder-mapping`** after.
+**No full git connection is not a blocker.** Do not ask the user to connect the repo here. Syncing the mapped folders to TestChimp is a separate, optional step the launchpad offers next: **`/testchimp setup mapped folder monitoring`** ([`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md)). Mention it in the hand-back; do not run it from project-init.
 
 Platform paths in MCP APIs use platform-rooted paths (`plans/...`, `tests/...`) even when repo folder names differ.
 
@@ -259,8 +270,8 @@ Optional (when planned): **Import plans**, **Import tests**.
 
 **Folder mapping**
 
-- **`get-git-folder-mapping`** reflects agreed paths.
 - Both `.testchimp-plans` and `.testchimp-tests` exist on disk (local scaffold is enough; a merge is optional).
+- **`.testchimp/git-sync.yml`** is written with the agreed paths — **or**, when `get-git-folder-mapping` reports `gitConnectionKind: full`, **`get-git-folder-mapping`** reflects the agreed paths after **`update-git-folder-mapping`**.
 - SmartTests scaffold matches [`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md); deps installed at SmartTests root.
 - `update-project-init-status` with `folder_mapping: PROJECT_INIT_ITEM_STATUS_DONE` when complete. Verify the returned status.
 
@@ -298,12 +309,12 @@ Execute in order; after each area, verify acceptance criteria, call **`update-pr
 
 **CLI-first flow:**
 
-1. **`get-git-folder-mapping`** — confirm or set target paths.
+1. **`get-git-folder-mapping`** — confirm or set target paths; note `gitConnectionKind`.
 2. If markers missing — scaffold per [`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md):
    - Marker files, `setup/` / `e2e` or `web/e2e` + `mobile/e2e` / `api/`, fixture barrels ([`fixture-usage.md`](./fixture-usage.md)).
    - **Web:** `@playwright/test` ≥ 1.59.0, `@testchimp/playwright`, `@testchimp/cli` devDep, [`template_playwright.config.js`](../assets/template_playwright.config.js).
    - **Mobile:** `mobilewright`, `@mobilewright/test` (same version), mobilewright config templates.
-3. **`update-git-folder-mapping`** as soon as markers exist locally (do not wait for merge).
+3. Record the mapping: **`update-git-folder-mapping`** when `gitConnectionKind` is `full` (do not wait for merge); otherwise write **`.testchimp/git-sync.yml`** and skip that call (see Key Area 2).
 4. Confirm markers locally. Suggest commit / PR; continue if it is not merged.
 5. If **`plans/guide/SAMPLE_PLANS.md`** is missing, copy [`../assets/guide/SAMPLE_PLANS.md`](../assets/guide/SAMPLE_PLANS.md). Do **not** overwrite an existing guide, and never overwrite **`plans/stories/**`** or **`plans/scenarios/**`**. Existing story/scenario files keep their frontmatter `id:` values — do not re-create them or invent ids. That guide must **not** contain real or placeholder story/scenario ids. New stories and scenarios are created with **`create-user-story`** / **`create-test-scenario`**; write local files from the create response (the platform assigns the ids).
 6. **If the platform already has plans and local `plans/stories` + `plans/scenarios` are empty:** do **not** skip. Tell the user and offer to pull them down — [`import-plans.md`](./import-plans.md)#platform-plans-present-local-folders-empty.
@@ -316,9 +327,7 @@ npm install -D @testchimp/cli@latest
 # mobile additionally: npm install mobilewright @mobilewright/test
 ```
 
-**Fallback:** Manual platform Git integration + sync PRs (see Key Area 2) — only when CLI path failed.
-
-Mark `folder_mapping: PROJECT_INIT_ITEM_STATUS_DONE` when markers + platform mapping align (verify the returned status).
+Mark `folder_mapping: PROJECT_INIT_ITEM_STATUS_DONE` when the markers exist and the mapping is recorded: `git-sync.yml` written (no full connection) or the platform mapping aligned (full connection). Verify the returned status.
 
 ### 3. Connect to test environment
 
@@ -342,7 +351,7 @@ When approved in Phase 2:
 Walk all required areas (+ optionals if planned):
 
 - [ ] **Platform comms** — done + platform status updated.
-- [ ] **Folder mapping** — markers, mapping, scaffold done.
+- [ ] **Folder mapping** — markers and scaffold done, and `.testchimp/git-sync.yml` written (or the platform mapping set when the connection is full).
 - [ ] **Connect to test env** — policy/strategy documented.
 - [ ] **Optional imports** — done / skipped / N/A.
 
@@ -365,7 +374,7 @@ Before treating the run as done, **[Report workflow execution](./policies-and-tr
 
 ## Post-init guidance
 
-- Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)): usually **`/testchimp author plans`**, then **`/testchimp run-qa`**.
+- Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)): usually **`/testchimp setup mapped folder monitoring`** (optional, skippable) and then **`/testchimp author plans`**, then **`/testchimp run-qa`**.
 - Later, separately: **`/testchimp configure execution of tests in CI`** ([`configure-ci-test-execution.md`](./configure-ci-test-execution.md)) and **`/testchimp invite team`** ([`invite-team.md`](./invite-team.md)).
 - Each teammate: **`/testchimp connect-project`** once.
 - If you hit a TestChimp bug or docs gap during this run, you may call **`send-feedback`** after telling the user what you will send and why. Do not send a ritual end-of-init report. If they decline that tool, finish the summary and stop.
