@@ -89,6 +89,7 @@ _TC_PRE=$(
     ~/.agents/skills/testchimp/scripts/testchimp-preamble-check \
     ~/.copilot/skills/testchimp/scripts/testchimp-preamble-check \
     ~/.gemini/extensions/testchimp/scripts/testchimp-preamble-check \
+    ~/.gemini/config/skills/testchimp/scripts/testchimp-preamble-check \
     .cursor/skills/testchimp/scripts/testchimp-preamble-check \
     .claude/skills/testchimp/scripts/testchimp-preamble-check \
     .kiro/skills/testchimp/scripts/testchimp-preamble-check \
@@ -101,6 +102,7 @@ _TC_PRE=$(
     ~/.agents/skills/testchimp/bin/testchimp-preamble-check \
     ~/.copilot/skills/testchimp/bin/testchimp-preamble-check \
     ~/.gemini/extensions/testchimp/bin/testchimp-preamble-check \
+    ~/.gemini/config/skills/testchimp/bin/testchimp-preamble-check \
     .cursor/skills/testchimp/bin/testchimp-preamble-check \
     .claude/skills/testchimp/bin/testchimp-preamble-check \
     .kiro/skills/testchimp/bin/testchimp-preamble-check \
@@ -439,7 +441,7 @@ This skill is published at **`https://github.com/testchimphq/testchimp-skills`**
 
 **Cursor plugin install:** If **`SKILL_DIR`** is under **`~/.cursor/plugins`** or **`~/.cursor/extensions`** (a Cursor plugin or marketplace install), tell the user to update TestChimp from Cursor's Plugins panel, or from the marketplace listing once it is listed. Do not run **`git pull origin main`** and do not replace the plugin cache with a git clone. Then skip the git steps below.
 
-1. Find **`SKILL_DIR`**: the directory containing this **`SKILL.md`** and (when git-installed) **`.git`**. Typical paths include `~/.claude/skills/testchimp`, `~/.cursor/skills/testchimp`, `~/.kiro/skills/testchimp`, `~/.agents/skills/testchimp`, or the same names under **`.claude/skills`**, **`.cursor/skills`**, **`.kiro/skills`**, **`.agents/skills`**, **`.github/skills`** inside a project.
+1. Find **`SKILL_DIR`**: the directory containing this **`SKILL.md`** and (when git-installed) **`.git`**. Typical paths include `~/.claude/skills/testchimp`, `~/.cursor/skills/testchimp`, `~/.kiro/skills/testchimp`, `~/.agents/skills/testchimp`, `~/.gemini/config/skills/testchimp` (Antigravity), or the same names under **`.claude/skills`**, **`.cursor/skills`**, **`.kiro/skills`**, **`.agents/skills`**, **`.github/skills`** inside a project.
 2. If **`.git`** exists in **`SKILL_DIR`**:
 
    ```bash

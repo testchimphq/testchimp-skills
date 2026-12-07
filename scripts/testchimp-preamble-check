@@ -331,7 +331,9 @@ for hosted_candidate in \
   "${TOP:+$TOP/.vscode/mcp.json}" \
   "$HOME/.cursor/mcp.json" \
   "$HOME/.claude/mcp.json" \
-  "$HOME/.kiro/mcp.json"
+  "$HOME/.kiro/mcp.json" \
+  "${TOP:+$TOP/.agents/mcp_config.json}" \
+  "$HOME/.gemini/config/mcp_config.json"
 do
   [ -n "$hosted_candidate" ] || continue
   case "$hosted_candidate" in

@@ -288,6 +288,7 @@ git clone https://github.com/testchimphq/testchimp-skills.git <skills-parent>/te
 | Amazon Kiro | `~/.kiro/skills` | `.kiro/skills` |
 | Cursor | `~/.cursor/skills` | `.cursor/skills` |
 | OpenAI Codex | `~/.agents/skills` | `.agents/skills` |
+| Google Antigravity (App, IDE, CLI) | `~/.gemini/config/skills` | `.agents/skills` |
 | GitHub Copilot | `~/.copilot/skills` or `~/.claude/skills` or `~/.agents/skills` | `.github/skills` or `.claude/skills` or `.agents/skills` |
 
 ### Copy-paste examples
@@ -347,7 +348,7 @@ git -C "$SKILL_DIR" pull origin main
 
 **If `SKILL_DIR` has no `.git`** (old copy-only install): run a fresh **clone** into a temp path, then replace the skill folder contents, or remove **`SKILL_DIR`** and re-run [Skill-only install](#skill-only-install-git-clone).
 
-**Agents:** Search the user machine for **`testchimp/SKILL.md`** under known parents (`~/.claude/skills`, `~/.cursor/skills`, `~/.kiro/skills`, `~/.agents/skills`, project `.claude/skills`, `.cursor/skills`, `.kiro/skills`, `.agents/skills`, `.github/skills`) and use that directory as **`SKILL_DIR`**.
+**Agents:** Search the user machine for **`testchimp/SKILL.md`** under known parents (`~/.claude/skills`, `~/.cursor/skills`, `~/.kiro/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, project `.claude/skills`, `.cursor/skills`, `.kiro/skills`, `.agents/skills`, `.github/skills`) and use that directory as **`SKILL_DIR`**.
 
 ---
 
