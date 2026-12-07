@@ -6,7 +6,7 @@
     "url": "https://testchimp.io"
   },
   "description": "TestChimp: QA posture monitoring and feedback-loop orchestration for coding agents.",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "plugins": [
     {
       "name": "testchimp",

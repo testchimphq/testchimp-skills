@@ -98,6 +98,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp invite team` (Claude Code menu: `/testchimp:invite-team`) | — | Invite teammates by email (`invite-team-members`) |
 | `/testchimp init` (Claude Code menu: `/testchimp:init`) | `init` (One-Off) | Legacy per-developer workstation setup; new setups use connect-project |
 | `/testchimp project-init` (Claude Code menu: `/testchimp:project-init`) / `/testchimp project init` | `project-init` (One-Off) | One-time project setup: folder mapping, shared env, CI, optional imports |
+| `/testchimp setup mapped folder monitoring` (Claude Code menu: `/testchimp:setup-mapped-folder-monitoring`) | `setup-mapped-folder-monitoring` | Optional, skippable: wires CI (GitHub, GitLab, Bitbucket, other) to sync only the mapped plans / tests / OpenAPI folders to TestChimp. No GitHub App needed; the agent never sees the CI key |
 | `/testchimp import` (Claude Code menu: `/testchimp:import-tests`) | `import` (One-Off) | Import existing E2E into SmartTests (Playwright as-is or translate) |
 | `/testchimp import plans` (Claude Code menu: `/testchimp:import-plans`) | `import-plans` (One-Off) | Import existing plan markdown into mapped `plans/` |
 | `/testchimp import-perf-tests` | `import-perf-tests` (One-Off) | Import existing Locust/k6/JMeter/etc. into the TestChimp `k6/` folder (skill-only; no Claude Code plugin command) |
@@ -137,6 +138,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
 
 ---
+
+## What’s new in 2.4.0
+
+Skill **2.4.0** adds **mapped folder monitoring**: `/testchimp setup mapped folder monitoring` wires a small CI job that syncs only your plans, tests and OpenAPI folders to TestChimp, with a read-only CI integration key and no GitHub App. It detects GitHub, GitLab, Bitbucket or other CI, writes the workflow on a `testchimp-` branch, waits for the first run to register, then raises a PR/MR to the default branch. **project-init** no longer needs a git connection: the scaffold step writes `.testchimp/git-sync.yml` instead of calling `update-git-folder-mapping` (still used when the repo is fully connected). GitLab, Bitbucket and other CI need `@testchimp/cli` **2.2.0** (`git-sync`), pinned in the generated job; the local CLI floor stays **`@testchimp/cli` ≥ 2.0.8**. MCP API stays **2.0.0**.
 
 ## What’s new in 2.3.0
 
@@ -231,6 +236,7 @@ testchimp-skills/
 │   ├── setup-feature-flag-coverage.md
 │   ├── feature-flag-coverage.md
 │   ├── setup-trace-coverage.md
+│   ├── mapped-folder-monitoring.md
 │   ├── create-policy.md
 │   ├── policies-and-traceability.md
 │   ├── write-smarttests.md
@@ -288,6 +294,7 @@ git clone https://github.com/testchimphq/testchimp-skills.git <skills-parent>/te
 | Amazon Kiro | `~/.kiro/skills` | `.kiro/skills` |
 | Cursor | `~/.cursor/skills` | `.cursor/skills` |
 | OpenAI Codex | `~/.agents/skills` | `.agents/skills` |
+| Google Antigravity (App, IDE, CLI) | `~/.gemini/config/skills` | `.agents/skills` |
 | GitHub Copilot | `~/.copilot/skills` or `~/.claude/skills` or `~/.agents/skills` | `.github/skills` or `.claude/skills` or `.agents/skills` |
 
 ### Copy-paste examples
@@ -347,7 +354,7 @@ git -C "$SKILL_DIR" pull origin main
 
 **If `SKILL_DIR` has no `.git`** (old copy-only install): run a fresh **clone** into a temp path, then replace the skill folder contents, or remove **`SKILL_DIR`** and re-run [Skill-only install](#skill-only-install-git-clone).
 
-**Agents:** Search the user machine for **`testchimp/SKILL.md`** under known parents (`~/.claude/skills`, `~/.cursor/skills`, `~/.kiro/skills`, `~/.agents/skills`, project `.claude/skills`, `.cursor/skills`, `.kiro/skills`, `.agents/skills`, `.github/skills`) and use that directory as **`SKILL_DIR`**.
+**Agents:** Search the user machine for **`testchimp/SKILL.md`** under known parents (`~/.claude/skills`, `~/.cursor/skills`, `~/.kiro/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, project `.claude/skills`, `.cursor/skills`, `.kiro/skills`, `.agents/skills`, `.github/skills`) and use that directory as **`SKILL_DIR`**.
 
 ---
 

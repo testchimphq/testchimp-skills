@@ -191,6 +191,7 @@ For branch scope vs default branch, use merge-base / `git log` as in [`policies-
 | `setup code coverage` | `setup-code-coverage` |
 | `setup feature flag coverage` | `setup-feature-flag-coverage` |
 | `setup trace coverage` / `setup pathway coverage` | `setup-trace-coverage` |
+| `setup mapped folder monitoring` | `setup-mapped-folder-monitoring` |
 | `fix coverage gaps` | `upkeep` |
 | `create perf tests` | `create-perf-tests` |
 | `run perf tests` | `run-perf-tests` |
@@ -205,7 +206,7 @@ Plan path pattern: `knowledge/workflow_plans/<workflow-id>/<ulid>.plan.md`.
 | If | Then |
 | --- | --- |
 | Git connect / tests-folder map was **skipped**, and CI / local Playwright still reported runs | Platform creates **stub** SmartTests from the reporter path + title. **Script content is empty** — that is expected, not a broken project. |
-| User or you open a stub and see blank source | Do **not** invent file bodies to “fill” the stub. Remediation: **connect the repo** and map the tests folder in TestChimp (Project Settings → Integrations / project-init folder mapping). Sync fills content and merges stubs into the real files. |
+| User or you open a stub and see blank source | Do **not** invent file bodies to “fill” the stub. Remediation: run **`/testchimp setup mapped folder monitoring`** ([`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md); CI sync, no GitHub App needed) or connect the repo in TestChimp (Project Settings → Integrations), with the tests folder mapped. Sync fills content and merges stubs into the real files. |
 | Executions show under those stubs | Binding worked. Content and verification freshness still need git sync. |
 
 ---
