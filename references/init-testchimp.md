@@ -12,14 +12,19 @@
 
 ## Opening message (required)
 
-When init starts, tell the user:
+When the user runs **`/testchimp init`** or **`/testchimp:init`**, the **first substantive message to the user** must set expectations: what init delivers, what they do after init, and the recommended day-to-day flow (**`/testchimp run QA`** after each PR; **`/testchimp create release`** when shipping). **Then** continue with the [Workstation gate](#workstation-gate-always-first) below (after the Preamble checks in `SKILL.md`) and the rest of this playbook.
 
-- This flow sets up **their machine** (MCP sign-in, runner API key, local stack / env) so they can run TestChimp workflows from their coding agent.
-- **One-time project setup** (if not done) is **`/testchimp project-init`** (Claude Code menu **`/testchimp:project-init`**) — ChimpHands or a lead dev runs it once per repo.
-- After both are done, they mainly run **`/testchimp test`** / **`/testchimp run QA`** after each PR, and **`/testchimp create release`** when shipping. Use **`/testchimp upkeep`** / **`/testchimp evolve`** for suite maintenance (gaps, cleanup)—not as the ship loop.
+**Include the following substance** (adapt wording slightly for tone; keep meaning):
+
+- **During init** (this machine), TestChimp confirms the **MCP connection** (hosted/plugin OAuth via the host MCP UI, or a project MCP file), verifies API connectivity against the signed-in project, and wires **your local test environment** for authoring. **One-time project setup** (folder mapping, shared env strategy, CI) is **`/testchimp project init`** (hyphenated **`/testchimp project-init`** also routes here; Claude Code `/` menu: **`/testchimp:project-init`**) — see [`project-init-testchimp.md`](./project-init-testchimp.md). ChimpHands or a lead dev runs it once per repo.
+- **After setup**, the user mainly runs **`/testchimp run QA`** (synonym **`/testchimp test`**) when they finish a PR and want it tested.
+- **Ongoing**, the agent runs the full QA workflow (say in first person when addressing the user: *I will run the complete QA workflow* — author tests for relevant scenarios, author missing test plans for the PR, adjust QA infrastructure as needed — seed endpoints, TrueCoverage instrumentation via **`/testchimp instrument`**, fixture updates, find coverage gaps and address them).
+- **When creating a release**, run **`/testchimp create release`** — lock release QA policy, ensure the catalog release exists, run **`coverage release-scan`** when code coverage is already configured and the org has `CODE_COVERAGE`, ensure suite execution for that cut (CI or local), nest ExploreChimp / perf / security per policy, and summarise GATE + QA posture ([`create-release.md`](./create-release.md)).
+- **When testing a release already created on the platform**, run **`/testchimp test release <label>`** — same compound path as create-release (idempotent ensure-exists); local agents check out the release branch + commit first ([`test-release.md`](./test-release.md)).
+- **Suite maintenance** (optional, not the ship loop): **`/testchimp upkeep`** (synonym **`/testchimp evolve`**) closes coverage gaps, fixes recently failing tests, cleanup, and TrueCoverage instrumentation ([`upkeep.md`](./upkeep.md)).
 - If the user declines a tool call, continue to the next step. Do not stall.
 
-Include: [QA on Autopilot (TestChimp + Claude)](https://docs.testchimp.io/qa-autopilot-claude/intro).
+**Always** share this doc link for a short overview of what TestChimp enables: [QA on Autopilot (TestChimp + Claude)](https://docs.testchimp.io/qa-autopilot-claude/intro).
 
 ---
 
