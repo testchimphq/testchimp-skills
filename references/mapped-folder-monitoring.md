@@ -101,7 +101,7 @@ testchimp-git-sync:
         - .testchimp/git-sync.yml
         - .gitlab-ci.yml
   script:
-    - npx -y @testchimp/cli@^2.2.0 git-sync
+    - npx -y @testchimp/cli@latest git-sync
 ```
 
 **Bitbucket** (step in `bitbucket-pipelines.yml`; the variable must be **Secured**; Bitbucket gives the job no default branch, so put `defaultBranch` in `git-sync.yml`):
@@ -122,7 +122,7 @@ pipelines:
               - ".testchimp/git-sync.yml"
               - "bitbucket-pipelines.yml"
         script:
-          - npx -y @testchimp/cli@^2.2.0 git-sync
+          - npx -y @testchimp/cli@latest git-sync
   custom:
     testchimp-git-sync:
       - step:
@@ -131,10 +131,10 @@ pipelines:
           clone:
             depth: full
           script:
-            - npx -y @testchimp/cli@^2.2.0 git-sync --force-baseline
+            - npx -y @testchimp/cli@latest git-sync --force-baseline
 ```
 
-**Other CI**: run `npx -y @testchimp/cli@^2.2.0 git-sync` from the repo root with full history and `TESTCHIMP_API_KEY` available. If the CI does not expose them, set `TESTCHIMP_GIT_PROVIDER` (`GITHUB|GITLAB|BITBUCKET`), `TESTCHIMP_GIT_REPOSITORY` (provider path, `owner/name`), `TESTCHIMP_GIT_BRANCH`, `TESTCHIMP_GIT_AFTER_SHA`, optionally `TESTCHIMP_GIT_BEFORE_SHA`, `TESTCHIMP_GIT_DEFAULT_BRANCH`, `TESTCHIMP_GIT_HOST_URL` (self-hosted).
+**Other CI**: run `npx -y @testchimp/cli@latest git-sync` from the repo root with full history and `TESTCHIMP_API_KEY` available. If the CI does not expose them, set `TESTCHIMP_GIT_PROVIDER` (`GITHUB|GITLAB|BITBUCKET`), `TESTCHIMP_GIT_REPOSITORY` (provider path, `owner/name`), `TESTCHIMP_GIT_BRANCH`, `TESTCHIMP_GIT_AFTER_SHA`, optionally `TESTCHIMP_GIT_BEFORE_SHA`, `TESTCHIMP_GIT_DEFAULT_BRANCH`, `TESTCHIMP_GIT_HOST_URL` (self-hosted).
 
 Staging or enterprise backends: set `TESTCHIMP_BACKEND_URL` (CLI) or the `backend-url` input (Action) to the featureservice URL; do not hard-code the SaaS URL.
 
@@ -183,5 +183,6 @@ The launchpad marks the step done on the **first heartbeat from any branch** and
 | Job says a full git connection is active | The project is connected through the GitHub App or token, so CI sync is paused by design. Nothing to do. |
 | First sync uploads everything every time | Shallow clone. Use `fetch-depth: 0` (GitHub), `GIT_DEPTH: "0"` (GitLab) or `clone: depth: full` (Bitbucket). |
 | Self-hosted GitLab / Bitbucket Server | Set `TESTCHIMP_GIT_HOST_URL` to the instance base URL (GitLab sets it automatically as `CI_SERVER_URL`). |
+| Job still runs an old CLI / Action | The workflow pins a version. Switch GitLab/Bitbucket/other CI to `npx -y @testchimp/cli@latest git-sync`, and GitHub to `testchimp/restricted-git-sync@v1` (floating major tag). |
 
 Full guide for users: https://testchimp.io/docs/integrations/code-repository/mapped-folder-monitoring/
