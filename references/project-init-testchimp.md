@@ -114,7 +114,7 @@ A teammate who clones after project init runs **`/testchimp connect-project`** o
 When project init starts, set expectations before deep work:
 
 - **During project init**, TestChimp wires **one-time project infrastructure**: **plans/tests folder mapping** (markers and `.testchimp/git-sync.yml`; reported to the platform only when git is fully connected), **how to reach the test environment** (`connect-to-test-env`), then optionally **imports** existing plans (Jira / Linear / Azure DevOps / markdown — work out the source with the user) and existing tests. Basic SmartTests scaffold (markers, Playwright/Mobilewright harness) lands with folder mapping. No new plans or tests are written here.
-- **Next**, the setup guide in TestChimp suggests **`/testchimp author plans`**, then **`/testchimp run-qa`**, then **`/testchimp create release`**. CI test execution (**`/testchimp configure execution of tests in CI`**) and team invites (**`/testchimp invite team`**) are separate, later steps.
+- **Next**, the setup guide in TestChimp suggests **`/testchimp author plans`**, then **`/testchimp run-qa`**, then **`/testchimp create release`**. After those, Suggested next steps cover requirement coverage, verify a test, mapped folder monitoring (**`/testchimp setup mapped folder monitoring`**), invite teammates, and CI test execution — do not run those from project-init.
 - **Per developer**, each teammate runs **`/testchimp connect-project`** once.
 
 **Always** include: [QA on Autopilot (TestChimp + Claude)](https://docs.testchimp.io/qa-autopilot-claude/intro).
@@ -195,7 +195,7 @@ Agent discovery (report findings first):
 4. **Suggest** a commit / PR on branch prefix **`testchimp-`** so the team can review the scaffold — remaining local steps (env policy, status updates, optional imports) must continue even if the user defers or the PR is unmerged.
 5. Confirm both markers exist locally. Use **`git -C <dir>`** rather than `cd <dir> && git …`.
 
-**No full git connection is not a blocker.** Do not ask the user to connect the repo here. Syncing the mapped folders to TestChimp is a separate, optional step the launchpad offers next: **`/testchimp setup mapped folder monitoring`** ([`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md)). Mention it in the hand-back; do not run it from project-init.
+**No full git connection is not a blocker.** Do not ask the user to connect the repo here. Syncing the mapped folders to TestChimp is a separate Suggested next step (**`/testchimp setup mapped folder monitoring`**, [`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md)), not the immediate next main-guide step. Do not run it from project-init; the hand-back should follow `nextStepCommand` (usually author plans).
 
 Platform paths in MCP APIs use platform-rooted paths (`plans/...`, `tests/...`) even when repo folder names differ.
 
@@ -374,8 +374,8 @@ Before treating the run as done, **[Report workflow execution](./policies-and-tr
 
 ## Post-init guidance
 
-- Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)): usually **`/testchimp setup mapped folder monitoring`** (optional, skippable) and then **`/testchimp author plans`**, then **`/testchimp run-qa`**.
-- Later, separately: **`/testchimp configure execution of tests in CI`** ([`configure-ci-test-execution.md`](./configure-ci-test-execution.md)) and **`/testchimp invite team`** ([`invite-team.md`](./invite-team.md)).
+- Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)): usually **`/testchimp author plans`**, then **`/testchimp run-qa`**, then **`/testchimp create release`**.
+- Later, under Suggested next steps: **`/testchimp setup mapped folder monitoring`** ([`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md)), **`/testchimp configure execution of tests in CI`** ([`configure-ci-test-execution.md`](./configure-ci-test-execution.md)) and **`/testchimp invite team`** ([`invite-team.md`](./invite-team.md)).
 - Each teammate: **`/testchimp connect-project`** once.
 - If you hit a TestChimp bug or docs gap during this run, you may call **`send-feedback`** after telling the user what you will send and why. Do not send a ritual end-of-init report. If they decline that tool, finish the summary and stop.
 - TrueCoverage: **`/testchimp setup truecoverage`** / **`/testchimp instrument`** when the team opts in.

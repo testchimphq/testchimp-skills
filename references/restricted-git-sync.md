@@ -13,13 +13,13 @@ Use it when the project does **not** install the GitHub App / GitLab / Bitbucket
 
 ## The CI key
 
-**One CI key, one secret.** Project Settings → Key management → restricted → **CI integration**, or **Create CI key** on the launchpad step. It is scoped to everything a pipeline does: file sync (`ci_git_sync`), test execution reporting (`ci_execution_ingest`), k6 perf (`ci_perf_ingest`), code coverage (`ci_code_coverage_ingest`), smart-smoke selection (`select_smart_smoke_tests`), and ephemeral environment procurement (`get_eaas_config`, `ephemeral_environment`, `destroy_ephemeral_environment`, `get_branch_specific_endpoint_config`). A key created before this template grew must be refreshed: open it in Key management and click the **CI integration** template.
+**One CI key, one secret.** Project Settings → Key management → restricted → **CI integration**, or **Create CI key** on the Suggested next steps mapped-folder card. It is scoped to everything a pipeline does: file sync (`ci_git_sync`), test execution reporting (`ci_execution_ingest`), k6 perf (`ci_perf_ingest`), code coverage (`ci_code_coverage_ingest`), smart-smoke selection (`select_smart_smoke_tests`), and ephemeral environment procurement (`get_eaas_config`, `ephemeral_environment`, `destroy_ephemeral_environment`, `get_branch_specific_endpoint_config`). A key created before this template grew must be refreshed: open it in Key management and click the **CI integration** template.
 
 Store it as the CI secret **`TESTCHIMP_API_KEY`**, the same secret the Playwright reporter (`@testchimp/playwright`) and the k6 reporter read. The sync needs only the key. `TESTCHIMP_PROJECT_ID` stays a separate secret or variable for the reporters and RUM / TrueCoverage; do not remove it from existing CI.
 
 ## Behaviour worth knowing
 
-- **Heartbeat.** Every run calls eligibility, then register, then sync. The first register from any branch marks the launchpad step done; the UI then shows "Last synced …".
+- **Heartbeat.** Every run calls eligibility, then register, then sync. The first register from any branch marks the Suggested next steps card done; the UI then shows "Last synced …".
 - **No key yet.** The job warns and exits successfully, so merging the workflow before the secret exists never turns CI red.
 - **Default branch** comes from the CI provider where it exposes it (GitHub event payload, GitLab `CI_DEFAULT_BRANCH`), else `defaultBranch` in `git-sync.yml`, else `origin/HEAD`, else the server's value, else `main`. Bitbucket exposes none, so set `defaultBranch` there.
 - **Diff base.** The push's previous commit when the CI exposes one. Otherwise, on the default branch only, the last commit TestChimp synced (when it is an ancestor). Anything else uploads the mapped folders in full, which is always correct.
