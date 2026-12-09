@@ -98,7 +98,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp invite team` (Claude Code menu: `/testchimp:invite-team`) | — | Invite teammates by email (`invite-team-members`) |
 | `/testchimp init` (Claude Code menu: `/testchimp:init`) | `init` (One-Off) | Legacy per-developer workstation setup; new setups use connect-project |
 | `/testchimp project-init` (Claude Code menu: `/testchimp:project-init`) / `/testchimp project init` | `project-init` (One-Off) | One-time project setup: folder mapping, shared env, CI, optional imports |
-| `/testchimp setup mapped folder monitoring` (Claude Code menu: `/testchimp:setup-mapped-folder-monitoring`) | `setup-mapped-folder-monitoring` | Optional, skippable: wires CI (GitHub, GitLab, Bitbucket, other) to sync only the mapped plans / tests / OpenAPI folders to TestChimp. No GitHub App needed; the agent never sees the CI key |
+| `/testchimp setup mapped folder monitoring` (Claude Code menu: `/testchimp:setup-mapped-folder-monitoring`) | `setup-mapped-folder-monitoring` | Suggested next step (not main launchpad): wires CI (GitHub, GitLab, Bitbucket, other) to sync only the mapped plans / tests / OpenAPI folders to TestChimp. No GitHub App needed; the agent never sees the CI key |
 | `/testchimp import` (Claude Code menu: `/testchimp:import-tests`) | `import` (One-Off) | Import existing E2E into SmartTests (Playwright as-is or translate) |
 | `/testchimp import plans` (Claude Code menu: `/testchimp:import-plans`) | `import-plans` (One-Off) | Import existing plan markdown into mapped `plans/` |
 | `/testchimp import-perf-tests` | `import-perf-tests` (One-Off) | Import existing Locust/k6/JMeter/etc. into the TestChimp `k6/` folder (skill-only; no Claude Code plugin command) |
@@ -138,6 +138,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
 
 ---
+
+## What’s new in 2.4.1
+
+Skill **2.4.1** aligns onboarding hand-backs with the launchpad Suggested next steps rework: the six main steps end at create release; **mapped folder monitoring** is a follow-up (with the create-release gap nudge), not the next command after project-init.
 
 ## What’s new in 2.4.0
 

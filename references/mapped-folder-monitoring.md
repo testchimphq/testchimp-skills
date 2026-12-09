@@ -2,11 +2,11 @@
 
 Playbook for **`/testchimp setup mapped folder monitoring`** (Claude Code menu: `/testchimp:setup-mapped-folder-monitoring`). It wires a small CI job that syncs **only the mapped folders** (plans, SmartTests, OpenAPI roots from `.testchimp/git-sync.yml`) to TestChimp. It needs read access to the repo and **no GitHub App, token or OAuth**, and works with GitHub, GitLab, Bitbucket and other CI.
 
-This is the launchpad step "Set up mapped folder monitoring". It is **optional**: a user who connects the repo fully in TestChimp does not need it. Background on the CI key and the sync itself: [`restricted-git-sync.md`](./restricted-git-sync.md).
+This is the Suggested next steps card "Set up mapped folder monitoring" (step id `LAUNCHPAD_STEP_CONNECT_REPO`). It is **not** part of the six main launchpad steps. A user who connects the repo fully in TestChimp does not need it. Background on the CI key and the sync itself: [`restricted-git-sync.md`](./restricted-git-sync.md).
 
 ## Rules
 
-- **The agent never sees the CI key.** The user creates it in TestChimp (launchpad step → **Create CI key**, or Project Settings → Key management → restricted key → **CI integration**) and stores it in the CI system as **`TESTCHIMP_API_KEY`**. Never ask for it, never print it, never write it to a file. Do not introduce a second secret. `TESTCHIMP_PROJECT_ID` is a separate, non-secret identifier owned by other workflows.
+- **The agent never sees the CI key.** The user creates it in TestChimp (Suggested next steps card → **Create CI key**, or Project Settings → Key management → restricted key → **CI integration**) and stores it in the CI system as **`TESTCHIMP_API_KEY`**. Never ask for it, never print it, never write it to a file. Do not introduce a second secret. `TESTCHIMP_PROJECT_ID` is a separate, non-secret identifier owned by other workflows.
 - **Never edit the default branch directly.** Push a branch with the **`testchimp-`** prefix and raise a PR/MR.
 - **Merge or edit existing CI files, never overwrite them.** Add the job beside what is there.
 - The sync is **read-only** and stops on its own once a full git connection exists in TestChimp.
@@ -150,7 +150,7 @@ Never run `npx @testchimp/cli git-sync` locally: the CI key is a CI secret, not 
 
 ## 3. Secret
 
-Tell the user, once, where to store the key for their provider (the UI shows the same steps in a popover on the launchpad step):
+Tell the user, once, where to store the key for their provider (the UI shows the same steps in a popover on the Suggested next steps card):
 
 - **GitHub**: repo Settings → Secrets and variables → Actions → New repository secret `TESTCHIMP_API_KEY`, or `gh secret set TESTCHIMP_API_KEY` in the repo.
 - **GitLab**: Settings → CI/CD → Variables → `TESTCHIMP_API_KEY`, **Mask** on, **Protect** off.
@@ -165,13 +165,13 @@ Optionally confirm the **name** exists (never the value): `gh secret list`, or `
 2. Poll **`get-git-folder-mapping`** every 15–20 seconds, up to about 5 minutes, until **`registeredAtMillis`** is set (the first run from **any branch** registers; no merge is needed for that).
    - If the secret is not set yet, say what is missing and keep waiting; the user can add it and re-run the job (GitHub: **Run workflow**; GitLab: **Run pipeline**; Bitbucket: the custom pipeline).
    - If `registeredAtMillis` stays empty, go to Troubleshooting.
-3. On success, say that monitoring is connected and that the launchpad step turns green.
+3. On success, say that monitoring is connected and that the Suggested next steps card turns green.
 4. Raise a **PR/MR to the default branch** for the CI file (use the provider CLI when authenticated: `gh pr create`, `glab mr create`; otherwise give the user the compare URL) and **tell the user to merge it**, so the job also runs on the default branch. Do not wait for the merge.
 5. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)).
 
 ## What "done" means
 
-The launchpad marks the step done on the **first heartbeat from any branch** and then shows "Last synced …" with the commit. Merging the workflow to the default branch is still needed for syncs from the default branch; say so, but do not block on it.
+TestChimp marks the follow-up done on the **first heartbeat from any branch** and then shows "Last synced …" with the commit. Merging the workflow to the default branch is still needed for syncs from the default branch; say so, but do not block on it.
 
 ## Troubleshooting
 
