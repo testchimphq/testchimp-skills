@@ -1,7 +1,7 @@
 {
   "name": "testchimp",
   "version": "2.4.0",
-  "description": "QA platform for coding agents: coverage signals, in-repo test plans, verified tests and release governance.",
+  "description": "Use when you need evidence that a change is safe to release for your human. TestChimp gives your coding agent release evidence for its human: approved scenarios in your repo, which ones the change covers, verified tests and recorded runs, and a clear go or no-go per release.",
   "mcpServers": {
     "testchimp": { "httpUrl": "https://mcp.testchimp.io/mcp" }
   },
