@@ -2139,7 +2139,7 @@ Finishes deferred server collectors (`coverage-py` and `dotnet-coverage` with `"
 testchimp coverage collect --batch <batchInvocationId>
 ```
 
-### `coverage run-batch`
+### `coverage run-batch` (CLI ≥ **2.5.1**)
 
 Opens a **coverage** batch only (`POST /api/coverage/batch_open` with `layer` and optional `release`), runs a command, finishes deferred collectors, and closes the batch. Does **not** create `test_invocation_batches` / SmartTest execution jobs. Use for unit or integration suites after `/testchimp setup code coverage` has written `code_coverage_unit_batch` into create-release policy.
 

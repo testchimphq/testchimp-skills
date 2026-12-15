@@ -4,8 +4,8 @@ description: "Use when you need evidence that a change is safe to release for yo
 compatibility: "Requires Node.js 18+, TestChimp MCP API 2.0.0 (metadata.required_mcp_version), @testchimp/cli at or above metadata.required_cli_version, TESTCHIMP_API_KEY and network access to TestChimp APIs. Web projects need @playwright/test and playwright 1.59.0 or later; mobile projects need mobilewright. Per-version CLI notes: references/version-matrix.md."
 license: MIT
 metadata:
-  version: 2.4.1
-  required_cli_version: "2.0.8"
+  version: 2.4.2
+  required_cli_version: "2.5.1"
   required_mcp_version: "2.0.0"
   homepage: "https://testchimp.io"
 ---
@@ -231,7 +231,7 @@ Install the package `@testchimp/cli` with tag=latest (see [`references/init-test
 
 **Reference config:** [`assets/sample-mcp.json`](assets/sample-mcp.json) (stdio: `command`, `args` = package `@testchimp/cli` with tag=latest then **`mcp`**, `env` placeholders), [`assets/sample-mcp.cloud.json`](assets/sample-mcp.cloud.json) (cloud/CI, `${TESTCHIMP_API_KEY}` refs), [`assets/sample-mcp.remote.json`](assets/sample-mcp.remote.json) (hosted OAuth). **`/testchimp init`** writes the stdio blob only when no plugin / remote server is already connected. Values come from **TestChimp → Project Settings → Key management**; **do not commit** real secrets. Discovery rules: **[Finding project MCP config](#finding-project-mcp-config-testchimp)**.
 
-**Minimum versions:** frontmatter **`metadata.required_mcp_version`** (**2.0.0**) and **`metadata.required_cli_version`** (**2.0.8**). Hosted / plugin MCP must be API **2.0.0**; `@testchimp/cli` must be >= **2.0.8**. Run **Preamble checks #5** and **#6**; also **#7** when TrueCoverage or application RUM code is in scope, and **#8** on create-tests / run-qa / upkeep. Tools that ship in a later CLI (pathway coverage, CLI >= 2.1.0) skip silently when missing. Per-version floors: [`references/version-matrix.md`](references/version-matrix.md).
+**Minimum versions:** frontmatter **`metadata.required_mcp_version`** (**2.0.0**) and **`metadata.required_cli_version`** (**2.5.1**). Hosted / plugin MCP must be API **2.0.0**; `@testchimp/cli` must be >= **2.5.1**. Run **Preamble checks #5** and **#6**; also **#7** when TrueCoverage or application RUM code is in scope, and **#8** on create-tests / run-qa / upkeep. Tools that ship in a later CLI skip silently when missing. Per-version floors: [`references/version-matrix.md`](references/version-matrix.md).
 
 **MCP `env`:** `TESTCHIMP_API_KEY` (required for MCP + runner/CLI export per **#4**); `TESTCHIMP_BACKEND_URL` (optional; **required to export whenever set** — staging/enterprise/self-hosted featureservice; omit only for default SaaS prod); `TESTCHIMP_INGRESS_URL` (optional; **required to export whenever set** — staging/enterprise ingress for Playwright reporter; omit for SaaS prod default ingress); `TESTCHIMP_PROJECT_ID` (optional for MCP calls; **required** for TrueCoverage RUM `projectId` when not elsewhere in app config — agents read it during instrumentation per [`references/instrument-truecoverage.md`](references/instrument-truecoverage.md)). **401** or missing-key symptoms → **#4** (check backend/ingress URL first).
 
