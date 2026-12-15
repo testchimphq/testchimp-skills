@@ -99,6 +99,17 @@ Source is read from **git objects on the developer's or CI machine**. Only these
     Any `ERROR` → fix before create-release / execute-tests.
 11. **Verify:** commit, run the E2E suite once against that SUT with `TESTCHIMP_CODE_COVERAGE=1`, then `testchimp get-code-coverage --release <label>` shows states other than `UNMEASURED`, and exercised backend paths are not stuck as all-`NOT_EXECUTED` from a stale collector. A dirty working tree under a source root marks the batch **DIRTY** and it does not count: commit first.
 
+12. **Unit / integration coverage batch (same setup — do not invent a second Launchpad command).** When a server or language component has collectors that can measure non-E2E runs (JaCoCo, coverage.py, deferred go-cover / rust-llvm-cov, etc.):
+    - Discover the project's unit or integration test command (for example `./gradlew test`, `npm test`, `pytest`).
+    - Upsert `plans/knowledge/policies/create-release.policy.md` with:
+      - `code_coverage_unit_batch: true` under **Code coverage unit batch**
+      - `code_coverage_unit_command:` the concrete command, for example  
+        `testchimp coverage run-batch --layer unit --release <label> -- ./gradlew test`  
+        (`--layer integration` when that is the suite). Substitute `<label>` at create-release time.
+    - Say clearly: this opens a **coverage batch only** (`code_coverage_batch.layer`); it does **not** create `test_invocation_batches` / SmartTest execution jobs.
+    - Idempotent re-run: if `.testchimp/coverage.json` already exists but `code_coverage_unit_batch` is missing, add the policy section and command without redoing the whole E2E wiring.
+    - If there is no sensible unit command or only browser collectors, leave the flag unset / false and skip.
+
 ## Close
 
-Report what was written, the dry-run counts, which collectors were added and the doctor result. Run **Report workflow execution** (`ACTION_COMPLETED`).
+Report what was written, the dry-run counts, which collectors were added, whether unit-batch policy was written, and the doctor result. Run **Report workflow execution** (`ACTION_COMPLETED`).
