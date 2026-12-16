@@ -2139,6 +2139,17 @@ Finishes deferred server collectors (`coverage-py` and `dotnet-coverage` with `"
 testchimp coverage collect --batch <batchInvocationId>
 ```
 
+### `coverage run-batch` (CLI ≥ **2.5.1**)
+
+Opens a **coverage** batch only (`POST /api/coverage/batch_open` with `layer` and optional `release`), runs a command, finishes deferred collectors, and closes the batch. Does **not** create `test_invocation_batches` / SmartTest execution jobs. Use for unit or integration suites after `/testchimp setup code coverage` has written `code_coverage_unit_batch` into create-release policy.
+
+```
+testchimp coverage run-batch --layer unit --release 1.4.0 -- ./gradlew test
+testchimp coverage run-batch --layer integration --release 1.4.0 -- npm test
+```
+
+Flags: `--layer e2e|unit|integration` (required), `--release <label>` (optional attribution), `--config`, `--environment`, `--shared`. Everything after `--` is the command.
+
 ### `coverage doctor`
 
 Checks `.testchimp/coverage.json` against running servers and containers: Node inspector reachability plus non-destructive script/source-map/`pathMap` resolution to `sourceRoots`, JaCoCo TCP agent reachability plus bytecode match (host `classesDir` or extracted `container` + `containerClassesPath`), and tool/container checks for `coverage-py` and `dotnet-coverage`.

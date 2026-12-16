@@ -61,3 +61,11 @@ version: 1.0.0
 # Catalog ids agents may nest once policy enables them:
 # upkeep, execute-tests, run-smart-smoke, run-explorechimp,
 # upkeep-perf, run-perf-tests, run-release-check
+
+### Code coverage unit batch
+
+# unset until `/testchimp setup code coverage` wires it (or lock-in):
+# - code_coverage_unit_batch:  # true | false
+# - code_coverage_unit_command:  # e.g. testchimp coverage run-batch --layer unit --release <label> -- ./gradlew test
+# A coverage batch is not an execution / SmartTest batch. When true, create-release Phase D
+# also runs the unit command after the E2E suite (org must still have CODE_COVERAGE).
