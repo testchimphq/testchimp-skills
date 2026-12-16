@@ -6,7 +6,7 @@ The text below is the original wording, unchanged except for link paths and two 
 
 ## Minimum versions
 
-This skill declares **`metadata.required_mcp_version`** (**2.0.0**) and **`metadata.required_cli_version`** (**2.5.1**) in frontmatter. Hosted / plugin MCP must be API **2.0.0**. `@testchimp/cli` must be >= **2.5.1** (includes `coverage run-batch` for unit / integration layers). Tools that ship in a later CLI skip silently when missing. Agents run **Preamble checks #5** (CLI + MCP 2.0.0) and **#6** (Playwright / Mobilewright toolchain); when TrueCoverage or application RUM code is in scope, also **#7**; on **create-tests / run-qa / upkeep**, also **#8**. Per-version tool floors: [`version-matrix.md`](./version-matrix.md).
+This skill declares **`metadata.required_mcp_version`** (**2.0.0**) and **`metadata.required_cli_version`** (**2.5.2**) in frontmatter. Hosted / plugin MCP must be API **2.0.0**. `@testchimp/cli` must be >= **2.5.2** (includes `coverage run-batch` for unit / integration layers). Tools that ship in a later CLI skip silently when missing. Agents run **Preamble checks #5** (CLI + MCP 2.0.0) and **#6** (Playwright / Mobilewright toolchain); when TrueCoverage or application RUM code is in scope, also **#7**; on **create-tests / run-qa / upkeep**, also **#8**. Per-version tool floors: [`version-matrix.md`](./version-matrix.md).
 
 ## Tool groups
 
