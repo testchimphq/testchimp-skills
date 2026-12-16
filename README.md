@@ -139,6 +139,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.4.3
+
+Skill **2.4.3** requires **`@testchimp/cli` ≥ 2.5.2** and **`@testchimp/code-coverage` ≥ 0.4.1**. Unit and integration coverage comes from test-runner reports (`testReports` in `.testchimp/coverage.json`). `/testchimp setup code coverage` writes those reports for Gradle and Maven Java, Kotlin, Jest, Vitest, Angular, Node, Python, Go, Rust and .NET, and create-release runs `coverage run-batch` which reads the reports after the suite exits. MCP API stays **2.0.0**.
+
 ## What’s new in 2.4.2
 
 Skill **2.4.2** requires **`@testchimp/cli` ≥ 2.5.1**. Adds **unit / integration code-coverage batches**: `/testchimp setup code coverage` can write `code_coverage_unit_batch` and `code_coverage_unit_command` into create-release policy; **create-release** then runs `testchimp coverage run-batch --layer unit|integration --release <label> -- <cmd>` (coverage batch only, never a SmartTest execution batch). MCP API stays **2.0.0**.

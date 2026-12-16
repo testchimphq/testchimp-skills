@@ -66,6 +66,7 @@ version: 1.0.0
 
 # unset until `/testchimp setup code coverage` wires it (or lock-in):
 # - code_coverage_unit_batch:  # true | false
-# - code_coverage_unit_command:  # e.g. testchimp coverage run-batch --layer unit --release <label> -- ./gradlew test
+# - code_coverage_unit_command:  # e.g. testchimp coverage run-batch --layer unit --release <label> -- ./gradlew test --rerun-tasks
+# Supported reports: JaCoCo exec, Istanbul JSON, lcov, Go coverprofile, coverage.py JSON, Cobertura.
 # A coverage batch is not an execution / SmartTest batch. When true, create-release Phase D
 # also runs the unit command after the E2E suite (org must still have CODE_COVERAGE).

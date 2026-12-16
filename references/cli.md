@@ -2139,20 +2139,22 @@ Finishes deferred server collectors (`coverage-py` and `dotnet-coverage` with `"
 testchimp coverage collect --batch <batchInvocationId>
 ```
 
-### `coverage run-batch` (CLI ≥ **2.5.1**)
+### `coverage run-batch` (CLI ≥ **2.5.2**)
 
-Opens a **coverage** batch only (`POST /api/coverage/batch_open` with `layer` and optional `release`), runs a command, finishes deferred collectors, and closes the batch. Does **not** create `test_invocation_batches` / SmartTest execution jobs. Use for unit or integration suites after `/testchimp setup code coverage` has written `code_coverage_unit_batch` into create-release policy.
+Opens a **coverage** batch only (`POST /api/coverage/batch_open` with `layer` and optional `release`), runs a command, then collects evidence and closes the batch. Does **not** create `test_invocation_batches` / SmartTest execution jobs.
+
+`--layer e2e` finishes deferred collectors. `--layer unit` and `--layer integration` read `testReports` written by the suite (JaCoCo `test.exec`, Istanbul JSON, lcov, Go cover profiles, coverage.py JSON, Cobertura). A report older than the batch start is ignored. The final JSON lists each component status, function count and reason. The test command exit code is kept. If tests pass and no component is OK, the command exits 1. Unit and integration runs do not write `.testchimp-batch-invocation-id`.
 
 ```
-testchimp coverage run-batch --layer unit --release 1.4.0 -- ./gradlew test
-testchimp coverage run-batch --layer integration --release 1.4.0 -- npm test
+testchimp coverage run-batch --layer unit --release 1.4.0 -- ./gradlew test --rerun-tasks
+testchimp coverage run-batch --layer integration --release 1.4.0 -- ./gradlew :api:test --tests "*IntegrationTest" --rerun-tasks
 ```
 
-Flags: `--layer e2e|unit|integration` (required), `--release <label>` (optional attribution), `--config`, `--environment`, `--shared`. Everything after `--` is the command.
+Flags: `--layer e2e|unit|integration` (required), `--release <label>` (optional attribution), `--config`, `--environment`, `--shared`. Everything after `--` is the command. Needs `@testchimp/code-coverage` 0.4.1.
 
 ### `coverage doctor`
 
-Checks `.testchimp/coverage.json` against running servers and containers: Node inspector reachability plus non-destructive script/source-map/`pathMap` resolution to `sourceRoots`, JaCoCo TCP agent reachability plus bytecode match (host `classesDir` or extracted `container` + `containerClassesPath`), and tool/container checks for `coverage-py` and `dotnet-coverage`.
+Checks `.testchimp/coverage.json` against running servers and containers: Node inspector reachability plus non-destructive script/source-map/`pathMap` resolution to `sourceRoots`, JaCoCo TCP agent reachability plus bytecode match (host `classesDir` or extracted `container` + `containerClassesPath`), tool/container checks for `coverage-py` and `dotnet-coverage`, and `testReports` layers, format, `classesDirs` and `baseDir`. Report freshness is checked after the unit run, not by doctor beforehand.
 
 ```
 testchimp coverage doctor

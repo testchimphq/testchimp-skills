@@ -99,16 +99,30 @@ Source is read from **git objects on the developer's or CI machine**. Only these
     Any `ERROR` → fix before create-release / execute-tests.
 11. **Verify:** commit, run the E2E suite once against that SUT with `TESTCHIMP_CODE_COVERAGE=1`, then `testchimp get-code-coverage --release <label>` shows states other than `UNMEASURED`, and exercised backend paths are not stuck as all-`NOT_EXECUTED` from a stale collector. A dirty working tree under a source root marks the batch **DIRTY** and it does not count: commit first.
 
-12. **Unit / integration coverage batch (same setup — do not invent a second Launchpad command).** When a server or language component has collectors that can measure non-E2E runs (JaCoCo, coverage.py, deferred go-cover / rust-llvm-cov, etc.):
-    - Discover the project's unit or integration test command (for example `./gradlew test`, `npm test`, `pytest`).
+12. **Unit / integration coverage batch (same setup. Do not invent a second Launchpad command).**
+    - Include browser-only components. Unit coverage does not need an E2E collector.
+    - Write `testReports` on each component whose suite writes a supported report. Keep `collectors` for E2E. A `path` may be a file, a directory, or a glob with `*` and `**`.
+      - Gradle Java: `{ "layers": ["unit", "integration"], "format": "jacoco-exec", "path": "<module>/build/jacoco/test.exec", "classesDirs": ["<module>/build/classes/java/main"] }`. List every class dir whose source sits under the component `sourceRoots`. Ask before applying the JaCoCo plugin to a build file.
+      - Gradle Kotlin: the same `jacoco-exec` entry, with `classesDirs` including `<module>/build/classes/kotlin/main` and `<module>/build/classes/java/main` when both exist.
+      - Maven: `{ "layers": ["unit", "integration"], "format": "jacoco-exec", "path": "<module>/target/jacoco.exec", "classesDirs": ["<module>/target/classes"] }`. Command: `mvn clean test`.
+      - Jest / CRA: prefer `{ "layers": ["unit"], "format": "istanbul", "path": "<pkg>/coverage/coverage-final.json" }`. Use `lcov` only when Istanbul JSON is not written. Optional `baseDir` when report paths are relative to a package folder.
+      - Vitest: `{ "layers": ["unit"], "format": "istanbul", "path": "<pkg>/coverage/coverage-final.json" }`. Command: `npx vitest run --coverage`.
+      - Angular: Istanbul or lcov from `ng test --watch=false --code-coverage`. Point `path` at the file the builder writes.
+      - Node (c8, nyc, or the built-in test runner): Istanbul JSON or lcov written for that run.
+      - Python: `{ "layers": ["unit"], "format": "coverage-py-json", "path": ".testchimp/unit/<svc>/coverage.json" }`. Write JSON after `coverage run`. Use a directory separate from the E2E `coverage-py` dir.
+      - Go: `{ "layers": ["unit"], "format": "go-coverprofile", "path": "coverage.out" }`. Command: `go test -coverprofile=coverage.out -coverpkg=./... ./...`. `-coverpkg` is needed when packages outside the package under test must count.
+      - Rust: `{ "layers": ["unit"], "format": "lcov", "path": "coverage/lcov.info" }`. Command: `cargo llvm-cov --lcov --output-path coverage/lcov.info`. Add `--workspace` for a multi-crate repo.
+      - .NET: `{ "layers": ["unit", "integration"], "format": "cobertura", "path": "TestResults" }`. Command: `dotnet test --collect:"XPlat Code Coverage" --results-directory TestResults`. A fresh results directory is required because Coverlet writes `coverage.cobertura.xml` under a GUID folder.
+    - Gradle commands use `--rerun-tasks` or `cleanTest test`, and `--continue`. Join suites so one failure does not skip the next, and keep a failing exit code. Do not use `--tests "*IntegrationTest"` across every module.
+    - Jest commands pass `--coverage` (CRA: `CI=true npm test -- --watchAll=false --coverage`).
     - Upsert `plans/knowledge/policies/create-release.policy.md` with:
       - `code_coverage_unit_batch: true` under **Code coverage unit batch**
       - `code_coverage_unit_command:` the concrete command, for example  
-        `testchimp coverage run-batch --layer unit --release <label> -- ./gradlew test`  
+        `testchimp coverage run-batch --layer unit --release <label> -- ./gradlew test --rerun-tasks`  
         (`--layer integration` when that is the suite). Substitute `<label>` at create-release time.
-    - Say clearly: this opens a **coverage batch only** (`code_coverage_batch.layer`); it does **not** create `test_invocation_batches` / SmartTest execution jobs.
-    - Idempotent re-run: if `.testchimp/coverage.json` already exists but `code_coverage_unit_batch` is missing, add the policy section and command without redoing the whole E2E wiring.
-    - If there is no sensible unit command or only browser collectors, leave the flag unset / false and skip.
+    - Say clearly: this opens a **coverage batch only** (`code_coverage_batch.layer`); it does **not** create `test_invocation_batches` / SmartTest execution jobs. The CLI reads the test reports after the suite exits. Live collectors stay on the E2E run.
+    - Idempotent re-run: if `.testchimp/coverage.json` already exists but `testReports` or `code_coverage_unit_batch` is missing, add them without redoing the whole E2E wiring.
+    - If the suite cannot write one of those reports, leave the flag unset / false and say which report is missing.
 
 ## Close
 
