@@ -2111,17 +2111,33 @@ testchimp coverage release-scan --release 1.0.0 --first-release --dry-run
 
 Flags: `--release`, `--scope changed|all` (default `changed`), `--head-sha`, `--prior-sha`, `--first-release` (every function counts as changed), `--config <path>` (default `.testchimp/coverage.json`), `--no-cache`, `--dry-run`, `--json`. With a project key the commits come from the release. A restricted CI key (scope `ci_code_coverage_ingest`) cannot read releases, so pass both shas. It refuses to guess a first release when the release cannot be read.
 
+### `get-code-coverage-tree` (CLI ≥ **2.6.0**)
+
+Coverage counts by folder and file. **Start here** to find where the gaps are, then list functions only for the folders that matter.
+
+```
+testchimp get-code-coverage-tree --release 1.4.0                       # components
+testchimp get-code-coverage-tree --release 1.4.0 --path web/src --depth 2
+testchimp get-code-coverage-tree --release 1.4.0 --layers e2e,unit,integration --changed-only
+testchimp get-code-coverage-tree --release 1.4.0 --path web/src/checkout/pay.ts --states NOT_EXECUTED
+```
+
+Flags: `--release` (default: latest), `--path` (copy a node's `path` from an earlier answer: component name, then directories), `--depth 1..3`, `--layers e2e,unit,integration` (any combination, default `e2e`; a function is covered when any selected layer ran it), `--changed-only`, `--include-not-instrumented`, `--states` (a file's functions only). Each node and `summary` has `buckets`: `total`, `covered`, `coveredByE2e`, `coveredOnlyByOthers`, `partial`, `uncovered`, `percent` (absent when nothing was measured), `notInstrumented`, `notMeasured`. `truncated: true` means open a narrower path. When `changeSetStatus` is not `CODE_CHANGE_SET_AVAILABLE` there are no counts; read `changeSetMessage` and `releaseScanCommand`.
+
 ### `get-code-coverage`
 
-Preferred read tool. Omit `--release` to use the latest non-archived catalog release. `--scope changed|all` (default changed) is a view filter: changed lists functions changed since the prior release, all lists every function alive at the release, including unchanged ones the tests covered. `summary.changedCount` / `stateCounts` are over changed functions; `summary.totalCount` / `allStateCounts` are over all code. Optional `--function-id` adds drill-down (missed lines, batches, tests).
+Preferred read tool. Omit `--release` to use the latest non-archived catalog release. `--scope changed|all` (default changed) is a view filter: changed lists functions changed since the prior release, all lists every function alive at the release, including unchanged ones the tests covered. `summary.changedCount` / `stateCounts` are over changed functions; `summary.totalCount` / `allStateCounts` are over all code. Optional `--function-id` adds drill-down (missed lines, batches, tests; unit and integration lines per layer in `layerLines`).
+
+From CLI **2.6.0** each function is one short row in `compactFunctions[]` (`functionId`, `componentName`, `path`, `displaySignature`, `startLine`, `changeKind`, `state` for E2E, `unitState`, `integrationState`, `coveredPercent`); pass `--full` for `functions[]` with every field. `--states` looks at the E2E state unless `--layers` names other layers: `--layers e2e,unit,integration --states NOT_EXECUTED` lists what **no** test ran. Unit and integration are yes or no (any line counts). Coverage includes all environments.
 
 ```
 testchimp get-code-coverage --release 1.4.0 --scope changed --states NOT_EXECUTED,CHANGED_AFTER_LAST_TEST --limit 100
 testchimp get-code-coverage --scope all --limit 20
 testchimp get-code-coverage --release 1.4.0 --function-id <id>
+testchimp get-code-coverage --release 1.4.0 --layers e2e,unit,integration --states NOT_EXECUTED,NOT_REACHED
 ```
 
-Response: resolved `release`, `coverageScope`, `resolvedLatestRelease`, `changeSetStatus` (`CODE_CHANGE_SET_MISSING` \| `UPLOADING` \| `AVAILABLE`), `headSha`, `priorSha`, `summary`, `functions[]`, `totalMatching`, `nextPageToken`, `measurementAvailable`, `releaseScanCommand`, plus drill-down fields when `functionId` was set. If `changeSetStatus` is MISSING, run `releaseScanCommand` in the repo and call again.
+Response: resolved `release`, `coverageScope`, `resolvedLatestRelease`, `changeSetStatus` (`CODE_CHANGE_SET_MISSING` \| `UPLOADING` \| `AVAILABLE`), `headSha`, `priorSha`, `summary`, `compactFunctions[]` (or `functions[]` with `--full`), `totalMatching`, `nextPageToken`, `measurementAvailable`, `releaseScanCommand`, plus drill-down fields when `functionId` was set. If `changeSetStatus` is MISSING, run `releaseScanCommand` in the repo and call again.
 
 ### `get-release-code-coverage` (deprecated alias)
 

@@ -6,7 +6,9 @@ The text below is the original wording, unchanged except for link paths and two 
 
 ## Minimum versions
 
-This skill declares **`metadata.required_mcp_version`** (**2.0.0**) and **`metadata.required_cli_version`** (**2.5.2**) in frontmatter. Hosted / plugin MCP must be API **2.0.0**. `@testchimp/cli` must be >= **2.5.2** (includes `coverage run-batch` for unit / integration layers). Tools that ship in a later CLI skip silently when missing. Agents run **Preamble checks #5** (CLI + MCP 2.0.0) and **#6** (Playwright / Mobilewright toolchain); when TrueCoverage or application RUM code is in scope, also **#7**; on **create-tests / run-qa / upkeep**, also **#8**. Per-version tool floors: [`version-matrix.md`](./version-matrix.md).
+This skill declares **`metadata.required_mcp_version`** (**2.0.0**) and **`metadata.required_cli_version`** (**2.6.0**) in frontmatter. Hosted / plugin MCP must be API **2.0.0**. `@testchimp/cli` must be >= **2.6.0** (includes `coverage run-batch` for unit / integration layers, and `get-code-coverage-tree`).
+
+**Code coverage reads:** `get-code-coverage-tree` (counts by folder and file, any layer combination) first, then `get-code-coverage` (short function rows; `full` for every field; `functionId` for one function). See [`cli.md`](./cli.md#code-coverage-changed-or-full-inventory-per-release). Tools that ship in a later CLI skip silently when missing. Agents run **Preamble checks #5** (CLI + MCP 2.0.0) and **#6** (Playwright / Mobilewright toolchain); when TrueCoverage or application RUM code is in scope, also **#7**; on **create-tests / run-qa / upkeep**, also **#8**. Per-version tool floors: [`version-matrix.md`](./version-matrix.md).
 
 ## Tool groups
 
