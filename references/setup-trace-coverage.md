@@ -14,7 +14,8 @@ The **TestChimp Gateway** is a service the customer runs inside their own networ
 
 ```
 services --OTLP--> gateway (reduce, summarize) --bundles--> TestChimp
-tests --x-testchimp-execution-id / x-testchimp-test-id headers--> services
+tests --x-testchimp-execution-id header--> services
+reporter --test result under the same execution id--> TestChimp (resolves the test)
 ```
 
 **The agent drives the repo side only.** It cannot reach the gateway, its control plane, the OpenTelemetry backend or the customer's cluster. Most steps are user steps in TestChimp settings or in the gateway's own control plane; the agent prepares files, lists what to do, and verifies through **`get-pathway-coverage-setup-status`**.
@@ -156,24 +157,27 @@ TESTCHIMP_TRACE_TAG_ORIGINS=<comma-separated test origins, for example https://s
 ```
 
 - Origins are exact (scheme, host, port), test environments only. Never a production origin.
-- The fixture then sends `x-testchimp-execution-id` and `x-testchimp-test-id` on requests to those origins, for page requests and the `request` fixture. Nothing is added when the first variable is not `1`.
-- **CORS:** custom headers on **cross-origin browser requests** may trigger a preflight, so each test environment's API must allow the two headers in `Access-Control-Allow-Headers`, or tests should go through a **same-origin gateway** that carries them. (Chromium does not preflight because Playwright adds the headers after the request is sent; Firefox and WebKit may.)
+- The fixture then sends `x-testchimp-execution-id` on requests to those origins, for page requests and the `request` fixture. Nothing is added when the first variable is not `1`.
+- **How the test is found:** the id is per test attempt (a hash of the Playwright test, the batch invocation id and the retry). The repo's CI never knows TestChimp test ids. The TestChimp reporter must be on in the same run: it reports the attempt under the same id with its file path and test name, and TestChimp resolves the test when both have arrived, in either order. Runs without the reporter produce traces that count as test traffic but are not tied to tests.
+- **CORS:** custom headers on **cross-origin browser requests** may trigger a preflight, so each test environment's API must allow `x-testchimp-execution-id` in `Access-Control-Allow-Headers`, or tests should go through a **same-origin gateway** that carries it. (Chromium does not preflight because Playwright adds the headers after the request is sent; Firefox and WebKit may.)
 - **`@testchimp/playwright` version:** check the lockfile as in Phase 1 and offer the bump if a release with tagging is available. Specs must use the `installTestChimp` fixtures barrel.
 - **Hard rule:** before finishing, run `git grep -n -e TESTCHIMP_ENABLE_TRACE_TAGGING -e TESTCHIMP_TRACE_TAG_ORIGINS` (and any ignored `.env*` files the plan touched). Every hit must be a file the plan marked test-only, and every origin must be a test origin. If a hit sits in a file shared with production, move it to a test-only override and grep again. Record the result in the report.
 - Mobile traffic is not stamped by the test runner (out of scope in v1); k6 tagging is not part of this workflow.
 
-### Step 5: Capture the headers at the root span
+### Step 5: Capture the execution id at the root span
 
-The two headers only help if the entrypoint service records them on the **root (server) span**. Configure OpenTelemetry HTTP **server** request header capture for `x-testchimp-execution-id` and `x-testchimp-test-id` on every entrypoint service:
+The header only helps if it lands on the **root span** of the trace: the gateway reads identity from the root only and never walks the trace. For backend-rooted traces, configure OpenTelemetry HTTP **server** request header capture for `x-testchimp-execution-id` on every entrypoint service:
 
-- **Java agent:** `-Dotel.instrumentation.http.server.capture-request-headers=x-testchimp-execution-id,x-testchimp-test-id`, or the env var `OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS` (OpenTelemetry Java agent docs; the setting is marked experimental).
-- **Node.js:** the `headersToSpanAttributes` option of `@opentelemetry/instrumentation-http`: `{ server: { requestHeaders: ['x-testchimp-execution-id', 'x-testchimp-test-id'] } }` (OpenTelemetry JS README).
-- **Python:** the env var `OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST=x-testchimp-execution-id,x-testchimp-test-id` (OpenTelemetry Python contrib docs, for example the Flask instrumentation; marked experimental).
+- **Java agent:** `-Dotel.instrumentation.http.server.capture-request-headers=x-testchimp-execution-id`, or the env var `OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS` (OpenTelemetry Java agent docs; the setting is marked experimental).
+- **Node.js:** the `headersToSpanAttributes` option of `@opentelemetry/instrumentation-http`: `{ server: { requestHeaders: ['x-testchimp-execution-id'] } }` (OpenTelemetry JS README).
+- **Python:** the env var `OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST=x-testchimp-execution-id` (OpenTelemetry Python contrib docs, for example the Flask instrumentation; marked experimental).
 - **Any other language or agent:** see your agent's docs for HTTP server request header capture. Do not guess a setting name.
 
-**Attribute name:** the gateway reads the span attributes `http.request.header.x-testchimp-execution-id` and `http.request.header.x-testchimp-test-id` (it also accepts `testchimp.execution.id` and `testchimp.test.id`). The OpenTelemetry JS README says header names are converted to underscores by default and keep hyphens only under the stable HTTP semantic conventions, and the Python contrib docs describe the same underscore form. If a service records `http.request.header.x_testchimp_execution_id`, the gateway will not see it: use the stable semantic conventions where the SDK supports them, or set `testchimp.execution.id` and `testchimp.test.id` from a request hook. Confirm with the status below rather than assuming it works.
+**Attribute name:** the gateway reads `http.request.header.x-testchimp-execution-id`, the underscore form `http.request.header.x_testchimp_execution_id`, or `testchimp.execution.id` set from a request hook. Confirm with the status below rather than assuming it works.
 
-**Verify steps 4 and 5 together:** after the user runs the tests in a tagged test environment and the test bundle arrives, `anyTaggedTestData` must be `true`. If it stays `false` while `testEnvironmentsWithData` has data, tagging or capture is the broken half: check, in order, that the variables reach the runner process, that the origin list matches the exact origin the tests call (scheme, host, port), that CORS allows the headers, that the service records the headers on the **root** span, and the attribute name above.
+**Browser-traced apps:** if the frontend uses OpenTelemetry web instrumentation, the browser span is the root and the header never reaches it. The fixture sets `window.__TC_TRACE_IDENTITY = { executionId }` in every tagged page; add the span processor from the docs ([Browser-traced apps](https://testchimp.io/docs/coverage/pathway-coverage/setup/#browser-traced-apps)) to the app's `WebTracerProvider`, so root spans get `testchimp.execution.id`. Route browser spans to the customer's own collector, which forwards to the gateway with the bearer token; never point the browser at the gateway or put the OTLP token in frontend code. If the browser propagates `traceparent` but its spans never reach the gateway, those traces have no root and are dropped.
+
+**Verify steps 4 and 5 together:** after the user runs the tests in a tagged test environment and the test bundle arrives, `anyTaggedTestData` must be `true`. If it stays `false` while `testEnvironmentsWithData` has data, tagging or capture is the broken half: check, in order, that the variables reach the runner process, that the origin list matches the exact origin the tests call (scheme, host, port), that CORS allows the header, that the service records it on the **root** span (or the browser span processor is installed), and the attribute name above. If `anyTaggedTestData` is `true` but nodes show no covering tests, check that the TestChimp reporter ran in the same test run.
 
 ### Step 6: First production bundle received
 
