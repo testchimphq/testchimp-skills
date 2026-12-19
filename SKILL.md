@@ -4,7 +4,7 @@ description: "Use when you need evidence that a change is safe to release for yo
 compatibility: "Requires Node.js 18+, TestChimp MCP API 2.0.0 (metadata.required_mcp_version), @testchimp/cli at or above metadata.required_cli_version, TESTCHIMP_API_KEY and network access to TestChimp APIs. Web projects need @playwright/test and playwright 1.59.0 or later; mobile projects need mobilewright. Per-version CLI notes: references/version-matrix.md."
 license: MIT
 metadata:
-  version: 2.5.0
+  version: 2.5.1
   required_cli_version: "2.6.0"
   required_mcp_version: "2.0.0"
   homepage: "https://testchimp.io"
@@ -46,6 +46,7 @@ TestChimp is a **QA workflow orchestration layer for AI agents**: QA infra setup
 
 - **Traceability:** link SmartTests to scenarios with the Playwright **`annotation`** `{ type: 'scenario', description: '#TS-101' }` (several per test allowed; never the deprecated `// @Scenario:` comments). Group suites with the Playwright **`tag`** (`tag: '@smoke'`) from **`global.policy.md` → `tags:`** so the CLI can filter (`npx playwright test --grep @smoke`), never with `{ type: 'group' }` annotations ([`write-smarttests.md`](references/write-smarttests.md)).
 - **TrueCoverage** is **opted-in by default** unless `plans/knowledge/ai-test-instructions.md` **explicitly** records an opt-out under `### TrueCoverage Plan` ([`instrument-truecoverage.md`](references/instrument-truecoverage.md)).
+- **Code coverage is not optional once configured:** when `.testchimp/coverage.json` exists and `get-org-capabilities` lists `CODE_COVERAGE` (Growth, or an active free trial), every local suite run (smoke and smart-smoke included) runs against the instrumented SUT with `coverage doctor` exit 0 and `TESTCHIMP_CODE_COVERAGE=1`. `coverage release-scan` only uploads the change set and measures nothing. Skip only when the user says to; otherwise an instrumented bring-up that fails is a blocker to raise, not a silent skip ([`create-release.md`](references/create-release.md#code-coverage-two-steps-both-required)).
 - **Test environments only, never prod:** `TESTCHIMP_FLAG_ECHO=1` (feature flag coverage) and `TESTCHIMP_ENABLE_TRACE_TAGGING=1` with `TESTCHIMP_TRACE_TAG_ORIGINS` (pathway coverage). The agent never asks for or handles provider credentials, gateway keys, API keys or OTLP tokens.
 - **Web only:** `ai-wright` steps (`ai.act` / `ai.verify` / `ai.extract`), not native mobile (Mobilewright) yet ([`mobilewright-smarttests.md`](references/mobilewright-smarttests.md)).
 - **ExploreChimp (P0):** honor the SmartTests config reporters (never CLI **`--reporter`**); local / agent-driven runs set **`TESTCHIMP_BRANCH_NAME`** to the current git branch; confirm each batch reaches **`COMPLETED_EXPLORATION`** before closing the workflow. In **`/testchimp test`**, Phase 5 is smart smoke and Phase 6 is ExploreChimp (default-on when new or materially changed UI SmartTests are in scope; the branch plan records **`yes`** or a documented **`N/A`**); in **`/testchimp evolve`** it stays plan-gated on TrueCoverage-prioritized UI slices ([`run-explorechimp.md`](references/run-explorechimp.md)).
