@@ -139,6 +139,12 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.5.2
+
+In `create-release` and `test-release`, a step the release policy turns on is skipped only when the user says so. When the user approves a narrower plan in their own words and leaves out a step such as release notes, perf, ExploreChimp or the unit batches, the agent asks about that step instead of silently dropping it. Skipped steps in the plan quote the user, and a step deferred to later is reported as not done for the release. CLI and MCP floors are unchanged.
+
+---
+
 ## What’s new in 2.5.1
 
 Once code coverage is set up and the org has it (Growth, or the free trial), agents measure it on every local suite, including smoke and smart-smoke runs. `create-release` splits code coverage into two required steps: the change set upload, and the measurement on the suite. Its completion gate checks that `get-code-coverage` reports `releaseMeasurementAvailable` for the release. A narrower suite is never a reason to skip coverage; only the user can skip it. `@testchimp/playwright` 1.0.0 turns coverage on by itself when `.testchimp/coverage.json` exists. CLI and MCP floors are unchanged.
