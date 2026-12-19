@@ -139,6 +139,10 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.5.1
+
+Once code coverage is set up and the org has it (Growth, or the free trial), agents measure it on every local suite, including smoke and smart-smoke runs. `create-release` splits code coverage into two required steps: the change set upload, and the measurement on the suite. Its completion gate checks that `get-code-coverage` reports `releaseMeasurementAvailable` for the release. A narrower suite is never a reason to skip coverage; only the user can skip it. `@testchimp/playwright` 0.10.0 turns coverage on by itself when `.testchimp/coverage.json` exists. CLI and MCP floors are unchanged.
+
 ## What’s new in 2.5.0
 
 Skill **2.5.0** requires **`@testchimp/cli` ≥ 2.6.0**. Agents read code coverage the way the web app shows it: `get-code-coverage-tree` gives counts by folder and file with E2E, unit and integration tests in any combination, and `get-code-coverage` returns short function rows. MCP API stays **2.0.0**.
