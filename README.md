@@ -109,6 +109,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp instrument` (Claude Code menu: `/testchimp:instrument-truecoverage`) | `instrument-truecoverage` | TrueCoverage / RUM instrumentation |
 | `/testchimp setup feature flag coverage` (Claude Code menu: `/testchimp:setup-feature-flag-coverage`) | `setup-feature-flag-coverage` | Feature Flag Coverage setup: detect the flag SDK, instrument the app with `@testchimp/flags`, verify the first evaluations. Untested flag arms are then closed by `upkeep` and `run-qa` |
 | `/testchimp setup code coverage` (Claude Code menu: `/testchimp:setup-code-coverage`) | `setup-code-coverage` | Code Coverage setup: declare components in `.testchimp/coverage.json` and upload each release's changed functions with `testchimp coverage release-scan`. Source never leaves the machine; only hashes, signatures, paths and line numbers do |
+| `/testchimp fix code coverage` (pasted from **Fix coverage** on the release code coverage tree) | `fix-code-coverage` | Write or extend tests for the uncovered and partial functions under a given release, path and layers; skips code the team ignored |
 | `/testchimp setup trace coverage` or `/testchimp setup pathway coverage` (Claude Code menu: `/testchimp:setup-trace-coverage`) | `setup-trace-coverage` | Pathway coverage setup (enterprise): enroll the TestChimp Gateway, connect OpenTelemetry traces, mark entrypoints, tag test traffic, capture the headers at the root span, verify the first production and test bundles. Untested pathways are then closed by `upkeep` (`/testchimp fix coverage gaps`) |
 | `/testchimp create tests` (Claude Code menu: `/testchimp:create-tests`) | `create-tests` | Author/update SmartTests for a scope (plans, PR, or **API operation coverage**) |
 | `/testchimp create policy` | `create-policy` | Author a `*.policy.md` for a catalog workflow (skill-only; no Claude Code plugin command) |
@@ -136,6 +137,12 @@ Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environmen
 See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
+
+---
+
+## What’s new in 2.5.2
+
+In `create-release` and `test-release`, a step the release policy turns on is skipped only when the user says so. When the user approves a narrower plan in their own words and leaves out a step such as release notes, perf, ExploreChimp or the unit batches, the agent asks about that step instead of silently dropping it. Skipped steps in the plan quote the user, and a step deferred to later is reported as not done for the release. CLI and MCP floors are unchanged.
 
 ---
 
@@ -252,6 +259,7 @@ testchimp-skills/
 │   ├── run-smart-regression.md  # legacy stub → run-smart-smoke
 │   ├── run-explorechimp.md
 │   ├── instrument-truecoverage.md
+│   ├── fix-code-coverage.md
 │   ├── setup-code-coverage.md
 │   ├── setup-feature-flag-coverage.md
 │   ├── feature-flag-coverage.md
