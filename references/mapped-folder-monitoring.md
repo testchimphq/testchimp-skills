@@ -141,7 +141,7 @@ Staging or enterprise backends: set `TESTCHIMP_BACKEND_URL` (CLI) or the `backen
 
 ## 2b. Write the history job (always on)
 
-Add this beside the sync job, with **no path filter**, so it runs on every push to every branch. It reports commit metadata so TestChimp can list branches and commits and work out which commits are in a release, without the GitHub App. It needs `@testchimp/cli` ≥ 2.3.0 (`npx -y @testchimp/cli@latest git-history`), `TESTCHIMP_API_KEY` (the same CI key), and **read access to the repo for the job's own checkout token**. It fetches commit objects only (`--filter=tree:0`, no files), so it stays fast on large repos, and does that fetch itself.
+Add this beside the sync job, with **no path filter**, so it runs on every push to every branch. It reports commit metadata so TestChimp can list branches and commits and work out which commits are in a release, without the GitHub App. It needs `@testchimp/cli` ≥ 2.7.0 (`npx -y @testchimp/cli@latest git-history`), `TESTCHIMP_API_KEY` (the same CI key), and **read access to the repo for the job's own checkout token**. It fetches commit objects only (`--filter=tree:0`, no files), so it stays fast on large repos, and does that fetch itself.
 
 **GitHub** (second file `.github/workflows/testchimp-git-history.yml`; keep `persist-credentials: false` because the job passes the token itself):
 
