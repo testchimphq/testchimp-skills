@@ -140,6 +140,12 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.5.3
+
+`setup-code-coverage` no longer takes a green test run as proof that coverage was collected: the verify step reads the run output and treats any "code coverage off", "not collected", "recorded no calls" or "mapped no repo functions" line as a failed step. Projects with a server collector need `@testchimp/playwright` 1.0.1, which starts the collectors before the first test instead of while tests already run, so no fixed wait in a setup test is needed. `TESTCHIMP_ENV` is optional for coverage. CLI and MCP floors are unchanged.
+
+---
+
 ## What’s new in 2.5.2
 
 In `create-release` and `test-release`, a step the release policy turns on is skipped only when the user says so. When the user approves a narrower plan in their own words and leaves out a step such as release notes, perf, ExploreChimp or the unit batches, the agent asks about that step instead of silently dropping it. Skipped steps in the plan quote the user, and a step deferred to later is reported as not done for the release. CLI and MCP floors are unchanged.
