@@ -10,6 +10,7 @@ This is the Suggested next steps card "Set up mapped folder monitoring" (step id
 - **Never edit the default branch directly.** Push a branch with the **`testchimp-`** prefix and raise a PR/MR.
 - **Merge or edit existing CI files, never overwrite them.** Add the job beside what is there.
 - The sync is **read-only** and stops on its own once a full git connection exists in TestChimp.
+- **Write two jobs, not one.** The *sync* job (path-filtered, uploads mapped files) and the *history* job (every push, every branch, **no path filter**, sends commit metadata only: sha, parent shas, first line of the message, commit time; never file content or author names). Releases and the branch/commit pickers read from the history job, so without it they show only the commits the sync job happened to see. Never merge the two or give the history job the sync job's path filters.
 - Skip silently in `--mode=non-interactive` unless the user's prompt asked for it.
 
 ## Preconditions
@@ -138,6 +139,67 @@ pipelines:
 
 Staging or enterprise backends: set `TESTCHIMP_BACKEND_URL` (CLI) or the `backend-url` input (Action) to the featureservice URL; do not hard-code the SaaS URL.
 
+## 2b. Write the history job (always on)
+
+Add this beside the sync job, with **no path filter**, so it runs on every push to every branch. It reports commit metadata so TestChimp can list branches and commits and work out which commits are in a release, without the GitHub App. It needs `@testchimp/cli` ≥ 2.3.0 (`npx -y @testchimp/cli@latest git-history`), `TESTCHIMP_API_KEY` (the same CI key), and **read access to the repo for the job's own checkout token**. It fetches commit objects only (`--filter=tree:0`, no files), so it stays fast on large repos, and does that fetch itself.
+
+**GitHub** (second file `.github/workflows/testchimp-git-history.yml`; keep `persist-credentials: false` because the job passes the token itself):
+
+```yaml
+name: TestChimp git history
+on:
+  push:
+    branches: ['**']
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - run: npx -y @testchimp/cli@latest git-history
+        env:
+          TESTCHIMP_API_KEY: ${{ secrets.TESTCHIMP_API_KEY }}
+          TESTCHIMP_GIT_TOKEN: ${{ github.token }}
+```
+
+**GitLab** (second job in `.gitlab-ci.yml`, no `changes:`; the default clone credentials are used):
+
+```yaml
+testchimp-git-history:
+  image: node:20
+  variables:
+    GIT_DEPTH: "1"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+  script:
+    - npx -y @testchimp/cli@latest git-history
+```
+
+**Bitbucket** (a second step in the branch pipeline, no `condition:`; set `TESTCHIMP_GIT_TOKEN` as a **Secured** repository variable holding a read-only repository access token if the step's own fetch is refused):
+
+```yaml
+pipelines:
+  branches:
+    '**':
+      - step:
+          name: TestChimp git history
+          image: node:20
+          clone:
+            depth: 1
+          script:
+            - npx -y @testchimp/cli@latest git-history
+```
+
+**Other CI**: run `npx -y @testchimp/cli@latest git-history` on every push with the same `TESTCHIMP_GIT_*` overrides as the sync job, and `TESTCHIMP_GIT_TOKEN` (a read-only token) when the checkout has no fetch credentials.
+
+The first run also sends a one-off seed (default branch tip, plus branches active in the last 90 days). Later runs send only the new commits. A manual rerun with `--seed` resends the seed. The job is safe to retry: every message carries a deterministic id.
+
+If the repo already has a push workflow, add the history job to it **only if it has no path filter**; otherwise create the separate file.
+
 ## Forcing a full resync
 
 A manually started run always uploads the mapped folders in full (GitHub `workflow_dispatch`, GitLab `web`/`api`/`trigger` pipelines; the Bitbucket custom pipeline and other CI pass `--force-baseline`). Use it when the job log says an OpenAPI spec was not synced (the server needed files the job could not provide) and the user has fixed it, or when the TestChimp side looks out of date. Start it for the user:
@@ -183,6 +245,8 @@ TestChimp marks the follow-up done on the **first heartbeat from any branch** an
 | Job says a full git connection is active | The project is connected through the GitHub App or token, so CI sync is paused by design. Nothing to do. |
 | First sync uploads everything every time | Shallow clone. Use `fetch-depth: 0` (GitHub), `GIT_DEPTH: "0"` (GitLab) or `clone: depth: full` (Bitbucket). |
 | Self-hosted GitLab / Bitbucket Server | Set `TESTCHIMP_GIT_HOST_URL` to the instance base URL (GitLab sets it automatically as `CI_SERVER_URL`). |
+| Release shows "approximate" commits, or the branch picker is empty | The history job is missing, path-filtered, or has not run on that branch yet. It must run on every push with no path filter. |
+| History job: `fetch` refused / 401 | The job cannot read the repo. GitHub: keep `permissions: contents: read` and pass `TESTCHIMP_GIT_TOKEN: ${{ github.token }}`. Bitbucket / other CI: set `TESTCHIMP_GIT_TOKEN` to a read-only token. |
 | Job still runs an old CLI / Action | The workflow pins a version. Switch GitLab/Bitbucket/other CI to `npx -y @testchimp/cli@latest git-sync`, and GitHub to `testchimp/restricted-git-sync@v1` (floating major tag). |
 
 Full guide for users: https://testchimp.io/docs/integrations/code-repository/mapped-folder-monitoring/
