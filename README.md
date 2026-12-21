@@ -140,6 +140,12 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 2.5.4
+
+The setup guide no longer has a separate "Author a few test plans" step: project-init now leads straight to `run-qa`. When the project has no stories or scenarios yet (in the repo or on the platform), `run-qa` drafts a starter set of 3 to 5 smoke stories for the app's core journeys, with 1 to 3 scenarios each, writes the tests for them and tags them as smoke. `/testchimp author plans` is unchanged for broader planning. CLI and MCP floors are unchanged.
+
+---
+
 ## What’s new in 2.5.3
 
 `setup-code-coverage` no longer takes a green test run as proof that coverage was collected: the verify step reads the run output and treats any "code coverage off", "not collected", "recorded no calls" or "mapped no repo functions" line as a failed step. Projects with a server collector need `@testchimp/playwright` 1.0.1, which starts the collectors before the first test instead of while tests already run, so no fixed wait in a setup test is needed. `TESTCHIMP_ENV` is optional for coverage. CLI and MCP floors are unchanged.
