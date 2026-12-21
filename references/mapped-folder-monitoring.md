@@ -29,7 +29,7 @@ This is the Suggested next steps card "Set up mapped folder monitoring" (step id
    # defaultBranch: main       # only for Bitbucket, which does not expose it
    ```
 
-4. Make sure `.gitignore` covers secrets only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `.testchimp/coverage/`) and **not** all of `.testchimp/`, or `git-sync.yml` cannot be committed.
+4. Make sure `.gitignore` covers secrets only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `**/.testchimp/coverage/`) and **not** all of `.testchimp/`, or `git-sync.yml` cannot be committed. Raw coverage is never synced (the CLI and the Action skip any `.testchimp/` folder inside a mapped folder), but it still must not be committed.
 
 ## Plan, then approve
 

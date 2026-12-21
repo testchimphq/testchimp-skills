@@ -191,7 +191,7 @@ Agent discovery (report findings first):
      # defaultBranch: main         # only needed for Bitbucket CI
      ```
 
-     Keep `.testchimp/` committable: gitignore `.testchimp/creds.json`, `.testchimp/mcp.json` and `.testchimp/coverage/` only. If `git-sync.yml` already exists and matches the markers, leave it.
+     Keep `.testchimp/` committable: gitignore `.testchimp/creds.json`, `.testchimp/mcp.json` and `**/.testchimp/coverage/` only (the `**/` matters: the reporter writes raw coverage under the tests folder). On an existing repo, replace an old root-only `.testchimp/coverage/` line, and untrack any raw coverage already committed (`git ls-files '*/.testchimp/coverage/*' '.testchimp/coverage/*'`, then `git rm -r --cached` those folders) in the same scaffold commit. If `git-sync.yml` already exists and matches the markers, leave it.
 4. **Suggest** a commit / PR on branch prefix **`testchimp-`** so the team can review the scaffold — remaining local steps (env policy, status updates, optional imports) must continue even if the user defers or the PR is unmerged.
 5. Confirm both markers exist locally. Use **`git -C <dir>`** rather than `cd <dir> && git …`.
 

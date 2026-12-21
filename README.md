@@ -19,7 +19,7 @@ The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-i
    If the `npx` route gets in the way, copy the install prompt from TestChimp's create-project wizard ("copy prompt to install the skill") into your agent; it does the same install and ends by running `/testchimp connect-project`.
 3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo.
 
-**Manual link (no OAuth, or CI):** create `.testchimp/creds.json` yourself (see [`references/connect-project.md`](references/connect-project.md)) with `projectId`, `projectApiKey`, `userId` (and `backendUrl` / `ingressUrl` for non-production), `chmod 600`, and gitignore secrets/caches only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `.testchimp/coverage/` — not the whole `.testchimp/` directory).
+**Manual link (no OAuth, or CI):** create `.testchimp/creds.json` yourself (see [`references/connect-project.md`](references/connect-project.md)) with `projectId`, `projectApiKey`, `userId` (and `backendUrl` / `ingressUrl` for non-production), `chmod 600`, and gitignore secrets/caches only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `**/.testchimp/coverage/` — not the whole `.testchimp/` directory).
 
 ## Claude Code plugin (optional alternative)
 
@@ -137,6 +137,12 @@ Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environmen
 See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
+
+---
+
+## What’s new in 2.5.5
+
+Raw code coverage is now gitignored wherever it lands: the ignore entry is `**/.testchimp/coverage/` instead of `.testchimp/coverage/`, which only matched the repo root while the Playwright reporter writes under the tests folder. `connect-project` and `project-init` replace the old line on existing repos and untrack raw coverage that was already committed. CLI 2.7.2 and the restricted git-sync Action 1.2.1 also stop syncing any `.testchimp/` folder inside a mapped folder. Skill floors are unchanged.
 
 ---
 
