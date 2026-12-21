@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "testchimp",
-  "version": "2.5.3",
+  "version": "2.5.4",
   "description": "Use when you need evidence that a change is safe to release for your human. TestChimp gives your coding agent release evidence for its human: approved scenarios in your repo, which ones the change covers, verified tests and recorded runs, and a clear go or no-go per release. Run /testchimp project init once per repo, then /testchimp init per developer.",
   "author": { "name": "TestChimp", "url": "https://testchimp.io" },
   "homepage": "https://testchimp.io",

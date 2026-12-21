@@ -331,6 +331,7 @@ The Analyze phase must gather:
 - **Relevant plans context**
   - Existing stories/scenarios under `plans/` that match the change context.
   - Whether new stories/scenarios are needed.
+  - **No plans in the project at all?** Apply [Bootstrap smoke plans](#bootstrap-smoke-plans-project-has-no-plans-yet) (typical on the first run after project-init).
 - **Candidate tests and posture (high level; no implementation yet)**
   - A preliminary list of **which tests** might be needed. For each, jot **rough Arrange / Act / Assert** so Phase 2 is not cold-starting—the full three-section template is still required in **Plan**.
 - **Smart smoke (reconnaissance for Plan §6)** — From PR diff + existing **`plans/stories/`** and **`plans/scenarios/`** under `<MAPPED_PLANS_ROOT>`, note **likely affected** scenarios (same feature area, shared flows, touched APIs/screens). Record candidate **`#TS-…`** ids for the branch plan; Phase 5 resolves linked tests → TestLocators and writes **`plans/smart-smoke/<branch>/related-tests.json`**.
@@ -348,6 +349,29 @@ The Analyze phase must gather:
     - **Related perf tests** (skip the **platform** query if **`PERFORMANCE_TESTING`** is gated): When **`k6/journeys`** exists, optionally call **`list-related-perf-tests`** and **`get-requirement-coverage --include-perf`**. Local selection still uses journey `scenarios` / `operations` / `paths` vs this PR.
   - Record results (relevant summaries) in the branch plan file (high level; no giant dumps).
 
+### Bootstrap smoke plans (project has no plans yet)
+
+The setup guide sends new projects straight from project-init to run-qa (there is no separate author-plans step), so the first run often finds an empty project. In that case run-qa writes a small starter set of plans itself.
+
+**Trigger:** **both** are empty:
+
+1. No story or scenario markdown under **`<MAPPED_PLANS_ROOT>/stories/`** and **`<MAPPED_PLANS_ROOT>/scenarios/`**.
+2. The platform has none either: **`get-requirement-coverage`** with no folder path returns no scenarios (plans can exist on the platform before they are synced to the repo). If the call fails, rely on (1) and note it on the branch plan.
+
+If either source has plans, skip this section and use the normal change-scoped flow.
+
+**What to plan (Plan §1):**
+
+- **3 to 5 smoke user stories** for the app's **core journeys**: sign-in / sign-up, the primary create → view → edit flow of the main entity, key navigation, and anything the README or landing route calls the main feature. Derive them from the codebase (routes, screens, API handlers, README), **not only** the PR diff. Include them even when the diff is empty or the run is on `main` / `develop`.
+- **1 to 3 scenarios per story** (happy path first, one meaningful negative or edge case where cheap).
+- Put stories in feature-named folders under **`stories/`** and scenarios under the matching **`scenarios/`** folder ([`author-plans.md`](./author-plans.md) layout).
+- Add these to **Tests to write (inventory)** with full Arrange / Act / Assert, plus any tests for the actual change scope. Tests for bootstrap scenarios get the smoke tag from **`global.policy.md`** (default **`@smoke`**).
+- Record **`## Bootstrap smoke plans: yes`** on the branch plan with the list. The user approves it together with the rest of the plan.
+
+**Execute:** create each story and scenario with the usual **create → write returned content (has `id:`) → update** sequence ([`author-plans.md`](./author-plans.md)); never invent ids. Annotate the tests with the returned **`#TS-…`** ids.
+
+**Keep it small:** this is a starter set so coverage has something to track, not full plan coverage. Point the user at **`/testchimp author plans`** in the final report for broader plans. **§6 Smart smoke** is **`N/A`** (greenfield) for this run.
+
 ### Phase 1 completion gate (Analyze → Plan)
 
 Before proceeding to **Plan**, the agent must record **done/blocked/`N/A`** for each item (in the branch plan file):
@@ -355,6 +379,7 @@ Before proceeding to **Plan**, the agent must record **done/blocked/`N/A`** for 
 - [ ] Branch plan exists and was read/created.
 - [ ] Change context captured (diff vs base or explicit fallback).
 - [ ] Relevant existing plan docs identified (stories/scenarios/events/knowledge).
+- [ ] **Bootstrap smoke plans:** project has no stories/scenarios locally or on the platform → bootstrap set drafted per [Bootstrap smoke plans](#bootstrap-smoke-plans-project-has-no-plans-yet), or **`N/A`** (plans exist).
 - [ ] **Fixture/seed discovery:** scanned the correct **`fixtures/`** barrel(s) and **`shared/`** per scaffold type ([`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md)); noted existing seed/read routes (or `N/A` + reason).
 - [ ] **`connect-to-test-env.policy.md`:** re-read Local Agent / CI Cloud (or legacy `ai-test-instructions.md` Environment Provision Strategy **only if** that file already exists and policy is missing). Do not create `ai-test-instructions.md` for this — if env contract is missing, stop and recommend `/testchimp create policy connect-to-test-env` / project init.
 - [ ] Coverage/execution history queried via CLI/MCP where applicable (or `N/A`).
@@ -378,6 +403,7 @@ The Plan MUST be written under the branch plan file. It MUST include the followi
    - Stories/scenarios to create/update.
      - **Never invent IDs** means: never assume fake `#US-...` / `#TS-...` ids, and **never** plan to write story/scenario `.md` files without a platform-issued `id:` (omitting `id` is forbidden).
      - If scenarios / stories are missing for the PR changes, the Plan must explicitly list the **new** stories/scenarios to be created so the platform generates **real IDs**.
+     - If the project has **no** plans at all, also list the starter smoke stories and scenarios from [Bootstrap smoke plans](#bootstrap-smoke-plans-project-has-no-plans-yet).
      - **Timing rule**: the actual `create-user-story` / `create-test-scenario` calls (and subsequent `update-user-story` and `update-test-scenario`) must be performed **only in Execute**, **after** the user approves the Plan generated. Sequence per artifact: **create (get ordinalId) → write markdown with `id:` already set → update**. See [`author-plans.md`](./author-plans.md).
 2. **Tests to write (inventory) + per-test Arrange → Act → Assert**
    - Use **[Tests to write (inventory)](#tests-to-write-inventory)** and, for **each** test, the full template under [Required structure for each proposed test (Plan phase)](#required-structure-for-each-proposed-test-plan-phase). The three sections are **mandatory** so **Arrange** drives the seed/fixture audit, **Act** defines executable steps, and **Assert** commits to UI vs probe proof—see [Arrange, Act, Assert: universal shape for every test](#arrange-act-assert-universal-shape-for-every-test).
@@ -395,7 +421,7 @@ The Plan MUST be written under the branch plan file. It MUST include the followi
 6. **Smart smoke scope (likely affected scenarios)**
    - List **candidate** scenario ids (**`#TS-…`**) likely affected by the PR, with a **one-line rationale** each (from **`plans/scenarios/`**, parent **`plans/stories/`**, and PR diff—not invented ids).
    - Note that **Phase 5** will resolve linked tests → TestLocators, write **`plans/smart-smoke/<branch>/related-tests.json`**, and prefer **related-tests-only** (`TESTCHIMP_SMART_SMOKE_RELATED_TESTS_ONLY`) unless the plan/user chooses budgeted smoke. Tags for budgeted mode: Playwright **`tag: '@smoke'`** only (see [`run-smart-smoke.md`](./run-smart-smoke.md)).
-   - Record **`N/A`** only when the PR is **greenfield** (no existing scenarios in scope) or **no plausible smoke surface** (e.g. docs-only)—with one-line justification.
+   - Record **`N/A`** only when the PR is **greenfield** (no existing scenarios in scope, including a [bootstrap smoke plans](#bootstrap-smoke-plans-project-has-no-plans-yet) run) or **no plausible smoke surface** (e.g. docs-only)—with one-line justification.
 7. **ExploreChimp branch plan (yes or documented N/A)**
    - **Default:** When the PR/plan scope includes **new or materially changed UI SmartTests** (real UI; **`markScreenState`** in use or planned once stable—especially **new screen-states** in authored tests), record **`yes`** in §7 and list **target UI SmartTest files** (paths or globs). **Phase 6** then runs after **Phase 5: Smart smoke** is green. Treat **§7 as `yes`** in those cases unless the user **explicitly opts out** before plan approval or the case is **`N/A`** with a **one-line rationale** (e.g. **API-only** change, **no UI journey**, **user declined cost**). **`N/A`** must appear on the branch plan (same approval window as the rest of the plan)—do **not** skip Phase 6 silently or treat ExploreChimp as “only if the user asks later.”
    - **ExploreChimp target list (when `yes`):** Include **all** of: (a) **new** UI specs from this PR, (b) **materially changed** UI specs from this PR, and (c) **smoke suite** UI specs that were **run or updated** in **Phase 5** (not only net-new tests). Refresh the list on the branch plan after Phase 5 completes.
