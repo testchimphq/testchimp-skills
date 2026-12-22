@@ -1867,7 +1867,7 @@ testchimp set-entity-distinct --no-distinct --json-input '{
 
 ### `mark-tests-for-review`
 
-Report existing SmartTests that an agent patched so humans can re-verify. **Only** from [`fix-test-execution.md`](./fix-test-execution.md) after **test-incorrect** patches — never from `run-qa` / `create-tests`, and never for product-broken cases. Always send per-test `confidence` 0–100 (higher = less need for human review). Do not read project config. Requires `@testchimp/cli` ≥ **0.1.33**.
+Report existing SmartTests that an agent changed so humans can re-verify. Call it whenever you change one, in any workflow ([rules](./policies-and-traceability.md#flag-changed-tests-for-re-verification)). Always send per-test `confidence` 0–100 (higher = less need for human review). Do not read project config. Requires `@testchimp/cli` ≥ **0.1.33**.
 
 ```bash
 testchimp mark-tests-for-review --json-input '{

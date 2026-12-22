@@ -361,6 +361,7 @@ Then complete **Verification** and **Closure** below.
 - Add **commit** and/or **PR** references when available.
 - If pathway gaps were closed, list each new or extended test with the pathway it covers (entrypoint, gap, score) and remind the user the gap clears when the next test bundle arrives.
 - If **ExploreChimp** ran, summarize **which TrueCoverage signals** drove test choice and whether **`## ExploreChimp`** in **`ai-test-instructions.md`** was updated (regex, sources, scope notes).
+- **[Flag changed tests for re-verification](./policies-and-traceability.md#flag-changed-tests-for-re-verification)**: every existing SmartTest this run changed goes to `mark-tests-for-review`, whichever subflow changed it.
 - **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** before finishing (`ACTION_COMPLETED` / `ACTION_FAILED` for `WORKFLOW` + `upkeep`).
 
 ---

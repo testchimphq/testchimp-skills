@@ -65,7 +65,7 @@ Install from this marketplace, then sign in, then init. Do not invent extra comm
 ### Fewer approval prompts
 
 ```bash
-npx -y @testchimp/cli@latest allow-required-tools --host claude-code --server-name plugin_testchimp_testchimp
+npx -y "@testchimp/cli@latest" allow-required-tools --host claude-code --server-name plugin_testchimp_testchimp
 ```
 
 `--host` is `claude-code`, `codex` or `cursor`. `--server-name` is the TestChimp server as your agent names it in its tool names (the Claude Code plugin's is `plugin_testchimp_testchimp`). The command lists what it will add and asks before writing. It allows only the tools QA workflows need: inviting teammates, creating projects or environments, fetching keys and security scans still ask. It never adds wildcards, shell commands or file edits. `/testchimp connect-project` offers to run it for you.

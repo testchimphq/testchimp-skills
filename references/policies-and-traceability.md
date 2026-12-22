@@ -257,6 +257,18 @@ At end of every **standalone** Execute (or when aborting), report **`ACTION_COMP
 
 **Since last run:** **`get-workflow-executions` (`workflowId` + `latestOnly=true`)** (`workflow_id`, optional `branch_name`, optional `user_id`).
 
+## Flag changed tests for re-verification
+
+**Whenever you change an existing SmartTest, flag it.** This applies to every workflow (`run-qa`, `upkeep`, `create-tests`, `fix-test-execution`, coverage fixes, cleanup, …) and to edits you make outside a workflow. A person may have verified the old version, so they need the chance to check the new one.
+
+Call **`mark-tests-for-review`** once your edits are final and the changed tests have run, before you report the work as done:
+
+- Include every existing SmartTest whose steps or assertions you changed, including through a shared fixture, helper or page object.
+- Send a per-test **`confidence`** 0–100 (higher = less need for a human to look again), and `workflowExecutionId` when the run has one.
+- Leave out newly authored tests, tests you did not change, formatting or comment-only edits, and product-broken cases you filed as issues instead of patching.
+- Do not read project config first. The platform decides whether a verified badge goes stale.
+- A test a reviewer flagged (red badge) always goes in once you have fixed it, whatever the confidence: it returns to human review.
+
 ## Report workflow execution
 
 **Required** before treating any **standalone** catalog workflow as done (and for composite parents like `run-qa` / `upkeep` / `implement`). Nested subflows **do not** emit their own `ACTION_COMPLETED` — the parent reuses the same ULID and closes once.

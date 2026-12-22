@@ -4,7 +4,7 @@
 
 This document defines the **strict workflow** for Run QA with TestChimp (typically on a PR / feature branch).
 
-**Do not call `mark-tests-for-review` from this workflow.** That tool is only for [`fix-test-execution.md`](./fix-test-execution.md) after patches to existing failing tests.
+**Changed an existing SmartTest?** Flag it with `mark-tests-for-review` before finishing: [Flag changed tests for re-verification](./policies-and-traceability.md#flag-changed-tests-for-re-verification).
 
 > **Workflow overlay (skill ≥ 1.0.0)** — **Workflow id:** `run-qa` (canonical prompt **`/testchimp run QA`**; synonym **`/testchimp test`**). **Policy:** `plans/knowledge/policies/run-qa.policy.md` (or `--policy` / matching frontmatter; fallback `ai-test-instructions.md`). Default subflow order includes **`run-smart-smoke`** after create-tests (see [`assets/policies/run-qa.policy.md`](../assets/policies/run-qa.policy.md)). **Plan path:** `knowledge/workflow_plans/run-qa/<workflow_execution_id>.plan.md`. After Plan: write file → **`upsert-plans-support-file`** (blocking) → explicit user approval (unless `--mode=non-interactive` or policy `allow-execute-without-approval`) → Execute. Persist **ULID** `workflow_execution_id` in frontmatter; on mutating actions call **`report-agent-action`** (best-effort) with that same id. **Before treating the run as done:** [Report workflow execution](./policies-and-traceability.md#report-workflow-execution) (reconcile ledger → emit missing reports → `ACTION_COMPLETED` with `WORKFLOW` + `run-qa`). Details: [`policies-and-traceability.md`](./policies-and-traceability.md). Full Smart smoke playbook: [`run-smart-smoke.md`](./run-smart-smoke.md) (Phase 5 below remains authoritative if an agent only reads this file).
 
@@ -756,6 +756,7 @@ Record in branch plan file:
 
 - [ ] Local processes/environments stopped (or `N/A` + reason).
 - [ ] Ephemeral environments destroyed (or `N/A` + reason).
+- [ ] **[Changed existing SmartTests flagged](./policies-and-traceability.md#flag-changed-tests-for-re-verification)** with `mark-tests-for-review` (or `N/A`: none changed).
 - [ ] **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** done (`ACTION_COMPLETED` / `ACTION_FAILED` for `WORKFLOW` + `run-qa`).
 
 ---

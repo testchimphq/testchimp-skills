@@ -48,13 +48,13 @@ Skip it in `--mode=non-interactive` runs and for any other workflow.
 
 ## After the first `/testchimp create release`: show the release
 
-When you just finished `create-release` with `first_release: true` in its plan, and the response has `releaseUrl`, give the link exactly as returned. Never build the URL yourself.
+When you just finished `create-release` with `first_release: true` in its plan, give the `releaseUrl` that **`get-release`** (`detail=GATE`) returned for **that release** in Phase E (`upsert-release` returns the same link). Give it exactly as returned: never build the URL yourself, and never use another release's link.
 
 > Your first release is ready: <releaseUrl>
 > Open it to see which tests passed, which scenarios they cover, and the UX problems ExploreChimp found.
 > From here your loop is: run QA on each change, then create a release before you ship.
 
-Mention ExploreChimp only if it ran. If `releaseUrl` is absent but `verifyTestsUrl` is present, the release has no test results attached: say that, offer to attach or run them, and give no link. If both are absent, links are not available from this server: say nothing about them. For a later release, give `releaseUrl` in one line.
+Mention ExploreChimp only if it ran. If the release's test run shows no pass or fail results, do not call it ready: say no test results are attached yet and offer to attach or run them. If the response has no `releaseUrl`, this server does not provide links: name the release and say nothing about a link. For a later release, give `releaseUrl` in one line.
 
 ### Then: verification (once)
 
@@ -63,10 +63,10 @@ Only on the first release, when `LAUNCHPAD_STEP_VERIFY_TEST` in `followUps[]` is
 > **Make your tests something you can trust.**
 > Tests written by an agent lack accountability: often no one has checked that they cover the scenario they claim to.
 > TestChimp records each test run as video. Watch it on the platform and, if the test does what it says, mark it verified. At release time, your team then knows which scenarios are covered by verified tests.
-> When your agent repairs a verified test with `/testchimp fix test failure`, TestChimp asks you to check it again, so you can keep trusting your suite.
+> When your agent changes a verified test, TestChimp asks you to check it again, so you can keep trusting your suite.
 > Start here: <verifyTestsUrl>
 
-For a project with only API tests there is no video: replace the video sentence with "Check each test's run result on the platform and, if the test does what it says, mark it verified." Do not promise re-verification for edits made outside an agent fix.
+For a project with only API tests there is no video: replace the video sentence with "Check each test's run result on the platform and, if the test does what it says, mark it verified."
 
 ## After `/testchimp create release` only — mapped folder monitoring gap
 

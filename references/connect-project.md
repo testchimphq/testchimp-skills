@@ -60,10 +60,10 @@ Offer this once, after the repo is linked and before the hand-back. Skip it in `
 Only on an explicit yes, run (CLI **2.8.1** or later):
 
 ```bash
-npx -y @testchimp/cli@latest allow-required-tools --host <claude-code|codex|cursor> --server-name <name> --yes
+npx -y "@testchimp/cli@latest" allow-required-tools --host <claude-code|codex|cursor> --server-name <name> --yes
 ```
 
-`<name>` is the TestChimp server as it appears in your own tool names (for `mcp__claude_ai_TestChimp__list-projects` it is `claude_ai_TestChimp`). Run it from the repo.
+`<name>` is the TestChimp server as it appears in your own tool names (for `mcp__claude_ai_TestChimp__list-projects` it is `claude_ai_TestChimp`). Run it from the folder your session was started in (in a git worktree, from the worktree: the command picks the file Claude Code actually reads).
 
 - If your app asks the user to approve this command, leave that decision to them.
 - If it is blocked or fails, give the user the command to run themselves (in Claude Code, prefix it with `!`). Do not work around the block, and never edit the settings files by hand.
