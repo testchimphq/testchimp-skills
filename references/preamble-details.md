@@ -40,7 +40,7 @@ The text below is the original wording, unchanged except for link paths.
    - **Verify in repo:** Locate the real consumer manifest (**`package.json`** / lockfile for web; **`Package.swift`** or Xcode SPM for iOS; Gradle for Android). Confirm the declared version is **present**, **resolved**, and **≥ latest** (semver). If the project **intentionally** stays below latest, add a **one-line justification** to the branch plan or **`plans/knowledge/ai-test-instructions.md`** FAQ; default is to **bump to latest** and reinstall.
    - **Corrective action:** Update the dependency, then **`npm install`** / **`npm ci`** (web), **File → Packages → Resolve** or CLI resolve (iOS), **Gradle sync** (Android). Re-validate **`init` / `initialize`** and automation URL wiring per [`references/instrument-truecoverage.md`](./instrument-truecoverage.md).
    - If npm/GitHub is **unreachable**, state that explicitly, use the lockfile or last-known tag as fallback, and **tell the user** to confirm against npm / tags when online.
-   - **Omit** this check only when **#2** records an explicit TrueCoverage **opt-out** and the task does not touch application RUM code.
+   - **Omit** this check when TrueCoverage is not in scope and the task does not touch application RUM code.
 
 ## Finding project MCP config (TestChimp)
 

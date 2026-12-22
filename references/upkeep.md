@@ -32,7 +32,7 @@ Systematically improve **requirement coverage**, **execution health**, **TrueCov
 ## Prerequisites
 
 1. **Mapped plans root:** Resolve **`<MAPPED_PLANS_ROOT>`** as the directory containing the **`.testchimp-plans`** marker (same rule as **`/testchimp test`** plan persistence in **SKILL.md**). All evolve plan files live under that root.
-2. **TrueCoverage:** Skip TrueCoverage **Analyze** steps **only** when **`### TrueCoverage Plan`** **explicitly** records **opt-out / disabled**. If the section is missing, empty, or only says **deferred**, treat TrueCoverage as **in scope** and follow **`ExecutionScope`** and metadata rules in [`instrument-truecoverage.md`](./instrument-truecoverage.md).
+2. **TrueCoverage:** Run TrueCoverage **Analyze** steps only when it is in scope under the [opt-in rule](./instrument-truecoverage.md#opt-in-rule). Otherwise skip them without asking. When in scope, follow **`ExecutionScope`** and metadata rules in [`instrument-truecoverage.md`](./instrument-truecoverage.md).
 3. **Guardrails:** Story/scenario IDs and MCP ordering follow **SKILL.md** → Agent guardrails and [`author-plans.md`](./author-plans.md) (**create → write with `id:` → update**; never omit `id:`).
 4. **Environment contract (strict, before planning):** Before starting **Analyze** or authoring the evolve plan, read **`plans/knowledge/policies/connect-to-test-env.policy.md`** (Local Agent / CI Cloud). **Legacy fallback only:** if the policy is missing and **`plans/knowledge/ai-test-instructions.md` already exists**, read **`## Environment Provision Strategy`**. Do **not** create `ai-test-instructions.md` for env. Use that guidance to shape the plan and execution ordering. Re-read the same contract again immediately before any test authoring/execution work, and follow it exactly (no improvised target URLs or provisioning flow).
 5. **Global policy (suite goals / size / tags):** Read **`plans/knowledge/policies/global.policy.md`** (or **`get-policies --policy-file-name global.policy.md`**) before Analyze when planning growth **or** authoring/updating tests. Honor **coverage target**, **prioritization signals**, and **test suite management** limits. Call **`get-execution-history` (`aggregate=true`)** (see [`cli.md`](./cli.md); prefer **`@testchimp/cli@latest`** until published on a pinned CLI). **Notify the user** when estimated full-suite duration / test count is **over or within ~10%** of **`max_full_suite_duration_minutes`** / **`max_test_count`** (treat **`0`** as unlimited) — soft hint, not a hard blocker. Prefer **pruning** / consolidating obsolete or duplicate tests ([`cleanup.md`](./cleanup.md)) over unbounded growth; respect **`max_new_tests_per_workflow_execution`** when set. When **`scenario_priority`** is on, use weighted coverage (H=5, M=3, L=1). Soft-gate **API contract** / **TrueCoverage** analyze via **`get-org-capabilities`** when **`api_contract_coverage`** / **`real_user_behaviour_coverage`** signals are on (same soft-skip rules as [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze) below). **Suite tags:** for every new/changed SmartTest, apply Playwright `tag: '@…'` from **`## Test suite management` → `tags:`** using each entry’s **`instructions`** (default `@smoke` / `@regression`) — see [`write-smarttests.md`](./write-smarttests.md) §6b and [`policies-and-traceability.md`](./policies-and-traceability.md)#global-policy--suite-tags-required-when-authoring-tests. Never emit `{ type: 'group' }`.
@@ -85,7 +85,7 @@ Call **`get-org-capabilities`** (CLI ≥ **0.1.29**; see [`cli.md`](./cli.md) §
 
 ### TrueCoverage (when enabled)
 
-Skip this subsection (mark **`N/A`**) when the project has an **explicit** opt-out per [Prerequisites](#prerequisites) **or** the org **`TRUE_COVERAGE`** capability is off per [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze) above.
+Skip this subsection (mark **`N/A`**) when TrueCoverage is not in scope per [Prerequisites](#prerequisites) **or** the org **`TRUE_COVERAGE`** capability is off per [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze) above.
 
 See **`ExecutionScope`** in [`instrument-truecoverage.md`](./instrument-truecoverage.md) and wire shapes in [`cli.md`](./cli.md) § TrueCoverage:
 
@@ -233,7 +233,7 @@ Full operator checklist, env vars, and **`ai-test-instructions.md` → `## Explo
 Do **not** open Phase 2 until **all** are satisfied. Same bar as [`init-testchimp.md`](./init-testchimp.md) and [`run-qa.md`](./run-qa.md): each line **done** or **`N/A`** + **one-line justification** (record in chat or draft notes for the plan file).
 
 - [ ] `get-org-capabilities` checked (or noted as failed/skipped) so TrueCoverage / API operation subsections below reflect **`TRUE_COVERAGE`** / **`API_CONTRACT_COVERAGE`** / **`TRACE_COVERAGE`** gating.
-- [ ] TrueCoverage subsection **skipped intentionally** (**explicit** opt-out in `### TrueCoverage Plan` + user OK, **or** `TRUE_COVERAGE` capability off — see [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze)) **or** scopes chosen and at least one pass of **`get-truecoverage-events`** completed.
+- [ ] TrueCoverage subsection **skipped intentionally** (not in scope under the opt-in rule, **or** `TRUE_COVERAGE` capability off — see [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze)) **or** scopes chosen and at least one pass of **`get-truecoverage-events`** completed.
 - [ ] Requirement coverage pulled with gap-friendly flags **or** scoped intentionally narrow with user direction.
 - [ ] Execution history reviewed for the same scope/time mental model.
 - [ ] **Recently failing tests:** `get-execution-history` (folder/file scope) → latest-failing filter → `fetch-execution-report` for failure reasons → per-`testId` history for clusters — **or** **`N/A`** (no recent failures in scope).
@@ -361,6 +361,7 @@ Then complete **Verification** and **Closure** below.
 - Add **commit** and/or **PR** references when available.
 - If pathway gaps were closed, list each new or extended test with the pathway it covers (entrypoint, gap, score) and remind the user the gap clears when the next test bundle arrives.
 - If **ExploreChimp** ran, summarize **which TrueCoverage signals** drove test choice and whether **`## ExploreChimp`** in **`ai-test-instructions.md`** was updated (regex, sources, scope notes).
+- **[Flag changed tests for re-verification](./policies-and-traceability.md#flag-changed-tests-for-re-verification)**: every existing SmartTest this run changed goes to `mark-tests-for-review`, whichever subflow changed it.
 - **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** before finishing (`ACTION_COMPLETED` / `ACTION_FAILED` for `WORKFLOW` + `upkeep`).
 
 ---

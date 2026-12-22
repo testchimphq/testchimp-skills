@@ -58,25 +58,17 @@ Install from this marketplace, then sign in, then init. Do not invent extra comm
 
    In Claude Code you can type those same commands, or pick **`/testchimp:project-init`** / **`/testchimp:init`** (and the other core QA **`/testchimp:<name>`** aliases) from the `/` menu. Other hosts use `/testchimp project init` / `/testchimp init`. Do not use `/testchimp:testchimp …`.
 
-   **Time:** project-init with one-by-one tool approvals typically takes about **20 minutes** and on the order of **60 approval prompts**. Init is shorter. Pre-allow TestChimp's MCP tools (below) so you are not clicking through every call.
+   **Time:** project-init typically takes about **5-8 minutes**. To avoid approving each tool call, allow the required TestChimp tools first (below).
 
    Test runners (Playwright, k6, the CLI) still need a project API key. On hosted / plugin MCP, `/testchimp connect-project` calls `get-project-credentials` for the project you pick and writes the gitignored `.testchimp/creds.json` with the file-write tool (never a shell command that contains the key). On local stdio MCP, it calls `save-workspace-creds` with only the folder. It does **not** write a second TestChimp server into the project's `.mcp.json`.
 
-### Fewer approval prompts (Claude Code)
+### Fewer approval prompts
 
-Add this to project **`.claude/settings.json`** or user settings so TestChimp MCP tools from this plugin do not prompt on every call ([permission rules](https://code.claude.com/docs/en/permissions), [plugin MCP names](https://code.claude.com/docs/en/mcp)):
-
-```json
-{
-  "permissions": {
-    "allow": [
-      "mcp__plugin_testchimp_testchimp__*"
-    ]
-  }
-}
+```bash
+npx -y "@testchimp/cli@latest" allow-required-tools --host claude-code --server-name plugin_testchimp_testchimp
 ```
 
-That rule is `mcp__plugin_<plugin-name>_<server-name>__*`. This plugin's server key is `testchimp`, so the server segment is `plugin_testchimp_testchimp`. A single tool would be `mcp__plugin_testchimp_testchimp__get-project-init-status`. You can also choose **Always allow** the first time Claude Code asks for a TestChimp tool.
+`--host` is `claude-code`, `codex` or `cursor`. `--server-name` is the TestChimp server as your agent names it in its tool names (the Claude Code plugin's is `plugin_testchimp_testchimp`). The command lists what it will add and asks before writing. It allows only the tools QA workflows need: inviting teammates, creating projects or environments, fetching keys and security scans still ask. It never adds wildcards, shell commands or file edits. `/testchimp connect-project` offers to run it for you.
 
 Update the plugin with `/plugin marketplace update testchimp`.
 

@@ -4,11 +4,24 @@
 
 This document defines the **strict workflow** for Run QA with TestChimp (typically on a PR / feature branch).
 
-**Do not call `mark-tests-for-review` from this workflow.** That tool is only for [`fix-test-execution.md`](./fix-test-execution.md) after patches to existing failing tests.
+**Changed an existing SmartTest?** Flag it with `mark-tests-for-review` before finishing: [Flag changed tests for re-verification](./policies-and-traceability.md#flag-changed-tests-for-re-verification).
 
 > **Workflow overlay (skill ≥ 1.0.0)** — **Workflow id:** `run-qa` (canonical prompt **`/testchimp run QA`**; synonym **`/testchimp test`**). **Policy:** `plans/knowledge/policies/run-qa.policy.md` (or `--policy` / matching frontmatter; fallback `ai-test-instructions.md`). Default subflow order includes **`run-smart-smoke`** after create-tests (see [`assets/policies/run-qa.policy.md`](../assets/policies/run-qa.policy.md)). **Plan path:** `knowledge/workflow_plans/run-qa/<workflow_execution_id>.plan.md`. After Plan: write file → **`upsert-plans-support-file`** (blocking) → explicit user approval (unless `--mode=non-interactive` or policy `allow-execute-without-approval`) → Execute. Persist **ULID** `workflow_execution_id` in frontmatter; on mutating actions call **`report-agent-action`** (best-effort) with that same id. **Before treating the run as done:** [Report workflow execution](./policies-and-traceability.md#report-workflow-execution) (reconcile ledger → emit missing reports → `ACTION_COMPLETED` with `WORKFLOW` + `run-qa`). Details: [`policies-and-traceability.md`](./policies-and-traceability.md). Full Smart smoke playbook: [`run-smart-smoke.md`](./run-smart-smoke.md) (Phase 5 below remains authoritative if an agent only reads this file).
 
 > **create-tests / nested under run-qa:** When the user asked only **`/testchimp create tests`** or this playbook is reached as a **subflow of run-qa / upkeep**, do **not** start a second Plan → approve → Execute cycle. Use the parent plan’s scope and `workflow_execution_id`; run the **Execute** authorship steps for tests only (skip a nested Analyze/Plan gate and skip later run-qa-only phases unless the parent plan called for them). Standalone **`/testchimp run QA`** (or synonym **`/testchimp test`**) still follows the full phase chain below.
+
+## First run (setup guide)
+
+It is the **first run** when [`get-onboarding-status`](./onboarding-next-step.md) returns `visible: true` and `LAUNCHPAD_STEP_CREATE_RELEASE` is `LAUNCHPAD_TODO`. If the tool is missing or fails, it is not a first run. Check once, during Analyze.
+
+Keep the first run light so the user sees a result quickly:
+
+- Functional tests only: author the smoke plans if the project has none, write the tests, run them.
+- When the new tests include UI tests, run [`run-explorechimp.md`](./run-explorechimp.md) on them. The single plan approval covers it; do not ask separately.
+- No TrueCoverage work, no nested performance authoring and no performance question.
+- UI tests must record video so the user can watch and verify them: ensure the Playwright config has `use.video` mode `'on'`, as in [`template_playwright.config.js`](../assets/template_playwright.config.js). Change only that setting if it is missing or off.
+
+The user can ask for any of the skipped work at any time, and an explicit request wins over this section.
 
 ## Primary outcome: automated tests (not manual QA)
 
@@ -115,12 +128,11 @@ Before running **any** Playwright / Mobilewright test command (headed or headles
 - **Environment and provisioning:** non‑negotiable rules live under **[Binding: test-env contract (policy and legacy FAQ)](#binding-test-env-contract-policy-and-legacy-faq)**—read that subsection before **Execute** and whenever provisioning or validation misbehaves.
 - **Environment before test authoring (strict):**
   - In both first-pass execution and reruns, confirm environment provisioning and target URL decisions from **`connect-to-test-env.policy.md`** (legacy: existing `ai-test-instructions.md` Environment Provision Strategy) **before authoring or executing tests** (including fixture-driven test setup). Tests are authored by executing real steps, so environment provisioning must be settled first.
-- **TrueCoverage belongs in the Plan** (default **opted-in** per [`instrument-truecoverage.md`](./instrument-truecoverage.md)) **for web and native mobile** when the PR touches user-facing journeys — this instrumentation work is **independent** of the org **`TRUE_COVERAGE`** capability check above (that gate only soft-skips **analytics queries**, not instrumentation groundwork; see [`instrument-truecoverage.md`](./instrument-truecoverage.md#capability-check-before-instrumenting--soft-gate)):
+- **TrueCoverage is opt-in** (see the [opt-in rule](./instrument-truecoverage.md#opt-in-rule)). When it is **not** in scope, leave it out of the Plan entirely: no question, no `N/A` row, no app changes.
+- **When TrueCoverage is in scope** (web and native mobile), keep it maintained as the PR touches user-facing journeys. This is independent of the org **`TRUE_COVERAGE`** capability check above, which only soft-skips analytics queries:
   - **Web:** `@testchimp/rum-js` in the app bundle, `installTestChimp` on **`fixtures/`** or **`web/fixtures/`**, `plans/events/`, etc.
-  - **Mobile native** (**`project_type=mobile`** or legacy **`ios`/`android`**): native RUM SDK ([`instrument-truecoverage.md`](./instrument-truecoverage.md)), URL scheme / intent filter + SDK handlers, `installTestChimp` on **`mobile/fixtures/index.js`** with `{ uiFixture: 'screen' }`, Mobilewright **`device`** for automation URLs—same opt-in / opt-out policy via **`### TrueCoverage Plan`**.
-  - If the PR adds or changes **user journeys / user-facing behaviors**, the Plan must include TrueCoverage work unless `plans/knowledge/ai-test-instructions.md` **explicitly** opts out.
-  - If RUM is **not yet wired**, the Plan must include **RUM install for the target platform, init/emit helper, reporter, env, `plans/events/`**, and progress-tracker updates—**without** treating “not configured” as permission to skip. Only skip when **`### TrueCoverage Plan`** (or an explicit equivalent) states **opt-out**.
-  - If TrueCoverage **is already configured**, the agent should **consider** which **key user events** need new or updated emits for the changed behavior, and include them (with `plans/events/*.event.md` updates—including required **`## Rationale`** and metadata sections per [`instrument-truecoverage.md`](./instrument-truecoverage.md)) when appropriate.
+  - **Mobile native** (**`project_type=mobile`** or legacy **`ios`/`android`**): native RUM SDK ([`instrument-truecoverage.md`](./instrument-truecoverage.md)), URL scheme / intent filter + SDK handlers, `installTestChimp` on **`mobile/fixtures/index.js`** with `{ uiFixture: 'screen' }`, Mobilewright **`device`** for automation URLs.
+  - Consider which **key user events** need new or updated emits for the changed behavior, and include them with their `plans/events/*.event.md` updates (including **`## Rationale`** and metadata sections).
 - **Mocking belongs in the Plan (always)**:
   - Explicitly decide per test case: **real backend**, **Playwright HTTP mocking** (`page.route` / `context.route`), and (when applicable) **AIMock** for LLM-backed flows.
   - If AIMock is selected, the Plan must include: wiring tasks, enablement mechanism (env flag / config), and how to validate it is actually being used.
@@ -744,6 +756,7 @@ Record in branch plan file:
 
 - [ ] Local processes/environments stopped (or `N/A` + reason).
 - [ ] Ephemeral environments destroyed (or `N/A` + reason).
+- [ ] **[Changed existing SmartTests flagged](./policies-and-traceability.md#flag-changed-tests-for-re-verification)** with `mark-tests-for-review` (or `N/A`: none changed).
 - [ ] **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** done (`ACTION_COMPLETED` / `ACTION_FAILED` for `WORKFLOW` + `run-qa`).
 
 ---
