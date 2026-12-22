@@ -32,6 +32,10 @@ Both paths are **idempotent w.r.t. release creation**: if the label already exis
 
 It is the **first release** when [`get-onboarding-status`](./onboarding-next-step.md) returns `visible: true` and `LAUNCHPAD_STEP_CREATE_RELEASE` is `LAUNCHPAD_TODO`. If the tool is missing or fails, it is not a first run.
 
+Check this **before** `upsert-release` (creating the release closes the step) and record `first_release: true` in the plan file frontmatter. A resumed run reads it from there, and the [hand-back](./onboarding-next-step.md) keys on it.
+
+Before running UI tests, ensure the Playwright config has `use.video` mode `'on'` (as in [`template_playwright.config.js`](../assets/template_playwright.config.js)), so there is a video to verify. Change only that setting.
+
 The first release exists to show the user a readiness view quickly. It overrides the policy-on rule in Phase B step 5:
 
 - Type `MINOR`. Run **all** SmartTests with `TESTCHIMP_RELEASE` and the test run id, and attach the batches.
