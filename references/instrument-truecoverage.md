@@ -292,30 +292,27 @@ Full detail: [testchimp-rum-android README](https://github.com/testchimphq/testc
 
 TrueCoverage decisions are project-level and must be persisted in `plans/knowledge/ai-test-instructions.md` under `### TrueCoverage Plan` (not in workstation marker files).
 
-### Default: opted in
+### Opt-in rule
 
-**Unless** `ai-test-instructions.md` **explicitly** states that TrueCoverage is **opted out** (e.g. a clear `### TrueCoverage Plan` entry such as “opted out,” “disabled for this repo,” “not applicable,” or equivalent team decision the file names as permanent opt-out), agents MUST treat TrueCoverage as **opted in**:
+TrueCoverage is opt-in. It is in scope only when it is already set up (`plans/knowledge/truecoverage-instrument-progress.md`, event files under `plans/events/`, or a declared RUM library), when `### TrueCoverage Plan` records an opt-in, or when the user asks for it (for example `/testchimp setup truecoverage` or `/testchimp instrument`). An explicit opt-out wins. Otherwise do not plan it, propose it, ask about it or change app code for it.
 
-- Plan **platform RUM install** (see **Web / iOS / Android** sections above), **init** / emit helper, **documented RUM `environment` tag mapping** (see **[RUM environment tag](#rum-environment-tag-truecoverage-analytics-alignment)**), **`@testchimp/playwright`** reporter + correct fixture barrels / **`use.platform`**, and **`plans/events/*.event.md`** for new or changed journeys as part of normal **`/testchimp test`**, **`/testchimp setup truecoverage`**, **`/testchimp instrument`**, and **`/testchimp evolve`** work.
-- Do **not** skip TrueCoverage because the TrueCoverage section is missing, empty, or says only “deferred,” and do **not** treat silence as “user declined.”
-
-**Explicit opt-out only:** When the file **explicitly** records opt-out, skip new TrueCoverage instrumentation unless the user runs **`/testchimp setup truecoverage`** or otherwise asks to re-enable.
+A default subflow list in a policy (including `instrument-truecoverage` in an older `run-qa.policy.md` or `upkeep.policy.md`) is not an opt-in.
 
 **Deferred during setup:** “Deferred” is a **schedule snooze** (which emits land later), **not** an opt-out.
 
-- During **`/testchimp test`**, treat TrueCoverage as **in-scope** for the PR: wire missing framework pieces, define/document the **event slice** for changed journeys, and update `plans/knowledge/truecoverage-instrument-progress.md` as appropriate.
+- During **`/testchimp test`**, when TrueCoverage is in scope, treat it as part of the PR: wire missing framework pieces, define/document the **event slice** for changed journeys, and update `plans/knowledge/truecoverage-instrument-progress.md` as appropriate.
 - During **`/testchimp setup truecoverage`** / **`/testchimp instrument`**, “deferred” means not finishing every planned emit in that pass; the agent must not later assume TrueCoverage is unavailable or out of scope.
 
 ---
 
 ## Ongoing: `/testchimp test`
 
-When there is **no explicit opt-out** in `ai-test-instructions.md` and the PR adds or changes **meaningful user journeys**:
+When TrueCoverage is [in scope](#opt-in-rule) and the PR adds or changes **meaningful user journeys**:
 
 1. **Plan:** Include TrueCoverage work: new or updated events, helper placement, env config, `plans/events/` docs, progress tracker updates.
 2. **Execute:** Emit events from the app code where it adds signal; use **`plans/events/`** (below) to document event types and metadata for consistency.
 
-If **`### TrueCoverage Plan`** explicitly records **opted out**, skip new instrumentation unless the user explicitly asks (e.g. `/testchimp setup truecoverage`).
+When it is not in scope, skip all TrueCoverage work.
 
 ---
 
@@ -358,7 +355,7 @@ How `/testchimp evolve` uses it:
 
 ## Ongoing: `/testchimp evolve`
 
-When the project has **not** explicitly opted out of TrueCoverage in `ai-test-instructions.md`, after requirement coverage and execution history, use MCP tools (see **SKILL.md**). Requests mirror the platform TrueCoverage API (JSON bodies use **camelCase** field names). If explicitly opted out, omit TrueCoverage MCP analytics unless the user asks to re-evaluate.
+When TrueCoverage is [in scope](#opt-in-rule), after requirement coverage and execution history, use MCP tools (see **SKILL.md**). Requests mirror the platform TrueCoverage API (JSON bodies use **camelCase** field names). Otherwise omit TrueCoverage MCP analytics unless the user asks.
 
 ### Execution scopes (mental model)
 
