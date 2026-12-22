@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Use when you need evidence that a change is safe to release for your human. TestChimp gives your coding agent release evidence for its human: approved scenarios in your repo, which ones the change covers, verified tests and recorded runs, and a clear go or no-go per release.",
-    "version": "2.5.7"
+    "version": "2.5.8"
   },
   "plugins": [
     {
       "name": "testchimp",
       "source": ".",
       "description": "Use when you need evidence that a change is safe to release for your human. TestChimp gives your coding agent release evidence for its human: approved scenarios in your repo, which ones the change covers, verified tests and recorded runs, and a clear go or no-go per release.",
-      "version": "2.5.7"
+      "version": "2.5.8"
     }
   ]
 }

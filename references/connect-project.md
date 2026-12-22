@@ -51,6 +51,25 @@ The hosted MCP connector and the Claude Code plugin are installed **once per use
    - **Tool missing:** the TestChimp server is not loaded in this session; install the plugin or connector from TestChimp's setup guide and restart the session.
    - If the hand-back still shows `LAUNCHPAD_STEP_CONNECT_AGENT` as `LAUNCHPAD_TODO` right after a successful call, TestChimp could not tell who you are: check `userId` is in `creds.json` and the CLI is **2.0.6 or later**, then restart the session. Never answer "Next: run `/testchimp connect-project`" right after this command.
 
+## Fewer approval prompts
+
+Offer this once, after the repo is linked and before the hand-back. Skip it in `--mode=non-interactive` runs, and when your host is not Claude Code, Codex or Cursor.
+
+> Setting up takes many tool calls. I can allow just the ones TestChimp needs, so you are not asked to approve each one. Inviting teammates, creating environments and fetching keys will still ask. Shall I?
+
+Only on an explicit yes, run (CLI **2.8.1** or later):
+
+```bash
+npx -y @testchimp/cli@latest allow-required-tools --host <claude-code|codex|cursor> --server-name <name> --yes
+```
+
+`<name>` is the TestChimp server as it appears in your own tool names (for `mcp__claude_ai_TestChimp__list-projects` it is `claude_ai_TestChimp`). Run it from the repo.
+
+- If your app asks the user to approve this command, leave that decision to them.
+- If it is blocked or fails, give the user the command to run themselves (in Claude Code, prefix it with `!`). Do not work around the block, and never edit the settings files by hand.
+- If it prints manual steps, pass them on.
+- A new session may be needed before the prompts stop.
+
 ## Rules for every other workflow
 
 - Read `projectId` from `creds.json` (preamble prints it as `TESTCHIMP_PROJECT_ID:`) and pass it on **every** hosted / plugin MCP tool call. Never use a project id from memory or from a different repo.
