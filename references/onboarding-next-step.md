@@ -1,6 +1,6 @@
 # Onboarding next step (hand-back)
 
-New TestChimp projects show a setup guide on the dashboard: create project → connect your agent → initialize the project → author a few test plans → run QA → create a release. When those six are done or skipped, **Suggested next steps** cover requirement coverage, verify a test, code coverage, mapped folder monitoring, invite teammates, and CI test execution. The agent does most of the main steps, so when a workflow finishes, tell the user what comes next instead of leaving them to work it out.
+New TestChimp projects show a setup guide on the dashboard: create project → connect your agent → initialize the project → run QA → create a release. When those five are done or skipped, **Suggested next steps** cover requirement coverage, verify a test, code coverage, mapped folder monitoring, invite teammates, and CI test execution. The agent does most of the main steps, so when a workflow finishes, tell the user what comes next instead of leaving them to work it out.
 
 ## When
 
@@ -31,23 +31,51 @@ Skip it in `--mode=non-interactive` runs and for any other workflow.
    - `visible` — the project is on the setup launchpad (new projects only).
 3. If `visible` is not `true`, stop: existing projects get no hand-back.
 4. Treat **`LAUNCHPAD_STUCK` and `LAUNCHPAD_SKIPPED` as closed** for sequencing. Do **not** re-suggest that step’s command, and do **not** mention its gaps (folder mapping, skipped git, and so on) on ordinary hand-backs. `nextStepCommand` already skips them; follow it.
-5. Tell the user in **one short line**, using the first that applies:
-   - `nextStepCommand` is non-empty: "Next: run `<nextStepCommand>`." Optionally one short reason for **that** next step only (from its title/purpose). Nothing about earlier stuck or skipped steps.
-   - `completed` is true: "Setup is done — see Suggested next steps in TestChimp (requirement coverage, verify a test, mapped folder monitoring, invite teammates, CI)." Say it once per session at most.
-   - First **TODO** follow-up is `LAUNCHPAD_STEP_VERIFY_TEST` and `nextStepCommand` is empty (main list not finished yet is rare): "Next: open a test in TestChimp, watch its run video and Verify it." Prefer the completed line above when `completed` is true.
+5. Hand off, using the first that applies:
+   - `nextStepCommand` is non-empty, in three short parts: **what you got** (one sentence with a real number or name from this session), **why the next step matters** (one sentence, see the table), then "Next: run `<nextStepCommand>`." Nothing about earlier stuck or skipped steps.
+   - `completed` is true and you just finished something other than `create-release`: "Setup is done. See Suggested next steps in TestChimp (requirement coverage, verify a test, mapped folder monitoring, invite teammates, CI)." Say it once per session at most.
    - Never suggest `/testchimp init`.
    - If you just ran `/testchimp connect-project` and `nextStepCommand` is still `/testchimp connect-project`, do not repeat it: follow [`connect-project.md`](./connect-project.md) (missing `TESTCHIMP_USER_ID` or an old CLI) and name the step after it.
+
+   | Next step | Why it matters (adapt the facts, keep the meaning) |
+   |---|---|
+   | `/testchimp project-init` | "Your repo is linked to <project>. Project setup tells your agent where plans and tests live and how to reach your app, so it can test it. It takes about 5-8 minutes." |
+   | `/testchimp run-qa` | "Your project is ready. Run QA writes and runs tests for your app and explores it for UX problems. You will use it on every change." |
+   | `/testchimp create release` | "<N> tests are in place. A release pulls test results, coverage and UX findings into one readiness view. Create one before you ship." |
+
 6. **Do not** invent lines like "run `/testchimp project-init` (folder mapping still open)" or "After that, …" when `nextStepCommand` already names a later step. Mid-launchpad hand-backs are only the immediate next command (or the UI step above).
 7. **Do not** treat `LAUNCHPAD_STEP_CONNECT_REPO` as a main-step next command. It lives in `followUps[]` only; `nextStepCommand` will not name `/testchimp setup mapped folder monitoring` once the main list is done. Use the create-release gap nudge below (or the completed Suggested next steps line) instead.
 
+## After the first `/testchimp create release`: show the release
+
+When you just finished `create-release`, `visible` is true and the response has `releaseUrl`, give the link exactly as returned. Never build the URL yourself.
+
+> Your first release is ready: <releaseUrl>
+> Open it to see which tests passed, which scenarios they cover, and the UX problems ExploreChimp found.
+> From here your loop is: run QA on each change, then create a release before you ship.
+
+Mention ExploreChimp only if it ran. If `releaseUrl` is absent, the release has no test results attached: say that, offer to attach or run them, and give no link.
+
+### Then: verification (once)
+
+When `LAUNCHPAD_STEP_VERIFY_TEST` in `followUps[]` is `LAUNCHPAD_TODO` and `verifyTestsUrl` is present, add this after the release message:
+
+> **Make your tests something you can trust.**
+> Tests written by an agent lack accountability: often no one has checked that they cover the scenario they claim to.
+> TestChimp records each test run as video. Watch it on the platform and, if the test does what it says, mark it verified. At release time, your team then knows which scenarios are covered by verified tests.
+> When your agent fixes a verified test, TestChimp asks you to check it again, so you can keep trusting your suite.
+> Start here: <verifyTestsUrl>
+
+For a project with only API tests there is no video: replace the video sentence with "Check each test's run result on the platform and, if the test does what it says, mark it verified." Do not promise re-verification for edits made outside an agent fix.
+
 ## After `/testchimp create release` only — mapped folder monitoring gap
 
-When the workflow you just finished is **`create-release`**, after the normal next-step line above, check whether TestChimp is still not watching the repo. Look in **`followUps[]`** (not `steps[]`):
+When the workflow you just finished is **`create-release`**, after the messages above, check whether TestChimp is still not watching the repo. Look in **`followUps[]`** (not `steps[]`):
 
 - `LAUNCHPAD_STEP_CONNECT_REPO` is `LAUNCHPAD_SKIPPED` or `LAUNCHPAD_TODO`, **or**
 - `LAUNCHPAD_STEP_PROJECT_INIT` is `LAUNCHPAD_STUCK` (folder mapping still open, older projects)
 
-If so, add **one** extra sentence nudging the gap, for example: "TestChimp isn't syncing your plans and tests yet — run `/testchimp setup mapped folder monitoring` (no GitHub App needed) so coverage and verification follow your repo." Do **not** re-run project-init from this hand-back; do **not** add this nudge after any other workflow.
+If so, add **one** extra sentence nudging the gap, for example: "TestChimp isn't syncing your plans and tests yet — run `/testchimp setup mapped folder monitoring` (no GitHub App needed) so coverage follows your repo." Do **not** re-run project-init from this hand-back; do **not** add this nudge after any other workflow.
 
 CI executions can still bind without git (reporter path/title → stub SmartTests with empty script). Empty source in Studio after those runs means set up mapped folder monitoring (or connect git) and map the tests folder — see [`agent-quick-answers.md`](./agent-quick-answers.md#empty-smarttests-after-ci-when-git-was-skipped).
 

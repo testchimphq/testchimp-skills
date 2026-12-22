@@ -28,6 +28,18 @@ Both paths are **idempotent w.r.t. release creation**: if the label already exis
 
 ---
 
+## First run (setup guide)
+
+It is the **first release** when [`get-onboarding-status`](./onboarding-next-step.md) returns `visible: true` and `LAUNCHPAD_STEP_CREATE_RELEASE` is `LAUNCHPAD_TODO`. If the tool is missing or fails, it is not a first run.
+
+The first release exists to show the user a readiness view quickly. It overrides the policy-on rule in Phase B step 5:
+
+- Type `MINOR`. Run **all** SmartTests with `TESTCHIMP_RELEASE` and the test run id, and attach the batches.
+- ExploreChimp: yes when there are UI tests.
+- Skip performance, security, unit and integration batches, and release notes. Do not offer code coverage setup (if it is already configured, measure it as usual).
+- The plan lists what was left out in one line, so the user knows it exists. No separate question for each.
+- Still lock the project policy with the recommended defaults so later releases follow it.
+
 ## Purpose
 
 1. Lock release **label**, **type** (`MAJOR` \| `MINOR` \| `HOTFIX`), **tag convention**, **scope**, and **create-release policy**.
@@ -180,7 +192,7 @@ Suggested static defaults when creating scans (adjust to project norms): release
 4. Summarise for the user: release label/type/cut, scope, **named test run URL + pass/fail counts**, suite coverage posture, **code coverage change set and covered share** (or one-line skip/setup offer), ExploreChimp/perf/security highlights, open blockers, and next recommended action.
 5. **Release notes (last Execute step — default skip):** When the locked create-release policy for this type has **`release_notes: yes`**, nest the authoring path in [`write-release-notes.md`](./write-release-notes.md) (consult **`release-notes.policy.md`**, write `plans/knowledge/release-notes/<label>.release.md`, call **`upsert-release-note`**). Reuse this parent plan (no second approval). If `release_notes` is missing/`no`, skip silently. If it is `yes`, skip only when the user explicitly said to (Phase B step 5); a narrowed approval that did not mention notes still writes them. If `release_notes: yes` but **`release-notes.policy.md`** is missing, note the gap once and offer `/testchimp enable release notes for releases` — do not invent a full outline.
 6. **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** — `ACTION_COMPLETED` with `WORKFLOW` + `create-release`.
-7. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)). Main setup is usually complete here (`completed` true, empty `nextStepCommand`). If mapped folder monitoring is still open in **`followUps[]`** (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo) or project-init is stuck on folder mapping, include that file’s **create-release-only** git nudge after the next-command / “setup is done” line.
+7. Hand back with [`onboarding-next-step.md`](./onboarding-next-step.md): on a first release, the **release link** and then the verification message, not only a "setup is done" line. Main setup is usually complete here (`completed` true, empty `nextStepCommand`). If mapped folder monitoring is still open in **`followUps[]`** (`LAUNCHPAD_STEP_CONNECT_REPO` skipped/todo) or project-init is stuck on folder mapping, include that file’s **create-release-only** git nudge after those messages.
 
 ---
 

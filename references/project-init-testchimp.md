@@ -6,7 +6,7 @@
 
 **Claude Code plugin command:** **`/testchimp project-init`** (same as **`/testchimp project init`** on other hosts). The `/` menu alias is **`/testchimp:project-init`**. Do **not** tell users to run `/testchimp:testchimp project-init`. Canonical prompt still routes here.
 
-**Time:** with one-by-one tool approvals this typically takes about **10–15 minutes** and many approval prompts. Tell the user that up front. **Claude Code:** point them at the README tip to pre-allow `mcp__plugin_testchimp_testchimp__*` in `.claude/settings.json`. If they decline a tool call, continue to the next step — do not stall or retry the same call in a loop.
+**Time:** with one-by-one tool approvals this typically takes about **5-8 minutes** and several approval prompts. Tell the user that up front. **Claude Code:** point them at the README tip to pre-allow `mcp__plugin_testchimp_testchimp__*` in `.claude/settings.json`. If they decline a tool call, continue to the next step — do not stall or retry the same call in a loop.
 
 **Not** the per-developer setup — each developer runs **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)) once.
 

@@ -10,6 +10,19 @@ This document defines the **strict workflow** for Run QA with TestChimp (typical
 
 > **create-tests / nested under run-qa:** When the user asked only **`/testchimp create tests`** or this playbook is reached as a **subflow of run-qa / upkeep**, do **not** start a second Plan → approve → Execute cycle. Use the parent plan’s scope and `workflow_execution_id`; run the **Execute** authorship steps for tests only (skip a nested Analyze/Plan gate and skip later run-qa-only phases unless the parent plan called for them). Standalone **`/testchimp run QA`** (or synonym **`/testchimp test`**) still follows the full phase chain below.
 
+## First run (setup guide)
+
+It is the **first run** when [`get-onboarding-status`](./onboarding-next-step.md) returns `visible: true` and `LAUNCHPAD_STEP_CREATE_RELEASE` is `LAUNCHPAD_TODO`. If the tool is missing or fails, it is not a first run. Check once, during Analyze.
+
+Keep the first run light so the user sees a result quickly:
+
+- Functional tests only: author the smoke plans if the project has none, write the tests, run them.
+- When the new tests include UI tests, run [`run-explorechimp.md`](./run-explorechimp.md) on them. The single plan approval covers it; do not ask separately.
+- No TrueCoverage work, no nested performance authoring and no performance question.
+- UI tests must record video so the user can watch and verify them: ensure the Playwright config has `use.video` mode `'on'`, as in [`template_playwright.config.js`](../assets/template_playwright.config.js). Change only that setting if it is missing or off.
+
+The user can ask for any of the skipped work at any time, and an explicit request wins over this section.
+
 ## Primary outcome: automated tests (not manual QA)
 
 The objective of **`/testchimp run QA`** (synonym **`/testchimp test`**) is to **produce and run automated coverage**: **API tests** and **UI SmartTests** (Playwright on web; **Mobilewright** on native mobile when **`project_type`** is **`mobile`**, **`multi-platform`**, or legacy **`ios`/`android`**), with fixtures, seeds, and probes as needed. **Strongly prefer** shipping executable specs over delegating verification to humans.
