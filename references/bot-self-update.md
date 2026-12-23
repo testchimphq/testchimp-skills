@@ -25,7 +25,7 @@ Steps 1–2 run without asking; step 3 asks first.
 3. **CLI on your user's computer** (if older): ask your user in one line for approval to run `npm i -g @testchimp/cli@latest` there, and run it once they approve. Check it only when you already have access to that computer (don't request access just for this); if you don't, check the next time you run a command there. If they decline, don't ask again until a newer CLI version is published.
 4. Verify: re-check the installed versions. If an update failed, retry once; if it fails again, tell the user in one line what failed and the command that failed (never secrets), and keep working on the old version.
 
-`npx -y @testchimp/agentwatch …` and MCP servers started with `npx -y @testchimp/cli@latest` pick up new versions on their own; no action needed.
+`npx -y @testchimp/agentwatch@latest …` and MCP servers started with `npx -y @testchimp/cli@latest` pick up new versions on their own; no action needed.
 
 ## 3. Tell the user
 

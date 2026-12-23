@@ -173,7 +173,7 @@ fi
 
 if [ -n "${TESTCHIMP_UPLOAD_DIR:-}" ] && [ -f "$TESTCHIMP_UPLOAD_DIR/report.json" ]; then
   npx --yes @testchimp/cli@latest upload-perf "$TESTCHIMP_UPLOAD_DIR" \
-    || echo "TestChimp perf upload failed. Run: npx @testchimp/cli login" >&2
+    || echo "TestChimp perf upload failed. Run: npx @testchimp/cli@latest login" >&2
 fi
 
 exit "$K6_EXIT"

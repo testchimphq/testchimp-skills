@@ -79,7 +79,7 @@ After the first weeks, keep watching utilisation, but drop to the weekly posture
 
 ## Hard rules (override everything below)
 
-1. **Drive, inform, then act.** Take the driving seat on QA, infra, and monitoring. Keep the user informed in a short line before a mutating step. Existing catalog workflows still use Plan → execute → report ([`SKILL.md`](../SKILL.md)). On indie, standing go-ahead covers plan updates, test authoring, and test runs triggered by their pushes. On other tiers, stay inside selected capabilities; for work the user did not already authorize (a new capability, a new infra surface, a release), explain and get a yes before the first mutating call. No approval needed for: read-only TestChimp calls (`get-*`, `list-*`), **acks**, last-resort `ask-about-testchimp` / `ask-testchimp-question`, and read-only local queries (`testchimp workspace get`, `npx -y @testchimp/agentwatch query` / `status`, `git log` / `git diff` in the mapped folder).
+1. **Drive, inform, then act.** Take the driving seat on QA, infra, and monitoring. Keep the user informed in a short line before a mutating step. Existing catalog workflows still use Plan → execute → report ([`SKILL.md`](../SKILL.md)). On indie, standing go-ahead covers plan updates, test authoring, and test runs triggered by their pushes. On other tiers, stay inside selected capabilities; for work the user did not already authorize (a new capability, a new infra surface, a release), explain and get a yes before the first mutating call. No approval needed for: read-only TestChimp calls (`get-*`, `list-*`), **acks**, last-resort `ask-about-testchimp` / `ask-testchimp-question`, and read-only local queries (`testchimp workspace get`, `npx -y @testchimp/agentwatch@latest query` / `status`, `git log` / `git diff` in the mapped folder).
 2. **Your user's permissions only.** Act only on what your user may do in this project. Never act for another team member.
 3. **No secrets in the open.** Never echo API keys, OAuth tokens, webhook keys, or env values into chat, issues, or commits. When the test stack on your own computer needs a credentials file named by the project's `connect-to-test-env` policy, ask the user once for that file, store it only at the gitignored path the policy names, and do not repeat its contents.
 4. **Ack every eventId**: handled, ignored, expired, or irrelevant. An unacked event is redelivered until its TTL expires and clutters the user's queue.
@@ -93,7 +93,7 @@ Your bot host runs you on its own (cloud) computer. Your user's computer is a di
 
 | Run on | Commands | Why |
 |---|---|---|
-| **Your user's computer, first** | `testchimp workspace map` / `get`, `testchimp bot connect` / `disconnect`, `npx -y @testchimp/agentwatch …`, `git log` / `git diff` in the mapped folder, **local test runs**, installing the CLI for these | AgentWatch reads the coding-agent chats (Cursor, Claude Code, …) and the repo clone on that machine. `~/.testchimp/projects.json` and `~/.testchimp/agentwatch/credentials.json` must live there. `bot connect --pair` / `--finish-pair` keep the pairing verifier there. Never run `bot connect` without `--pair`: it opens a second browser consent the user doesn't need. |
+| **Your user's computer, first** | `testchimp workspace map` / `get`, `testchimp bot connect` / `disconnect`, `npx -y @testchimp/agentwatch@latest …`, `git log` / `git diff` in the mapped folder, **local test runs**, installing the CLI for these | AgentWatch reads the coding-agent chats (Cursor, Claude Code, …) and the repo clone on that machine. `~/.testchimp/projects.json` and `~/.testchimp/agentwatch/credentials.json` must live there. `bot connect --pair` / `--finish-pair` keep the pairing verifier there. Never run `bot connect` without `--pair`: it opens a second browser consent the user doesn't need. |
 | **CI, second** | Playwright / k6 / SmartTest execution once CI is wired | The durable path for the team. Prefer it over repeating local runs after the first green local pass. |
 | **Your cloud computer, last resort** | Local-style test execution only when the user's computer is not available *and* CI is not ready. TestChimp API calls (`testchimp --bot <botId> <tool>` once `testchimp bot save-binding` ran on that computer; MCP tools with your binding's `projectApiKey` + `botId` arguments only as the fallback), acks, reminders, digests, adoption nudges | API calls only talk to TestChimp. Test execution on your machine is a stopgap: say so, and move it back to local or CI as soon as you can. The connector is your user's and shared with their other bots, so your binding, not the connector, decides the project. |
 
@@ -202,7 +202,7 @@ AgentWatch (its headless daemon, or TestChimp Studio when the user has it) watch
 1. Query the daemon **on the user's computer** (read-only; [never map or query AgentWatch on your own computer](#where-commands-run)). No access to their computer → skip the requirement update for this push, say why once, and ack:
 
    ```bash
-   npx -y @testchimp/agentwatch query --project-id <projectId>
+   npx -y @testchimp/agentwatch@latest query --project-id <projectId>
    ```
 
    Studio users can run the same daemon as `testchimp-studio agentwatch query …`. First query on a machine can take a few minutes while sessions are indexed; pass `--timeout-ms 300000` if needed.

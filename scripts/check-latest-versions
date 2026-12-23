@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+// Fails when the skill pins a TestChimp package or runs one without @latest.
+// Every TestChimp library stays backward compatible, so the skill always uses the newest.
+'use strict';
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+
+// Release history states which version introduced what.
+const HISTORY = new Set(['references/version-matrix.md', 'assets/bot/CHANGELOG.md', 'assets/bot/grok-build-report.md']);
+const PKG = '@testchimp/[a-z0-9-]+';
+const RULES = [
+  ['pinned version', new RegExp(`${PKG}@[\\^~]?[0-9]`)],
+  ['pinned dependency', new RegExp(`"${PKG}"\\s*:\\s*"[\\^~>=]*[0-9]`)],
+  ['npx without @latest', new RegExp(`npx (?:-y |--yes )?${PKG}(?![a-z0-9@-])`)],
+  ['install without @latest', new RegExp(`(?:npm (?:i|install)|pnpm add|yarn add)(?: -[A-Za-z-]+)*(?: [a-z0-9@/.-]+)*? ${PKG}(?![a-z0-9@/-])`)],
+];
+
+const bad = [];
+for (const file of execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' }).split('\n')) {
+  if (!file || HISTORY.has(file) || file === 'scripts/check-latest-versions' || !fs.existsSync(file)) continue;
+  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    for (const [name, re] of RULES) {
+      const hit = line.match(re);
+      if (hit) bad.push(`${file}:${i + 1}: ${name}: ${hit[0]}`);
+    }
+  });
+}
+if (bad.length) {
+  console.error(bad.join('\n'));
+  console.error(`\n${bad.length} problem(s). Write @testchimp/<package>@latest.`);
+  process.exit(1);
+}
+console.log('OK: every TestChimp package reference uses the latest version.');

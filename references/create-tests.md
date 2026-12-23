@@ -90,6 +90,7 @@ Canonical rules: [`write-smarttests.md`](./write-smarttests.md) §6b · [`polici
 5. If already on latest, or parent already bumped: mark **done** with the version string; do not reinstall.
 6. If npm is unreachable: note on the plan, continue on the lockfile version, tell the user to confirm when online.
 7. Do **not** edit reporter config solely for a version bump unless a release note requires it.
+8. Do steps 2–5 for every other `@testchimp/*` dependency the project declares (`cli`, `code-coverage`, `flags`, `rum-js`, …), each at the `package.json` that declares it.
 
 Also listed as **SKILL.md** Preamble check **#8**.
 

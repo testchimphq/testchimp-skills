@@ -23,7 +23,7 @@ Every hosted / plugin MCP call passes `project.json`'s `projectId` as the **`pro
 }
 ```
 
-- 2-space JSON, trailing newline. Add `backendUrl` / `ingressUrl` (both, no trailing slash) only for staging / enterprise. Optional `cliVersion` pins `npx @testchimp/cli@<version>`.
+- 2-space JSON, trailing newline. Add `backendUrl` / `ingressUrl` (both, no trailing slash) only for staging / enterprise. Do not add `cliVersion`: it exists only for a user testing a CLI release candidate.
 - **Commit it.** Gitignore secrets and caches only, never the whole `.testchimp/` directory: `.testchimp/creds.json`, `.testchimp/mcp.json`, `**/.testchimp/coverage/`, `.testchimp/.auth-migration-later`. If `git ls-files '*/.testchimp/coverage/*' '.testchimp/coverage/*'` lists tracked raw coverage, untrack it with `git rm -r --cached <those folders>` and tell the user.
 
 ## Steps

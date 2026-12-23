@@ -183,7 +183,7 @@ if [ -n "$PJ_PATH" ]; then
   _say "TESTCHIMP_AUTH: the CLI and runners use your 'testchimp login' (check with: npx @testchimp/cli@latest whoami)"
   [ -n "${PJ_BACKEND_URL:-}" ] && _say "TESTCHIMP_BACKEND_URL: $PJ_BACKEND_URL (from project.json)"
   [ -n "${PJ_INGRESS_URL:-}" ] && _say "TESTCHIMP_INGRESS_URL: $PJ_INGRESS_URL (from project.json)"
-  [ -n "${PJ_CLI_VERSION:-}" ] && _say "TESTCHIMP_CLI_VERSION: $PJ_CLI_VERSION (from project.json cliVersion)"
+  [ -n "${PJ_CLI_VERSION:-}" ] && _say "TESTCHIMP_CLI_VERSION: $PJ_CLI_VERSION (from project.json cliVersion: release candidate testing only)"
 fi
 if [ -n "${CREDS_IGNORED:-}" ]; then
   _warn "WARN: ignoring $CREDS_IGNORED: it must be private (chmod 600 .testchimp/creds.json, chmod 700 .testchimp)"

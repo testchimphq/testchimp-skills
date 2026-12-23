@@ -1,6 +1,6 @@
 {
   "name": "testchimp",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Use when you need evidence that a change is safe to release for your human. TestChimp gives your coding agent release evidence for its human: approved scenarios in your repo, which ones the change covers, verified tests and recorded runs, and a clear go or no-go per release.",
   "mcpServers": {
     "testchimp": { "httpUrl": "https://mcp.testchimp.io/mcp" }
