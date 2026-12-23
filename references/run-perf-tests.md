@@ -22,6 +22,10 @@ stop without failing an enclosing workflow.
 Same as SKILL.md **#4**: export `TESTCHIMP_API_KEY`,
 `TESTCHIMP_PROJECT_ID`, `TESTCHIMP_INGRESS_URL` (when set),
 `TESTCHIMP_BRANCH_NAME` into the **k6 process** env **for reporter ingest**.
+**Local runs signed in with `testchimp login` need no key:** leave
+`TESTCHIMP_API_KEY` unset and run through `k6/scripts/`; `run-journey.sh` saves
+the results and uploads them with `testchimp upload-perf` (CLI 2.9.0+). CI keeps
+using `TESTCHIMP_API_KEY` and `TESTCHIMP_PROJECT_ID`.
 Those values are not the SUT. Resolve the approved perf target via
 `connect-to-test-env`; reject production unless policy and user explicitly
 authorize it. Point journeys at SUT hosts from that resolution / policy
