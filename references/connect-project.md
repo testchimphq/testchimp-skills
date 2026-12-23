@@ -51,7 +51,7 @@ Every hosted / plugin MCP call passes `project.json`'s `projectId` as the **`pro
 
 > This repo stores a project API key in `.testchimp/creds.json`. I can switch it to signing in with your own account, which is revoked if you leave the organisation. Shall I?
 
-- **Yes:** write `project.json` with `creds.json`'s `projectId` (plus `backendUrl` / `ingressUrl` / `cliVersion` when present), update `.gitignore`, upgrade the runner packages, run `login`, then verify. Leave `creds.json` in place until the verify succeeds and the user agrees to remove it. Never delete a key that CI reads.
+- **Yes:** run `npx -y @testchimp/cli@latest login`, then `npx -y @testchimp/cli@latest migrate` (it writes `project.json` and fixes `.gitignore`; with a `backendUrl` in `creds.json`, pass it as `login --backend <url>`), upgrade the runner packages, then verify. Leave `creds.json` in place until the verify succeeds and the user agrees to remove it. Never delete a key that CI reads.
 - **Not now:** create the empty file `.testchimp/.auth-migration-later`; do not ask again for 14 days.
 
 Never print the key, never put it in a shell command, never ask the user to paste it in chat.
