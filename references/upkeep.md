@@ -194,7 +194,7 @@ When OpenAPI roots are configured for the project (Operations / API coverage):
 2. Rows are in `compactFunctions[]`, each with `unitState` and `integrationState`: a function unit tests already ran (`unitState` `COVERED`) has some protection, so put the ones no layer ran first. Group by file and component. Read the function source in the repo (the response carries path, signature and line numbers, never code). Write E2E tests for the user-visible behaviour the function serves; do not write tests that only call internal functions.
 3. `NOT_REACHED` means the function's file was loaded but no test path hit it; `NOT_INSTRUMENTED` means no collector covers that component, so do not write tests for it, suggest the collector.
 4. `CHANGED_AFTER_LAST_TEST` means a test ran an older version: re-run the existing test first before adding new ones.
-5. After the tests pass, say the state moves to `COVERED` only after the next batch is uploaded (CI or a local run with `TESTCHIMP_CODE_COVERAGE=1`). Do not claim a function is covered from a green test alone.
+5. After the tests pass, say the state moves to `COVERED` only after the next batch is uploaded (CI or a local run with `TESTCHIMP_ENABLE_CODE_COVERAGE=1`). Do not claim a function is covered from a green test alone.
 
 ### Pathway coverage (`fix-coverage-gaps` / New tests)
 

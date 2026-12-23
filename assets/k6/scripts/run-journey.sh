@@ -113,6 +113,11 @@ METRICS_JSON="$PERF_TMP/metrics.json"
 K6_STDOUT="$PERF_TMP/k6.stdout"
 INTERVAL_SEC="${TESTCHIMP_PERF_TIMESERIES_INTERVAL_SEC:-5}"
 
+# No API key (local run): the reporter saves its uploads and the CLI sends them with `testchimp login`.
+if [ -z "${TESTCHIMP_API_KEY:-}" ]; then
+  export TESTCHIMP_UPLOAD_DIR="$PERF_TMP"
+fi
+
 set +e
 k6 run --out "json=$METRICS_JSON" "$ABS" | tee "$K6_STDOUT"
 K6_EXIT=${PIPESTATUS[0]}
@@ -148,6 +153,8 @@ const result = mod.downsampleK6JsonMetrics(metricsPath, {
 const attach = await mod.postTimeseriesAttach(process.env, runId, result);
 if (attach.attached) {
   console.error(`TestChimp timeseries attach ok (${attach.statusCode}) points=${(result.points || []).length}`);
+} else if (attach.reason === 'deferred') {
+  // uploaded by the CLI below
 } else if (attach.reason === 'no-points') {
   console.error('TestChimp timeseries: no points after downsample');
 } else {
@@ -157,6 +164,11 @@ NODE
   fi
 elif [ -z "$RUN_ID" ]; then
   echo "TestChimp timeseries skipped: no ingest runId (sidecar or stdout). Charts will be missing for this run." >&2
+fi
+
+if [ -n "${TESTCHIMP_UPLOAD_DIR:-}" ] && [ -f "$TESTCHIMP_UPLOAD_DIR/report.json" ]; then
+  npx --yes @testchimp/cli@latest upload-perf "$TESTCHIMP_UPLOAD_DIR" \
+    || echo "TestChimp perf upload failed. Run: npx @testchimp/cli login" >&2
 fi
 
 exit "$K6_EXIT"

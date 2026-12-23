@@ -69,16 +69,16 @@ Additive option when the Claude Code plugin is **not** already providing the ser
 
    Staging / enterprise: use that deployment's MCP host. **Claude Code with the TestChimp plugin:** skip this write. The plugin already registered the same URL; a second entry would load a duplicate server.
 2. Ask the user to reload MCP and complete the browser sign-in. On the consent page they pick the TestChimp project for this repo and leave **Use this connection as my QA bot** unticked.
-3. The project is chosen by `/testchimp connect-project` and stored in `.testchimp/creds.json`, not by the consent screen; if tools reject the saved `projectId` (403), re-run `connect-project`.
+3. The project is chosen by `/testchimp connect-project` and stored in `.testchimp/project.json`, not by the consent screen; if tools reject the saved `projectId` (403), re-run `connect-project`.
 4. Link the repo and save the runner key once — run **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)).
 
 ---
 
 ## Save the runner key
 
-The runner key and project link now live in gitignored **`<git root>/.testchimp/creds.json`**, written by **`/testchimp connect-project`**. Follow [`connect-project.md`](./connect-project.md) (it lists the user's projects, calls `get-project-credentials` for the chosen one, and writes the file with the file-write tool). Never put the key in a shell command, never echo it, and never run `testchimp workspace save-creds <key>`.
+The project link lives in the committed **`<git root>/.testchimp/project.json`**, and each developer signs in through the MCP server (plus `testchimp login` before using the CLI or running tests locally). Linking is done by **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)). No API key is written into the repo.
 
-**Already saved — do not rewrite:** a valid `.testchimp/creds.json`, or a legacy `.testchimp/mcp.json` with a real key and matching `TESTCHIMP_PROJECT_ID` (TestChimp Studio writes that one), is left alone. The preamble and CLI read both, `creds.json` first.
+**Already linked, do not rewrite:** a valid `.testchimp/project.json`, or a deprecated `.testchimp/creds.json` / `.testchimp/mcp.json` with a real key and matching project, keeps working. To move off `creds.json` see [Moving from creds.json](./connect-project.md#moving-from-credsjson).
 
 **Local-npm or stdio MCP:** `save-workspace-creds` `{ "folder": "<git root>" }` (when listed) still writes Studio's legacy `.testchimp/mcp.json`; prefer `connect-project` for new setups.
 

@@ -64,7 +64,7 @@ Invoke with the CLI resolved per [`agent-quick-answers.md`](./agent-quick-answer
 
 The CLI reads **`process.env.TESTCHIMP_API_KEY`** and, when set, **`process.env.TESTCHIMP_BACKEND_URL`**. Agent-run shells often **do not** inherit the IDE MCP process environment. Playwright runners additionally use **`TESTCHIMP_INGRESS_URL`** (when set) for CI ingest — export it from the same MCP `env` into runner shells (see **`SKILL.md`** Preamble **#4**).
 
-**Before every CLI invoke** (and on any **401**), resolve env from **`.testchimp/creds.json`** (walk up from the working directory; see the fallback below) or, when there is none, from the project MCP config:
+With `.testchimp/project.json` the CLI (2.9.0 or later) uses your `testchimp login` and nothing needs exporting; on a **401** run `testchimp whoami`, then `testchimp login`. **In older setups, before every CLI invoke** (and on any **401**), resolve env from **`.testchimp/creds.json`** (walk up from the working directory; see the fallback below) or, when there is none, from the project MCP config:
 
 1. Resolve the **same project-scoped MCP config** used for TestChimp (the file where the user placed the key at init, or the cloud `mcp.json` that references `${TESTCHIMP_API_KEY}`). Paths are **host-specific** — see **Finding project MCP config** in **`SKILL.md`** (`.cursor/mcp.json`, `.mcp.json`, root `mcp.json`, etc.). **`.cursor` is an example, not universal.**
 2. From the **SmartTests root** (folder containing `.testchimp-tests`), walk **up** the directory tree and check each candidate MCP config file until you find `mcpServers` with a **`testchimp`** server entry (or any server whose `args` include `@testchimp/cli`). If walk-up fails, search the repo for `mcp.json` / `.mcp.json` as described in **`SKILL.md`**.
@@ -90,9 +90,9 @@ The CLI reads **`process.env.TESTCHIMP_API_KEY`** and, when set, **`process.env.
 
 Remote MCP is an **additional** way to connect; manual `npx` + `env` and Studio setups keep working unchanged.
 
-- **Global URL (plugin, connector, extension):** `https://mcp.testchimp.io/mcp`. The sign-in names the **user**; one install serves every project. The **project comes from the repo**: pass `projectId` from `.testchimp/creds.json` as the tool argument on every hosted call (CLI: the file is read for you). TestChimp checks the user is a member of that project. A QA bot's `projectApiKey` argument still wins.
+- **Global URL (plugin, connector, extension):** `https://mcp.testchimp.io/mcp`. The sign-in names the **user**; one install serves every project. The **project comes from the repo**: pass `projectId` from `.testchimp/project.json` (or legacy `creds.json`) as the tool argument on every hosted call (CLI: the file is read for you). TestChimp checks the user is a member of that project. A QA bot's `projectApiKey` argument still wins.
 - **Create a project (CLI ≥ 2.8.0, OAuth only, organisation admins):** `testchimp create-project --project-name <name> [--project-type web] [--initial-url <url>]` (MCP **`create-project`**, `POST /api/mcp/create_project`). Run `list-projects` first and confirm the name with the user. Returns `{projectId, projectName, workspaceUrl, created, nextStep}`, no API key. `list-projects` marks the sample project with `isDemo`.
-- **Link a repo:** `/testchimp connect-project` ([`connect-project.md`](./connect-project.md)) lists the user's projects (`list-projects`), fetches the key (`get-project-credentials` with that `projectId`) and writes `.testchimp/creds.json`.
+- **Link a repo:** `/testchimp connect-project` ([`connect-project.md`](./connect-project.md)) lists the user's projects (`list-projects`), writes `.testchimp/project.json` and verifies over MCP (`testchimp login` is only for the CLI and local test runs).
 - **Optional per-project URL (non-plugin hosts):** `https://mcp.testchimp.io/mcp?projectId=<id>` in a project MCP file still works; the `projectId` argument overrides it per call.
 - **Never** run `testchimp workspace save-creds <key>` (no key as an argument). Agents use the MCP tools and the file-write path, not that CLI command.
 

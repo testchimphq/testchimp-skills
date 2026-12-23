@@ -2,7 +2,7 @@
 
 TestChimp is QA posture monitoring and feedback-loop orchestration for coding agents. This repository is the **Claude Code plugin** (skill + hosted MCP) and the same skill pack other agents install from Git. Agents run pre-defined playbooks under **`references/`**; project-specific decisions live in **`plans/knowledge/policies/*.policy.md`**. Bonobi is TestChimp's QA bot (the same bot, not a separate product) and lives in the skill's bot playbooks.
 
-The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-in is OAuth and names **you**, not a project: install once and use it across every TestChimp project. Each repo records its project in a gitignored **`.testchimp/creds.json`**, written by **`/testchimp connect-project`**. Type **`/testchimp connect-project`** and **`/testchimp project-init`** (same as other hosts). Claude Code’s `/` menu also lists **`/testchimp:<name>`** aliases for core QA commands (`commands/*.md`). One person runs project-init once per repo. Every developer runs connect-project once per repo. Plain language such as “set up TestChimp for this repo” also starts the skill.
+The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-in is OAuth and names **you**, not a project: install once and use it across every TestChimp project. Each repo records its project in a committed, secret-free **`.testchimp/project.json`**, written by **`/testchimp connect-project`**. Type **`/testchimp connect-project`** and **`/testchimp project-init`** (same as other hosts). Claude Code’s `/` menu also lists **`/testchimp:<name>`** aliases for core QA commands (`commands/*.md`). One person runs project-init once per repo. Every developer runs connect-project once per repo. Plain language such as “set up TestChimp for this repo” also starts the skill.
 
 ## Install (any agent)
 
@@ -19,7 +19,7 @@ The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-i
    If the `npx` route gets in the way, copy the install prompt from TestChimp's create-project wizard ("copy prompt to install the skill") into your agent; it does the same install and ends by running `/testchimp connect-project`.
 3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo. No project for it yet? The agent offers to create one.
 
-**Manual link (no OAuth, or CI):** create `.testchimp/creds.json` yourself (see [`references/connect-project.md`](references/connect-project.md)) with `projectId`, `projectApiKey`, `userId` (and `backendUrl` / `ingressUrl` for non-production), `chmod 600`, and gitignore secrets/caches only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `**/.testchimp/coverage/` — not the whole `.testchimp/` directory).
+**Manual link (no hosted MCP):** create the committed `.testchimp/project.json` (`{"schemaVersion": 1, "projectId": "<id>"}`), then run `npx -y @testchimp/cli@latest login`. CI and cloud agents set `TESTCHIMP_API_KEY` as a secret. See [`references/connect-project.md`](references/connect-project.md).
 
 ## Claude Code plugin (optional alternative)
 
@@ -52,7 +52,7 @@ Install from this marketplace, then sign in, then init. Do not invent extra comm
 
    | Who | Command | What it does |
    | --- | --- | --- |
-   | Every developer, first | `/testchimp connect-project` | Lists your projects, links this repo to one (writes `.testchimp/creds.json`), and confirms the agent is connected |
+   | Every developer, first | `/testchimp connect-project` | Lists your projects, links this repo to one (writes `.testchimp/project.json`), and confirms the agent is connected (`testchimp login` is asked for only when you first run tests locally or use the CLI) |
    | One person, once per project | `/testchimp project-init` | Folder mapping, shared test env, optional imports of existing plans and tests |
    | Later, separately | `/testchimp configure execution of tests in CI`, `/testchimp invite team` | CI test execution (repo secret + workflow); inviting teammates |
 
@@ -60,7 +60,7 @@ Install from this marketplace, then sign in, then init. Do not invent extra comm
 
    **Time:** project-init typically takes about **5-8 minutes**. To avoid approving each tool call, allow the required TestChimp tools first (below).
 
-   Test runners (Playwright, k6, the CLI) still need a project API key. On hosted / plugin MCP, `/testchimp connect-project` calls `get-project-credentials` for the project you pick and writes the gitignored `.testchimp/creds.json` with the file-write tool (never a shell command that contains the key). On local stdio MCP, it calls `save-workspace-creds` with only the folder. It does **not** write a second TestChimp server into the project's `.mcp.json`.
+   Test runners (Playwright, k6) and the CLI use your `testchimp login` (`@testchimp/cli` 2.9.0, `@testchimp/playwright` 1.1.0 or later). A project API key is only for CI and cloud agents, as the `TESTCHIMP_API_KEY` secret.
 
 ### Fewer approval prompts
 
@@ -77,7 +77,7 @@ Update the plugin with `/plugin marketplace update testchimp`.
 Installing the plugin loads this skill (`SKILL.md` and `references/`) and one remote MCP server:
 
 - **Hosted MCP:** `https://mcp.testchimp.io/mcp` (Streamable HTTP). Claude Code signs in with OAuth. The authorization server is `https://featureservice.testchimp.io`. Tool calls send coverage, plans, issues, environments and similar QA data for the project you picked at consent.
-- **Test runners / CLI (optional, after init):** `@testchimp/cli` on npm when a workflow runs CLI commands, plus the project's TestChimp API key stored in gitignored `.testchimp/creds.json`. Ingress for reporters is `https://ingress.testchimp.io` unless the project overrides it.
+- **Test runners / CLI (optional, after init):** `@testchimp/cli` on npm when a workflow runs CLI commands, signed in with `testchimp login` (CI: `TESTCHIMP_API_KEY`). Ingress for reporters is `https://ingress.testchimp.io` unless the project overrides it.
 - **Skill updates:** git fetch of `https://github.com/testchimphq/testchimp-skills` when you or the agent check for a newer skill version.
 
 The plugin does not run a local MCP process and does not put an API key in Claude Code config.
@@ -100,6 +100,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp explore` (Claude Code menu: `/testchimp:explore`) | `run-explorechimp` | ExploreChimp UX analytics on SmartTest pathways |
 | `/testchimp instrument` (Claude Code menu: `/testchimp:instrument-truecoverage`) | `instrument-truecoverage` | TrueCoverage / RUM instrumentation |
 | `/testchimp setup feature flag coverage` (Claude Code menu: `/testchimp:setup-feature-flag-coverage`) | `setup-feature-flag-coverage` | Feature Flag Coverage setup: detect the flag SDK, instrument the app with `@testchimp/flags`, verify the first evaluations. Untested flag arms are then closed by `upkeep` and `run-qa` |
+| `/testchimp setup api schema coverage` (Claude Code menu: `/testchimp:setup-api-schema-coverage`) | — | API schema coverage setup: OpenAPI roots through restricted CI sync or a full git connection, plus API capture |
 | `/testchimp setup code coverage` (Claude Code menu: `/testchimp:setup-code-coverage`) | `setup-code-coverage` | Code Coverage setup: declare components in `.testchimp/coverage.json` and upload each release's changed functions with `testchimp coverage release-scan`. Source never leaves the machine; only hashes, signatures, paths and line numbers do |
 | `/testchimp fix code coverage` (pasted from **Fix coverage** on the release code coverage tree) | `fix-code-coverage` | Write or extend tests for the uncovered and partial functions under a given release, path and layers; skips code the team ignored |
 | `/testchimp setup trace coverage` or `/testchimp setup pathway coverage` (Claude Code menu: `/testchimp:setup-trace-coverage`) | `setup-trace-coverage` | Pathway coverage setup (enterprise): enroll the TestChimp Gateway, connect OpenTelemetry traces, mark entrypoints, tag test traffic, capture the headers at the root span, verify the first production and test bundles. Untested pathways are then closed by `upkeep` (`/testchimp fix coverage gaps`) |
@@ -450,7 +451,7 @@ Policy / workflow MCP tools (skill **2.0.7** requires MCP API **2.0.0** and **`@
 
 The hosted MCP server at https://mcp.testchimp.io/mcp uses OAuth. You pick the TestChimp project on the consent page, so no API key goes in the IDE config.
 
-`/testchimp init` may save the project's runner API key to a gitignored `<repo>/.testchimp/creds.json` (mode 600, never printed) so local Playwright runs can authenticate.
+Local Playwright runs authenticate with your `testchimp login`; no key is written into the repository.
 
 Data is hosted in the US. The SOC 2 Type 2 audit is in progress.
 

@@ -2,6 +2,8 @@
 
 Detail moved out of `SKILL.md` so the entrypoint stays short. `SKILL.md` keeps the rule every flow needs (Preamble checks #1 to #9, compact). Read this file when a compact rule points here: no `creds.json`, a missing or placeholder key, a 401 you cannot explain, locating a project MCP config, or Preamble #7 (RUM library versions).
 
+**First, `.testchimp/project.json`:** when it exists, the project is its `projectId` and the CLI and runners use the developer's `testchimp login` (CI: `TESTCHIMP_API_KEY`); nothing below about keys is needed. The rest covers the deprecated `creds.json` and older MCP config files.
+
 The text below is the original wording, unchanged except for link paths.
 
 ## Preamble #4: full credential resolution
@@ -13,9 +15,9 @@ The text below is the original wording, unchanged except for link paths.
      4. **`TESTCHIMP_INGRESS_URL`** **when present** in that `env` block (staging / enterprise **ingress** host — used by **`@testchimp/playwright` CI ingest** and RUM emit overrides). Parallel to `TESTCHIMP_BACKEND_URL` in mcp.json.
      5. **`TESTCHIMP_PROJECT_ID`** when present (TrueCoverage RUM `projectId` if not already in app config — [`references/instrument-truecoverage.md`](./instrument-truecoverage.md))
    - **Remote MCP (OAuth) — no key in the IDE config:** The TestChimp entry may be a remote **`url`** (e.g. `https://mcp.testchimp.io/mcp`, the connector, or the plugin's server) with **no** `env` block. That is a valid setup, not a missing key — the sign-in names the **user**, not a project, and MCP tools work without a key. **The project comes from the repo's `.testchimp/creds.json`:** pass its `projectId` as the **`projectId` argument on every hosted / plugin MCP call**. Never rely on the project picked at consent, and never use a project id from another repo or from memory. Runners still need **`TESTCHIMP_API_KEY`**, which is in that same file. If **creds.json is missing**, stop and run **`/testchimp connect-project`** ([`references/connect-project.md`](./connect-project.md)): it lists the user's projects, lets them pick, and writes the file. If tool calls come back **403 / not a member**, the saved `projectId` is not one this user belongs to: tell the user to re-run **`/testchimp connect-project`** (or re-authenticate through the **host MCP UI** — Claude Code: **`/mcp`**).
-     1. **Legacy files:** a real key in `.testchimp/mcp.json` (Studio / older setups) keeps working: the CLI and preamble still read it when there is no creds.json. `/testchimp connect-project` migrates it without a network call.
+     1. **Legacy files:** a real key in `.testchimp/mcp.json` (Studio / older setups) keeps working: the CLI and preamble still read it when there is no creds.json. `/testchimp connect-project` moves the repo to `project.json` and a login.
      2. **Local-npm or stdio MCP:** if **`save-workspace-creds`** is listed it still writes Studio's `.testchimp/mcp.json`; prefer **`/testchimp connect-project`** for new setups. Never pass the key as an argument and never run `testchimp workspace save-creds <key>`.
-     3. Re-run the resolution above (now satisfied by `.testchimp/creds.json`) and export for the runner as usual.
+     3. Re-run the resolution above (now satisfied by `.testchimp/project.json` and your login).
      Only stop and ask the user to paste a key when no TestChimp MCP connection works at all. Setup details: [`references/connect-project.md`](./connect-project.md).
 
 ## Preamble #4: missing / blank / placeholder API key (full flow)
@@ -27,7 +29,7 @@ The text below is the original wording, unchanged except for link paths.
    - **On 401 / unauthorized (checklist — do in order):**
      1. Re-read project MCP `env` and confirm **`TESTCHIMP_BACKEND_URL`** / **`TESTCHIMP_INGRESS_URL`** were exported into **this** shell when configured (wrong host is the most common agent failure mode).
      2. Confirm **`TESTCHIMP_API_KEY`** from the **same** MCP entry is exported (not blank/placeholder; never print it).
-     3. Re-run the failing CLI/MCP call; if still 401, ask the user to verify the key for that backend (staging vs prod vs enterprise). **Remote MCP setups:** re-run **`/testchimp connect-project`** to refresh `.testchimp/creds.json` (never put the key on a command line).
+     3. Re-run the failing CLI/MCP call; if still 401, ask the user to verify the key for that backend (staging vs prod vs enterprise). **Remote MCP setups:** re-run **`/testchimp connect-project`** and sign in again with `testchimp login`.
    - **Symptoms (same fix):** reporter **disabled**, **401**, missing-key logs → re-apply **#4** (key **and** backend/ingress URLs) on the **runner**/CLI env, then re-run.
 
 ## Preamble #7: RUM client libraries, latest vs installed (full procedure)
