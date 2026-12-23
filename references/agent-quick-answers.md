@@ -108,13 +108,9 @@ Never narrate API results without tool output.
 
 ### Resolving the CLI to run
 
-Every CLI call (MCP fallback, `testchimp …` in playbooks, runners) uses the **same** CLI, picked in this order:
+Every CLI call (MCP fallback, `testchimp …` in playbooks, runners) runs `npx -y @testchimp/cli@latest <subcommand>`. When a playbook writes `testchimp <subcommand>`, run it that way. Do not use the repo's `node_modules/.bin/testchimp`, a global `testchimp`, or a version pinned in an MCP config: any of them may be old.
 
-1. The **`@testchimp/cli@<version>`** spec in the `args` of the project's TestChimp MCP entry (see SKILL.md § Finding project MCP config) → `npx -y @testchimp/cli@<version> <subcommand>`.
-2. Else the repo's installed CLI when `node_modules/.bin/testchimp` exists → `npx testchimp <subcommand>`.
-3. Else `npx -y @testchimp/cli@latest <subcommand>`.
-
-Never use a globally installed `testchimp` from `PATH` for project calls — it may be older than the project's pin. When a playbook writes `testchimp <subcommand>` or `npx @testchimp/cli@latest <subcommand>`, run it with the resolved CLI.
+The one exception: a `cliVersion` in `project.json` (or legacy `creds.json`), set by the user to test a release candidate → `npx -y @testchimp/cli@<cliVersion> <subcommand>`.
 
 ---
 

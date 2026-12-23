@@ -50,7 +50,7 @@ If the host is ambiguous, ask once.
 
 ## 2. Write the job
 
-Generate the **trigger paths** from `.testchimp/git-sync.yml`. Run `npx -y @testchimp/cli git-sync --print-trigger-paths` (local, needs no key): it prints `<testsFolder>/**`, `<plansFolder>/**`, the folder of **every file an OpenAPI root references** (shared schemas can live outside the spec's folder) and the config file, one per line. If the CLI is unavailable, derive the same list by hand: follow each root's local `$ref`s and list those folders. Then always add **the workflow file itself**; listing it makes the push that adds it the first heartbeat.
+Generate the **trigger paths** from `.testchimp/git-sync.yml`. Run `npx -y @testchimp/cli@latest git-sync --print-trigger-paths` (local, needs no key): it prints `<testsFolder>/**`, `<plansFolder>/**`, the folder of **every file an OpenAPI root references** (shared schemas can live outside the spec's folder) and the config file, one per line. If the CLI is unavailable, derive the same list by hand: follow each root's local `$ref`s and list those folders. Then always add **the workflow file itself**; listing it makes the push that adds it the first heartbeat.
 
 `openapiRootPaths` entries are spec **root** files, folders, or globs (`services/*/openapi.yaml`, `**/openapi.{yaml,json}`); the job follows each root's local `$ref`s anywhere in the repo and uploads exactly that set. Tell the user to re-run the command (or add the folder to the path filter) when a spec later references a file in a new folder. A spec with an unresolved reference is skipped with a warning in the job log.
 
@@ -208,7 +208,7 @@ A manually started run always uploads the mapped folders in full (GitHub `workfl
 - GitLab: `glab ci run --branch <branch>`.
 - Bitbucket: tell the user to start the `testchimp-git-sync` custom pipeline (or `POST /2.0/repositories/<workspace>/<repo>/pipelines/` with a `custom` selector, if they have a token).
 
-Never run `npx @testchimp/cli git-sync` locally: the CI key is a CI secret, not on this machine.
+Never run `npx @testchimp/cli@latest git-sync` locally: the CI key is a CI secret, not on this machine.
 
 ## 3. Secret
 

@@ -77,7 +77,7 @@ If **no** flag SDK is found, stop: tell the user nothing to instrument, and clos
 Write `<MAPPED_PLANS_ROOT>/knowledge/workflow_plans/setup-feature-flag-coverage/<workflow_execution_id>.plan.md` with frontmatter (`workflow_id`, `workflow_execution_id`, `LastRunOnCommit`, `PlanApproved: pending`, `ApprovedBy:`), then **`upsert-plans-support-file`** (blocking). Sections, each with rationale and a checklist:
 
 1. **Detected** — the table rows that apply: package, version, side, file where the client is created.
-2. **Edits (exact)** — per file: the import, the one-line change, and the package(s) that get `npm install @testchimp/flags` (frontend and backend are often separate packages; use the repo's package manager).
+2. **Edits (exact)** — per file: the import, the one-line change, and the package(s) that get `npm install @testchimp/flags@latest` (frontend and backend are often separate packages; use the repo's package manager).
 3. **Test-environment echo** — only if a Node backend evaluates flags: each file that gets `TESTCHIMP_FLAG_ECHO=1`, and one line per file on why it is **test-only** (compose override for the test stack, `.env-QA`, Bunnyshell per-PR manifest, CI job env). If no test-only file exists, say what you will create instead; do not fall back to a shared file.
 4. **`@testchimp/playwright` bump** — from → to, or `N/A`.
 5. **Out of scope** — non-Node backends, deeper services, Statsig app hook, and anything else found, stated plainly.

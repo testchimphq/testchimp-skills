@@ -29,7 +29,7 @@ Use this reference when **`.testchimp-tests`** has **`project_type=mobile`**, **
 ## Dependencies
 
 ```bash
-npm install mobilewright @mobilewright/test @testchimp/playwright
+npm install mobilewright @mobilewright/test @testchimp/playwright@latest
 ```
 
 Keep **`mobilewright`** and **`@mobilewright/test`** on the **same version** (>= **0.0.37** for per-project `installApps`). Verify: `npm ls @mobilewright/test mobilewright`.

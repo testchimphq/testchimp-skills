@@ -55,9 +55,9 @@ New / reshaped in 2.0.0: `list-issues`, `upsert-release`, `manage-test-run`, `in
 npm install -D @testchimp/cli@latest
 ```
 
-Invoke with the CLI resolved per [`agent-quick-answers.md`](./agent-quick-answers.md#resolving-the-cli-to-run): the version pinned in the project's MCP config, else the repo's `node_modules/.bin/testchimp`, else `npx -y @testchimp/cli@latest <subcommand>`. Never a global `testchimp` from `PATH`.
+Invoke with `npx -y @testchimp/cli@latest <subcommand>` ([`agent-quick-answers.md`](./agent-quick-answers.md#resolving-the-cli-to-run)).
 
-**Minimum for platform execution reporting:** **`@testchimp/cli` ≥ 0.1.6** (this doc) and **`@testchimp/playwright` ≥ 0.2.0** on the SmartTests package (reporter sends `executionContext` on each test end).
+**Platform execution reporting** needs the latest `@testchimp/playwright` on the SmartTests package (the reporter sends `executionContext` on each test end).
 
 ## Authentication and API host (`TESTCHIMP_API_KEY`, `TESTCHIMP_BACKEND_URL`, `TESTCHIMP_INGRESS_URL`)
 
@@ -1995,7 +1995,7 @@ testchimp bot ack 01JEVT1 01JEVT2 --ack-url https://ingress.testchimp.io/bot/eve
 
 ### AgentWatch credentials (`testchimp bot connect`)
 
-Headless AgentWatch (`npx -y @testchimp/agentwatch …`) acts as the user, so it needs their user id, PAT and the project API key. **QA bots always use `--pair`**: the user's single connector consent already covers it, so there is no second browser page. Plain `bot connect` (manual use without a bot) gets them through OAuth (PKCE, loopback redirect, opt-in `agentwatch` scope shown on the consent page) and one call to `/bots/get_agentwatch_credentials`, then stores them in `~/.testchimp/agentwatch/credentials.json` (0600, keyed by project, `$TESTCHIMP_HOME` overrides) with the backend / ingress URLs. The OAuth refresh token is revoked immediately. No TestChimp Studio install or sign-in is needed.
+Headless AgentWatch (`npx -y @testchimp/agentwatch@latest …`) acts as the user, so it needs their user id, PAT and the project API key. **QA bots always use `--pair`**: the user's single connector consent already covers it, so there is no second browser page. Plain `bot connect` (manual use without a bot) gets them through OAuth (PKCE, loopback redirect, opt-in `agentwatch` scope shown on the consent page) and one call to `/bots/get_agentwatch_credentials`, then stores them in `~/.testchimp/agentwatch/credentials.json` (0600, keyed by project, `$TESTCHIMP_HOME` overrides) with the backend / ingress URLs. The OAuth refresh token is revoked immediately. No TestChimp Studio install or sign-in is needed.
 
 | Command | Notes |
 | --- | --- |
@@ -2011,12 +2011,12 @@ Pairings are single use and expire after 10 minutes. The pairing code is SHA-256
 testchimp bot connect --pair --project-id "$PROJECT_ID"   # user's computer → prints pairingCode
 testchimp bot approve-pairing "$PAIRING_CODE"              # bot side (or MCP approve-agentwatch-pairing)
 testchimp bot connect --finish-pair                        # user's computer
-npx -y @testchimp/agentwatch query --project-id "$PROJECT_ID"
+npx -y @testchimp/agentwatch@latest query --project-id "$PROJECT_ID"
 ```
 
 ### Workspace folder mapping (local, no API route)
 
-Per-user mapping of a local repo folder to a TestChimp project, stored in `~/.testchimp/projects.json` (`$TESTCHIMP_HOME` overrides). This is the same file TestChimp Studio and the headless AgentWatch daemon (`npx -y @testchimp/agentwatch …` or `testchimp-studio agentwatch …`) read. Used by bot onboarding step 6 ([`bot-onboarding.md`](./bot-onboarding.md)).
+Per-user mapping of a local repo folder to a TestChimp project, stored in `~/.testchimp/projects.json` (`$TESTCHIMP_HOME` overrides). This is the same file TestChimp Studio and the headless AgentWatch daemon (`npx -y @testchimp/agentwatch@latest …` or `testchimp-studio agentwatch …`) read. Used by bot onboarding step 6 ([`bot-onboarding.md`](./bot-onboarding.md)).
 
 | Command | Notes |
 | --- | --- |

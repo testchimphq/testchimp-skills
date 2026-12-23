@@ -322,7 +322,7 @@ Execute in order; after each area, verify acceptance criteria, call **`update-pr
 **Dependencies** (SmartTests root):
 
 ```bash
-npm install @testchimp/playwright
+npm install @testchimp/playwright@latest
 npm install -D @testchimp/cli@latest
 # mobile additionally: npm install mobilewright @mobilewright/test
 ```

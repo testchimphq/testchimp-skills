@@ -88,7 +88,7 @@ During **`/testchimp init`**, the **[Workstation gate](init-testchimp.md#worksta
 
 ## Web (browser) instrumentation
 
-1. **Install:** `npm install @testchimp/rum-js` in the **app under test** (frontend / runtime bundle), not only in the SmartTests package.
+1. **Install:** `npm install @testchimp/rum-js@latest` in the **app under test** (frontend / runtime bundle), not only in the SmartTests package.
 2. **Init once** at app bootstrap: call **`testchimp.init()`** (see [library README](https://github.com/testchimphq/testchimp-rum-js)). Required top-level fields per README:
    - **`projectId`** — TestChimp project ID. Resolve per **[Resolving `projectId` and `apiKey`](#resolving-projectid-and-apikey-all-platforms)** (MCP **`TESTCHIMP_PROJECT_ID`** when app config does not already define it).
    - **`apiKey`** — project API key for RUM (same resolution order; MCP **`TESTCHIMP_API_KEY`** or app env).

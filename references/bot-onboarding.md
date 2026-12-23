@@ -172,7 +172,7 @@ The user's approval of your TestChimp connector (the single consent page) alread
    - `expired` / `No pending AgentWatch pairing` → start again at step 2 (codes last 10 minutes and work once).
    - `approved project … not …` → your connection is for another project; nothing was stored. Say so.
 
-If `botId` differs from your binding's `botId`, mention it. Validate with `npx -y @testchimp/agentwatch status` (exit 1 `not_running` is fine; `query` starts the daemon).
+If `botId` differs from your binding's `botId`, mention it. Validate with `npx -y @testchimp/agentwatch@latest status` (exit 1 `not_running` is fine; `query` starts the daemon).
 
 To revoke later: `testchimp bot disconnect --project-id <projectId>`.
 
