@@ -13,3 +13,5 @@ Which scenarios in your test plans have tests, and whether those tests passed.
 - **User steps:** store `TESTCHIMP_API_KEY` as a CI secret, if tests run in CI.
 
 **Improve it:** `/testchimp run-qa` on each change; [`../author-plans.md`](../author-plans.md) for new scenarios; [`../upkeep.md`](../upkeep.md) for gaps.
+
+**When you are done:** give the user the [results page link](./README.md#send-the-user-to-the-results).

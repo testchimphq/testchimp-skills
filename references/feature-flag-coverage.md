@@ -122,3 +122,7 @@ Rules: both changes alter what the team sees, so **list each in the plan** (stor
 ## Report
 
 In the plan and the final report, per story: flag, arms closed, how each was put in the arm (provider targeting requested / app override / mocked bootstrap / `force()`), evidence class (real or forced), arms still untested and why (user step pending, backend-only flag without echo, out of scope), any pin/exclude applied, and `armsCovered` / `armsTotal` before and after.
+
+## When you are done
+
+Give the user the link to this lens's results page: [`coverage/README.md`](./coverage/README.md#send-the-user-to-the-results).

@@ -40,3 +40,5 @@ Coverage also needs test runs with `TESTCHIMP_ENABLE_API_CAPTURE=1`.
 5. Run tests that call the API, with capture on, then check `get-api-operations --root-file-path <path>` for covering tests. Scores can lag a short time after a run.
 
 **Close gaps:** [`../api-testing.md`](../api-testing.md).
+
+**When you are done:** give the user the [results page link](./README.md#send-the-user-to-the-results).

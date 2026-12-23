@@ -137,3 +137,7 @@ Do not tell the user setup is done on instrumentation alone. It is done when ste
 ## MCP tools
 
 `get-feature-flag-setup-status` (this playbook). Coverage reads and relevance live in [`feature-flag-coverage.md`](./feature-flag-coverage.md). CLI shapes: [`cli.md`](./cli.md) § Feature Flag Coverage.
+
+## When you are done
+
+Give the user the link to this lens's results page: [`coverage/README.md`](./coverage/README.md#send-the-user-to-the-results).
