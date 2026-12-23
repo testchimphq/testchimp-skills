@@ -775,3 +775,5 @@ At the end, report:
 - Validate outcomes (scenario-link audit: pass/fail/anomalies fixed).
 - Any cleanup done (local env stop, ephemeral env destroy, temp artifacts removed, generated artifacts not committed).
 - Whether **`ai-test-instructions.md`** FAQ (**`## Past learnings — authoring & validation (FAQ)`**) was **updated** with any new Q/A entries from this run (or explicitly **none**).
+
+If this run added tests or instrumentation that close gaps in a coverage lens, end the report with that lens's results page link ([`coverage/README.md`](./coverage/README.md#send-the-user-to-the-results)).

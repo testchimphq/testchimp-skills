@@ -128,3 +128,7 @@ Source is read from **git objects on the developer's or CI machine**. Only these
 ## Close
 
 Report what was written, the dry-run counts, which collectors were added, whether unit-batch policy was written, and the doctor result. Run **Report workflow execution** (`ACTION_COMPLETED`).
+
+## When you are done
+
+Give the user the link to this lens's results page: [`coverage/README.md`](./coverage/README.md#send-the-user-to-the-results).

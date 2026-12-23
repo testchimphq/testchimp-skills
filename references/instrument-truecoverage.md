@@ -482,3 +482,7 @@ Events do **not** require server-side registration. To avoid duplicate names and
 ## MCP tools (TrueCoverage)
 
 Configured via **`@testchimp/cli`** with `TESTCHIMP_API_KEY`: `list-rum-environments`, `get-truecoverage-events`, `get-truecoverage-event-details`, `get-truecoverage-child-event-tree`, `get-truecoverage-event-transition`, `get-truecoverage-event-time-series`, `get-truecoverage-session-metadata-keys`, `get-truecoverage-event-metadata-keys`.
+
+## When you are done
+
+Give the user the link to this lens's results page: [`coverage/README.md`](./coverage/README.md#send-the-user-to-the-results).

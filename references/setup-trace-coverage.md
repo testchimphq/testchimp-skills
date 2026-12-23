@@ -219,3 +219,7 @@ Do not tell the user setup is done on configuration alone. It is done when step 
 ## MCP tools
 
 `get-pathway-coverage-setup-status` (this playbook), `get-org-capabilities` (the gate). Reading and closing gaps with `get-pathway-coverage` is in [`upkeep.md`](./upkeep.md) § Pathway coverage. CLI shapes: [`cli.md`](./cli.md) § Pathway coverage.
+
+## When you are done
+
+Give the user the link to this lens's results page: [`coverage/README.md`](./coverage/README.md#send-the-user-to-the-results).

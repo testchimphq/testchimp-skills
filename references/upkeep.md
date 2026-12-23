@@ -366,6 +366,8 @@ Then complete **Verification** and **Closure** below.
 
 ---
 
+**Results links:** if this cycle added tests or instrumentation for a coverage lens, end the summary with that lens's results page link ([`coverage/README.md`](./coverage/README.md#send-the-user-to-the-results)).
+
 ## Notes
 
 - Requirement coverage depends on **SmartTest ↔ scenario** traceability and reporter-ingested runs.
