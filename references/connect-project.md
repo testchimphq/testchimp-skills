@@ -1,6 +1,6 @@
 # /testchimp connect-project
 
-**Links this repo to one TestChimp project** by writing `.testchimp/project.json`, then signs you in. Run it once per repo; each developer also runs `testchimp login` once per machine.
+**Links this repo to one TestChimp project** by writing `.testchimp/project.json`. Run it once per repo. The agent's MCP sign-in is enough to connect; `testchimp login` is asked for only when the CLI or a local test runner needs it.
 
 **Claude Code plugin command:** **`/testchimp connect-project`** (menu alias **`/testchimp:connect-project`**). Other hosts: the same words. `/testchimp init` delegates here. `/testchimp check connectivity` is retired (see [`check-connectivity.md`](./check-connectivity.md)).
 
@@ -28,22 +28,23 @@ Every hosted / plugin MCP call passes `project.json`'s `projectId` as the **`pro
 
 ## Steps
 
-1. **Check the preamble output.** `TESTCHIMP_PROJECT_JSON:` means the repo is linked: unless the user asked to switch projects, skip to step 5 (login). `TESTCHIMP_CREDS:` means the repo still uses `creds.json`: follow [Moving from creds.json](#moving-from-credsjson).
+1. **Check the preamble output.** `TESTCHIMP_PROJECT_JSON:` means the repo is linked: unless the user asked to switch projects, skip to step 5 (verify). `TESTCHIMP_CREDS:` means the repo still uses `creds.json`: follow [Moving from creds.json](#moving-from-credsjson).
 2. **List the projects.** Call **`list-projects`** `{}`. (If no tool can list projects, run `npx -y @testchimp/cli@latest login` first, or ask the user to copy `project.json` from TestChimp, create-project wizard, **Install manually**.)
    - **Named in the prompt:** match that `projectName` (case-insensitive) first and confirm it in one line.
    - **No real project** (the list is empty, or holds only the sample project: `isDemo`, named `.DemoProject`): the sample project is never linked to a repo. When the result has `next_step`, give the user the web app link in it first. If they would rather do it here, suggest a name from the repo folder, get their yes, and call **`create-project`** `{ "projectName": "<name>" }`. If the tool is missing or answers 403 or 412, say why and give `https://prod.testchimp.io/create-project?utm_source=mcp&utm_medium=connect_project`.
    - **One project:** confirm it in one line. **Several:** suggest the likely match and let the user pick.
 3. **Write `.testchimp/project.json`** with the file-write tool, keeping any `cliVersion` already there.
 4. **Update `.gitignore`** as above and tell the user to commit `project.json`.
-5. **Log in:** run `npx -y @testchimp/cli@latest whoami`. If it says not logged in, run `npx -y @testchimp/cli@latest login` and ask the user to approve in the browser. Over SSH use `login --no-browser --port 8976` with a port forward. In a cloud agent or CI there is no login: ask the user to set `TESTCHIMP_API_KEY` as a secret.
-6. **Verify with one call:** **`get-eaas-config`** `{}` with `projectId` (CLI: `testchimp get-eaas-config` from inside the repo).
+5. **Verify with one call:** **`get-eaas-config`** `{}` with `projectId` through the MCP server. Its OAuth sign-in is all this needs: do **not** ask for `testchimp login` when MCP tools work. No MCP tools: use the CLI as the fallback (log in as below, then `testchimp get-eaas-config` from inside the repo).
    - **Success:** "Linked this repo to **<projectName>** and connected." Then the [hand-back](./onboarding-next-step.md).
    - **401 / 403:** not a member of that project, or the sign-in expired. Sign in again (`testchimp login`; Claude Code MCP: **`/mcp`**).
    - **Network error:** check `backendUrl` and the network, then run it again.
 
 ## Test runners (Playwright, Mobilewright, k6)
 
-`@testchimp/playwright` **1.1.0** or later uses your `testchimp login` with `project.json`, so nothing needs exporting. An older reporter needs `TESTCHIMP_API_KEY`: ask the user to upgrade it rather than writing a key into the repo. In CI and cloud agents, set `TESTCHIMP_API_KEY`.
+`@testchimp/playwright` **1.1.0** or later uses your `testchimp login` with `project.json`, so nothing needs exporting. A runner is a separate process and **cannot** use the agent's MCP sign-in. An older reporter needs `TESTCHIMP_API_KEY`: ask the user to upgrade it rather than writing a key into the repo.
+
+**Log in when first needed** (before a local test run, or as the CLI fallback): run `npx -y @testchimp/cli@latest whoami`. If it says not logged in, tell the user why, run `npx -y @testchimp/cli@latest login` and ask them to approve in the browser. Over SSH use `login --no-browser --port 8976` with a port forward. In a cloud agent or CI there is no login: ask the user to set `TESTCHIMP_API_KEY` as a secret.
 
 ## Moving from creds.json
 

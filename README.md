@@ -52,7 +52,7 @@ Install from this marketplace, then sign in, then init. Do not invent extra comm
 
    | Who | Command | What it does |
    | --- | --- | --- |
-   | Every developer, first | `/testchimp connect-project` | Lists your projects, links this repo to one (writes `.testchimp/project.json`), signs you in, and confirms the agent is connected |
+   | Every developer, first | `/testchimp connect-project` | Lists your projects, links this repo to one (writes `.testchimp/project.json`), and confirms the agent is connected (`testchimp login` is asked for only when you first run tests locally or use the CLI) |
    | One person, once per project | `/testchimp project-init` | Folder mapping, shared test env, optional imports of existing plans and tests |
    | Later, separately | `/testchimp configure execution of tests in CI`, `/testchimp invite team` | CI test execution (repo secret + workflow); inviting teammates |
 

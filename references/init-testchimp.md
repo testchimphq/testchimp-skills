@@ -76,7 +76,7 @@ Additive option when the Claude Code plugin is **not** already providing the ser
 
 ## Save the runner key
 
-The project link lives in the committed **`<git root>/.testchimp/project.json`**, and each developer signs in with `testchimp login`. Both are done by **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)). No API key is written into the repo.
+The project link lives in the committed **`<git root>/.testchimp/project.json`**, and each developer signs in through the MCP server (plus `testchimp login` before using the CLI or running tests locally). Linking is done by **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)). No API key is written into the repo.
 
 **Already linked, do not rewrite:** a valid `.testchimp/project.json`, or a deprecated `.testchimp/creds.json` / `.testchimp/mcp.json` with a real key and matching project, keeps working. To move off `creds.json` see [Moving from creds.json](./connect-project.md#moving-from-credsjson).
 
