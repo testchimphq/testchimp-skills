@@ -4,6 +4,8 @@ _Moved from the `compatibility` frontmatter field of SKILL.md (v1.0.57) so that 
 
 **`@testchimp/playwright` reporting floors:** >= **0.2.25** for `TESTCHIMP_EXECUTION_SOURCE` and the `[TestChimp] Batch invocation view:` URL; >= **0.2.20** for **smart-smoke** selection/skip and Playwright **scenario annotations** on execution reports; >= **0.2.0** for per-run **device context** (web/ios/android platform, device family, OS, resolution, orientation); >= **0.4.0** also records feature flag arms by default (opt-out `TESTCHIMP_DISABLE_FLAG_CAPTURE=1`; sources `FRONTEND`, `BACKEND`, `FORCED`). Per-platform requirement coverage and scenario execution history use these (CLI/MCP: optional `platform` on coverage; `scenarioId` + dimension filters on execution history, see [`cli.md`](./cli.md)).
 
+**Skill 3.0.0 (sign-in instead of keys):** requires `@testchimp/cli` 2.9.0 (`login`, `project.json`) and `@testchimp/playwright` 1.1.0 for runners to use the login. `creds.json` still works and is deprecated.
+
 **Skill 2.5.8:** TrueCoverage is opt-in; the first run and release are kept light; the release link comes from `get-release` / `upsert-release` and the verification link from `get-onboarding-status` (an older backend omits them); every workflow that changes an existing SmartTest calls `mark-tests-for-review`; `connect-project` offers `allow-required-tools` (CLI 2.8.1 or later).
 
 **Skill 2.5.7:** `connect-project` offers web app setup first, using `next_step` from `list-projects` when the server sends it (works with CLI 2.8.0 or later).

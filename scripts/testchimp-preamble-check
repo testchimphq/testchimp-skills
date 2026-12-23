@@ -139,10 +139,58 @@ for(;;){
 NODE
   )"
 fi
+# --- Committed project identity: .testchimp/project.json (no secrets; wins over creds.json) ---
+PJ_PATH=""
+if command -v node >/dev/null 2>&1; then
+  eval "$(TOP_DIR="${TOP:-}" node - <<'NODE' 2>/dev/null || true
+const fs=require('fs'), path=require('path');
+const top=process.env.TOP_DIR ? path.resolve(process.env.TOP_DIR) : '';
+let dir=process.cwd();
+const out=(k,v)=>process.stdout.write(`${k}=${JSON.stringify(String(v))}\n`);
+for(;;){
+  const f=path.join(dir,'.testchimp','project.json');
+  if(fs.existsSync(f)){
+    try{
+      const j=JSON.parse(fs.readFileSync(f,'utf8'));
+      const pid=String(j.projectId||'').trim();
+      if(/^[A-Za-z0-9_-]{1,64}$/.test(pid)){
+        out('PJ_PATH',f); out('PJ_PROJECT_ID',pid);
+        if(/^https?:\/\/[A-Za-z0-9._:\/-]+$/.test(String(j.backendUrl||''))) out('PJ_BACKEND_URL',j.backendUrl);
+        if(/^https?:\/\/[A-Za-z0-9._:\/-]+$/.test(String(j.ingressUrl||''))) out('PJ_INGRESS_URL',j.ingressUrl);
+        if(/^[0-9A-Za-z.+-]{1,40}$/.test(String(j.cliVersion||''))) out('PJ_CLI_VERSION',j.cliVersion);
+        break;
+      }
+    }catch{}
+  }
+  if(top && dir===top) break;
+  const parent=path.dirname(dir);
+  if(parent===dir) break;
+  dir=parent;
+}
+NODE
+  )"
+fi
+# A key left in creds.json: suggest moving to login, unless the user said "not now" in the last 14 days.
+if [ "${CREDS_FOUND}" = "yes" ]; then
+  _later="$(dirname "$CREDS_PATH")/.auth-migration-later"
+  if [ ! -f "$_later" ] || [ -n "$(find "$_later" -mtime +14 2>/dev/null)" ]; then
+    _say "AUTH_MIGRATION_RECOMMENDED: $CREDS_PATH holds a project API key (deprecated) - see references/connect-project.md#moving-from-credsjson"
+  fi
+fi
+if [ -n "$PJ_PATH" ]; then
+  _say "TESTCHIMP_PROJECT_JSON: $PJ_PATH"
+  _say "TESTCHIMP_PROJECT_ID: $PJ_PROJECT_ID - pass as the projectId argument on every hosted/plugin MCP call"
+  _say "TESTCHIMP_AUTH: the CLI and runners use your 'testchimp login' (check with: npx @testchimp/cli@latest whoami)"
+  [ -n "${PJ_BACKEND_URL:-}" ] && _say "TESTCHIMP_BACKEND_URL: $PJ_BACKEND_URL (from project.json)"
+  [ -n "${PJ_INGRESS_URL:-}" ] && _say "TESTCHIMP_INGRESS_URL: $PJ_INGRESS_URL (from project.json)"
+  [ -n "${PJ_CLI_VERSION:-}" ] && _say "TESTCHIMP_CLI_VERSION: $PJ_CLI_VERSION (from project.json cliVersion)"
+fi
 if [ -n "${CREDS_IGNORED:-}" ]; then
   _warn "WARN: ignoring $CREDS_IGNORED: it must be private (chmod 600 .testchimp/creds.json, chmod 700 .testchimp)"
 fi
-if [ "${CREDS_FOUND}" = "yes" ]; then
+if [ -n "$PJ_PATH" ]; then
+  :
+elif [ "${CREDS_FOUND}" = "yes" ]; then
   _say "TESTCHIMP_CREDS: $CREDS_PATH"
   _say "TESTCHIMP_PROJECT_ID: ${CREDS_PROJECT_ID:-missing}${CREDS_PROJECT_NAME:+ ($CREDS_PROJECT_NAME)} — pass as the projectId argument on every hosted/plugin MCP call"
   [ "${CREDS_HAS_USER_ID:-no}" = "yes" ] || _warn "WARN: creds.json has no userId (needed for per-user attribution); re-run /testchimp connect-project"
@@ -151,8 +199,11 @@ if [ "${CREDS_FOUND}" = "yes" ]; then
   [ -n "${CREDS_CLI_VERSION:-}" ] && _say "TESTCHIMP_CLI_VERSION: $CREDS_CLI_VERSION (from creds.json cliVersion — run npx @testchimp/cli@$CREDS_CLI_VERSION)"
   _say "TESTCHIMP_API_KEY: present in creds.json (not printed)"
 else
-  _say "TESTCHIMP_CREDS: none (no .testchimp/creds.json — run /testchimp connect-project, or legacy mcp.json is used below)"
+  _say "TESTCHIMP_CREDS: none (no .testchimp/project.json — run /testchimp connect-project, or legacy mcp.json is used below)"
 fi
+
+# From here on CREDS_FOUND means "this repo is linked to a project".
+[ -n "$PJ_PATH" ] && CREDS_FOUND="yes"
 
 # --- MCP config / TESTCHIMP_* discoverability (no printing) ---
 # Prefer a file that actually contains TestChimp MCP; search common paths then shallow find.
@@ -452,7 +503,7 @@ NODE
     else
       _say "MCP: hosted / remote (OAuth) session${REMOTE_PROJECT_ID:+, projectId $REMOTE_PROJECT_ID} — no key in IDE config (expected)"
       if [ "${CREDS_FOUND}" != "yes" ]; then
-        _warn "ACTION: this repo is not linked to a TestChimp project yet — run /testchimp connect-project (lists your projects, then writes .testchimp/creds.json with the file-write tool). Never put the key in a shell command. Never print the key. See references/connect-project.md."
+        _warn "ACTION: this repo is not linked to a TestChimp project yet — run /testchimp connect-project (lists your projects, then writes .testchimp/project.json and logs you in). Never put the key in a shell command. Never print the key. See references/connect-project.md."
       fi
     fi
   else
@@ -493,7 +544,7 @@ else
     _say "TESTCHIMP_SERVER_MODE: hosted / plugin HTTP (session MCP)"
     _say "NOTE: No project-level MCP config found (not needed with a plugin / connector), but plugin/user-level testchimp server detected ($PLUGIN_SOURCE). If testchimp MCP tools are available in your session, MCP is satisfied."
   else
-    [ "${CREDS_FOUND}" = "yes" ] || _warn "WARN: no TestChimp project link found (.testchimp/creds.json) and no project MCP config. Run /testchimp connect-project (plugin / connector users), or add the TestChimp server to your host MCP config and then run /testchimp connect-project"
+    [ "${CREDS_FOUND}" = "yes" ] || _warn "WARN: no TestChimp project link found (.testchimp/project.json) and no project MCP config. Run /testchimp connect-project (plugin / connector users), or add the TestChimp server to your host MCP config and then run /testchimp connect-project"
   fi
 fi
 

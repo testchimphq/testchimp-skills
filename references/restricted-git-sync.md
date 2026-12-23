@@ -40,7 +40,7 @@ After OpenAPI roots sync this way, a paired TestChimp Gateway pulls those specs 
 
 ## Agent notes
 
-- Prefer `/testchimp connect-project` for developer creds (local, in `.testchimp/creds.json`); CI uses the `TESTCHIMP_API_KEY` secret holding the CI integration key.
+- Prefer `/testchimp connect-project` for developers (they sign in with `testchimp login`); CI uses the `TESTCHIMP_API_KEY` secret holding the CI integration key.
 - Never ask the user to create two keys for CI, and never ask for or print the key.
 - Always set up **both** jobs (sync and history); the history job is what makes releases and the commit picker correct. Never path-filter it.
 - Do not ask the user to ignore all of `.testchimp/`: that blocks committing `git-sync.yml`.

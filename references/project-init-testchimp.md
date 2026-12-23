@@ -138,9 +138,9 @@ If **`get-project-init-status`** shows required items already **`PROJECT_INIT_IT
 Verify the **project** can talk to TestChimp APIs from this agent session (not every teammate’s laptop). Prefer the **plugin/extension-provided** hosted MCP (`https://mcp.testchimp.io/mcp`) when TestChimp is already installed as a plugin — do **not** write a second project-level server or require a stdio API key for these calls.
 
 1. **`get-eaas-config`** `{}` — must **not** return **401** (empty config is OK). Do **not** use `ephemeral-environment action=CONFIG`.
-2. **`get-project-credentials`** (when the connection is OAuth) — confirm `projectName` / `projectId` with the user. Pass the repo's **`projectId`** (from `.testchimp/creds.json`) so the answer is for this repo's project. If **`<git root>/.testchimp/creds.json`** is missing, run **`/testchimp connect-project`** now ([`connect-project.md`](./connect-project.md)) — do not put the key in a shell command.
+2. **`get-project-credentials`** (when the connection is OAuth) — confirm `projectName` / `projectId` with the user. Pass the repo's **`projectId`** (from `.testchimp/project.json`, else `creds.json`) so the answer is for this repo's project. If both **`<git root>/.testchimp/project.json`** and `creds.json` are missing, run **`/testchimp connect-project`** now ([`connect-project.md`](./connect-project.md)) — do not put the key in a shell command.
 3. **`get-project-init-status`** — baseline current progress.
-4. **Project mismatch (blocking)** — if this repo already has `.testchimp-plans` / `.testchimp-tests`, a gitignored `.testchimp/creds.json` (or legacy `mcp.json`) with a different project id, or `get-git-folder-mapping` points at another `owner/repo` than this tree's remotes, the repo is linked to the wrong project. Stop and tell them to re-run **`/testchimp connect-project`** and pick **this** repo's project. Then re-run this area.
+4. **Project mismatch (blocking)** — if this repo already has `.testchimp-plans` / `.testchimp-tests`, a `.testchimp/project.json` (or legacy `creds.json` / `mcp.json`) with a different project id, or `get-git-folder-mapping` points at another `owner/repo` than this tree's remotes, the repo is linked to the wrong project. Stop and tell them to re-run **`/testchimp connect-project`** and pick **this** repo's project. Then re-run this area.
 
 Do **not** emit an early `ACTION_COMPLETED` here — that would close the run before Plan/Execute.
 
@@ -191,7 +191,7 @@ Agent discovery (report findings first):
      # defaultBranch: main         # only needed for Bitbucket CI
      ```
 
-     Keep `.testchimp/` committable: gitignore `.testchimp/creds.json`, `.testchimp/mcp.json` and `**/.testchimp/coverage/` only (the `**/` matters: the reporter writes raw coverage under the tests folder). On an existing repo, replace an old root-only `.testchimp/coverage/` line, and untrack any raw coverage already committed (`git ls-files '*/.testchimp/coverage/*' '.testchimp/coverage/*'`, then `git rm -r --cached` those folders) in the same scaffold commit. If `git-sync.yml` already exists and matches the markers, leave it.
+     Keep `.testchimp/` committable (`project.json` is committed): gitignore `.testchimp/creds.json`, `.testchimp/mcp.json`, `.testchimp/.auth-migration-later` and `**/.testchimp/coverage/` only (the `**/` matters: the reporter writes raw coverage under the tests folder). On an existing repo, replace an old root-only `.testchimp/coverage/` line, and untrack any raw coverage already committed (`git ls-files '*/.testchimp/coverage/*' '.testchimp/coverage/*'`, then `git rm -r --cached` those folders) in the same scaffold commit. If `git-sync.yml` already exists and matches the markers, leave it.
 4. **Suggest** a commit / PR on branch prefix **`testchimp-`** so the team can review the scaffold — remaining local steps (env policy, status updates, optional imports) must continue even if the user defers or the PR is unmerged.
 5. Confirm both markers exist locally. Use **`git -C <dir>`** rather than `cd <dir> && git …`.
 
