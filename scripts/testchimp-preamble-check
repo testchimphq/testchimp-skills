@@ -202,6 +202,22 @@ else
   _say "TESTCHIMP_CREDS: none (no .testchimp/project.json — run /testchimp connect-project, or legacy mcp.json is used below)"
 fi
 
+# Older setups keep the key in .testchimp/mcp.json: suggest the same move.
+if [ -z "$PJ_PATH" ] && [ "${CREDS_FOUND}" != "yes" ]; then
+  _dir="$PWD"
+  while :; do
+    if [ -f "$_dir/.testchimp/mcp.json" ] && grep -q 'TESTCHIMP_PROJECT_ID' "$_dir/.testchimp/mcp.json"; then
+      _later="$_dir/.testchimp/.auth-migration-later"
+      if [ ! -f "$_later" ] || [ -n "$(find "$_later" -mtime +14 2>/dev/null)" ]; then
+        _say "AUTH_MIGRATION_RECOMMENDED: $_dir/.testchimp/mcp.json holds the project setup (deprecated) - see references/connect-project.md#moving-from-credsjson"
+      fi
+      break
+    fi
+    if [ "$_dir" = "${TOP:-}" ] || [ "$_dir" = "/" ] || [ -z "$_dir" ]; then break; fi
+    _dir="$(dirname "$_dir")"
+  done
+fi
+
 # From here on CREDS_FOUND means "this repo is linked to a project".
 [ -n "$PJ_PATH" ] && CREDS_FOUND="yes"
 

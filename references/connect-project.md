@@ -28,7 +28,7 @@ Every hosted / plugin MCP call passes `project.json`'s `projectId` as the **`pro
 
 ## Steps
 
-1. **Check the preamble output.** `TESTCHIMP_PROJECT_JSON:` means the repo is linked: unless the user asked to switch projects, skip to step 5 (verify). `TESTCHIMP_CREDS:` means the repo still uses `creds.json`: follow [Moving from creds.json](#moving-from-credsjson).
+1. **Check the preamble output.** `TESTCHIMP_PROJECT_JSON:` means the repo is linked: unless the user asked to switch projects, skip to step 5 (verify). `TESTCHIMP_CREDS:` or `AUTH_MIGRATION_RECOMMENDED` means the repo still uses `creds.json` or the older `.testchimp/mcp.json`: follow [Moving from creds.json](#moving-from-credsjson).
 2. **List the projects.** Call **`list-projects`** `{}`. (If no tool can list projects, run `npx -y @testchimp/cli@latest login` first, or ask the user to copy `project.json` from TestChimp, create-project wizard, **Install manually**.)
    - **Named in the prompt:** match that `projectName` (case-insensitive) first and confirm it in one line.
    - **No real project** (the list is empty, or holds only the sample project: `isDemo`, named `.DemoProject`): the sample project is never linked to a repo. When the result has `next_step`, give the user the web app link in it first. If they would rather do it here, suggest a name from the repo folder, get their yes, and call **`create-project`** `{ "projectName": "<name>" }`. If the tool is missing or answers 403 or 412, say why and give `https://prod.testchimp.io/create-project?utm_source=mcp&utm_medium=connect_project`.
@@ -54,6 +54,8 @@ Every hosted / plugin MCP call passes `project.json`'s `projectId` as the **`pro
 
 - **Yes:** run `npx -y @testchimp/cli@latest login`, then `npx -y @testchimp/cli@latest migrate` (it writes `project.json` and fixes `.gitignore`; with a `backendUrl` in `creds.json`, pass it as `login --backend <url>`), upgrade the runner packages, then verify. Leave `creds.json` in place until the verify succeeds and the user agrees to remove it. Never delete a key that CI reads.
 - **Not now:** create the empty file `.testchimp/.auth-migration-later`; do not ask again for 14 days.
+
+**Older `.testchimp/mcp.json` setups** (no `creds.json`): the same steps apply. `testchimp migrate` (CLI **2.9.2** or later) reads `TESTCHIMP_PROJECT_ID`, `TESTCHIMP_BACKEND_URL` and `TESTCHIMP_INGRESS_URL` from the `testchimp` server's `env` and leaves the file as it is. Do not write `project.json` by hand.
 
 Never print the key, never put it in a shell command, never ask the user to paste it in chat.
 
