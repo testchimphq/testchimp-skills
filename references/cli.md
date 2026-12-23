@@ -52,8 +52,7 @@ New / reshaped in 2.0.0: `list-issues`, `upsert-release`, `manage-test-run`, `in
 ## Install
 
 ```bash
-npm install -D @testchimp/cli@0.1.6
-# or: npm install -D @testchimp/cli@latest
+npm install -D @testchimp/cli@latest
 ```
 
 Invoke with the CLI resolved per [`agent-quick-answers.md`](./agent-quick-answers.md#resolving-the-cli-to-run): the version pinned in the project's MCP config, else the repo's `node_modules/.bin/testchimp`, else `npx -y @testchimp/cli@latest <subcommand>`. Never a global `testchimp` from `PATH`.
