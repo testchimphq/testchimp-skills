@@ -115,6 +115,11 @@ INTERVAL_SEC="${TESTCHIMP_PERF_TIMESERIES_INTERVAL_SEC:-5}"
 
 # No API key (local run): the reporter saves its uploads and the CLI sends them with `testchimp login`.
 if [ -z "${TESTCHIMP_API_KEY:-}" ]; then
+  # A reporter that cannot save uploads would run the whole load test and record nothing.
+  if [ -f "$ROOT/lib/ingest.js" ] && ! grep -q TESTCHIMP_UPLOAD_DIR "$ROOT/lib/ingest.js"; then
+    echo "This @testchimp/k6 cannot upload with testchimp login (needs 0.3.0 or later). Set TESTCHIMP_API_KEY, or point K6_REPORTER_LOCAL_DIR at a newer checkout." >&2
+    exit 1
+  fi
   export TESTCHIMP_UPLOAD_DIR="$PERF_TMP"
 fi
 
