@@ -265,8 +265,9 @@ Call **`mark-tests-for-review`** once your edits are final and the changed tests
 
 - Include every existing SmartTest whose steps or assertions you changed, including through a shared fixture, helper or page object.
 - Send a per-test **`confidence`** 0–100 (higher = less need for a human to look again), and `workflowExecutionId` when the run has one.
+- **Always pass `branchName`**, the branch the change is on. With git connected, a verified test goes stale once the change is on the release branch and differs from the code that was verified, so flagging from a feature branch is not wasted even though the badge does not change yet.
 - Leave out newly authored tests, tests you did not change, formatting or comment-only edits, and product-broken cases you filed as issues instead of patching.
-- Do not read project config first. The platform decides whether a verified badge goes stale.
+- Do not read project config first. The platform decides whether and when a verified badge goes stale.
 - A test a reviewer flagged (red badge) always goes in once you have fixed it, whatever the confidence: it returns to human review.
 
 ## Report workflow execution
