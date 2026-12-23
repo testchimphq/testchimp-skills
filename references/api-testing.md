@@ -7,6 +7,8 @@ Use this reference when:
 
 API tests live under **`api/`** at the SmartTests root (folder with **`.testchimp-tests`**). On **mobile** and **multi-platform** scaffolds, import **`{ test, expect }`** from **`api/fixtures/index.js`** and run with the config’s **`api`** project ([`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md)). Reference payloads live in **`assets/`**.
 
+Setting API coverage up (spec sync and capture): [`coverage/api-schema.md`](./coverage/api-schema.md).
+
 Create-tests playbook entry: [`create-tests.md`](./create-tests.md). CLI tools: [`cli.md`](./cli.md) § API operations (CLI ≥ **0.1.28**).
 
 ---

@@ -2,7 +2,7 @@
 
 
 > **Plan → approve → execute → report:** When this workflow runs **standalone**, write `knowledge/workflow_plans/instrument-truecoverage/<workflow_execution_id>.plan.md`, call **`upsert-plans-support-file`** (blocking), then require explicit user approval before Execute (unless `--mode=non-interactive` or policy `allow-execute-without-approval`). Before finishing standalone, run **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** (`ACTION_COMPLETED` with `WORKFLOW` + `instrument-truecoverage`). Nested under a composite: reuse the parent plan (parent closes). See [`policies-and-traceability.md`](./policies-and-traceability.md).
-**Workflow id:** `instrument-truecoverage` (also **`/testchimp setup truecoverage`**).
+**Workflow id:** `instrument-truecoverage` (also **`/testchimp setup truecoverage` (same as `/testchimp setup real user behaviour coverage`)**).
 
 ## Capability check (before instrumenting — soft gate)
 
@@ -114,6 +114,8 @@ The library does not use a separate “sampling percentage” API; **event volum
 
 For a **first instrumentation slice**, prefer **conservative** limits (the README includes an example “high-frequency sampling” block). Reuse existing tuning from the repo when present.
 
+**Never sample in test environments.** `captureEnabled` must be `true` (the default) wherever tests run: a sampled-out session makes `emit` a no-op, so covered journeys show as untested. Apply any sample rate to production only.
+
 Sampling can be done with custom logic on the app side: for the session, decide whether capturing should run, then set `captureEnabled`. Example:
 
 ```js
@@ -121,12 +123,12 @@ Sampling can be done with custom logic on the app side: for the session, decide 
 SAMPLE_RATE := 0.01
 roll := random_uniform_0_to_1()  // cryptographically weak RNG is fine here
 
-captureEnabled := (roll < SAMPLE_RATE)
+captureEnabled := (environment != "production") OR (roll < SAMPLE_RATE)
 
 testchimp.init({
   projectId: "...",
   apiKey: "...",
-  environment: "production",
+  environment: environment,   // e.g. "production", "staging", "QA"
   config: {
     captureEnabled: captureEnabled,
     // ...maxEventsPerSession, maxRepeatsPerEvent, etc.
@@ -294,7 +296,7 @@ TrueCoverage decisions are project-level and must be persisted in `plans/knowled
 
 ### Opt-in rule
 
-TrueCoverage is opt-in. It is in scope only when it is already set up (`plans/knowledge/truecoverage-instrument-progress.md`, event files under `plans/events/`, or a declared RUM library), when `### TrueCoverage Plan` records an opt-in, or when the user asks for it (for example `/testchimp setup truecoverage` or `/testchimp instrument`). An explicit opt-out wins. Otherwise do not plan it, propose it, ask about it or change app code for it.
+TrueCoverage is opt-in. It is in scope only when it is already set up (`plans/knowledge/truecoverage-instrument-progress.md`, event files under `plans/events/`, or a declared RUM library), when `### TrueCoverage Plan` records an opt-in, or when the user asks for it (for example `/testchimp setup truecoverage` or `/testchimp instrument`). An explicit opt-out wins. Otherwise do not plan it, propose it, ask about it or change app code for it. The one exception is the one-time list of coverage lenses after a project's first release ([`onboarding-next-step.md`](./onboarding-next-step.md)), where it is named as an option.
 
 A default subflow list in a policy (including `instrument-truecoverage` in an older `run-qa.policy.md` or `upkeep.policy.md`) is not an opt-in. The reverse also holds: when TrueCoverage is in scope, keep maintaining it in `run-qa` and `upkeep` even though their policies do not list it.
 

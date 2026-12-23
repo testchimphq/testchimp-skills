@@ -79,6 +79,23 @@ If so, add **one** extra sentence nudging the gap, for example: "TestChimp isn't
 
 CI executions can still bind without git (reporter path/title → stub SmartTests with empty script). Empty source in Studio after those runs means set up mapped folder monitoring (or connect git) and map the tests folder — see [`agent-quick-answers.md`](./agent-quick-answers.md#empty-smarttests-after-ci-when-git-was-skipped).
 
+## After the first `/testchimp create release`: the other coverage lenses (once)
+
+Only when you just finished `create-release` with `first_release: true` and its test run shows pass or fail results. Put it **last** in the message: after the release message, the verification pitch and the mapped folder monitoring sentence, whichever of those apply. Follow [`coverage/README.md`](./coverage/README.md) to check what each lens needs.
+
+> What you have now is one coverage lens: requirement coverage. TestChimp measures five more:
+> - API schema coverage
+> - Full-stack code coverage
+> - Feature flag coverage
+> - Real user behaviour coverage
+> - Trace pathway coverage (Enterprise)
+>
+> Want to set up one of these for this project?
+
+- Mark a lens that is already set up as "(set up)". If the organisation's plan does not include one, say which plan does.
+- Offer only. Change nothing until the user picks a lens, then follow its file in [`coverage/`](./coverage/README.md).
+- If the user says no or ignores it, do not raise it again.
+
 ## Failure handling
 
 The call is best-effort. If the tool is missing (older CLI/MCP), returns an error, or the backend answers 404, skip the hand-back silently — never fail or retry the workflow because of it. Never call `update-*` tools as part of this step; it is read-only.
