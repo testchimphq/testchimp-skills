@@ -196,7 +196,7 @@ Agent discovery (report findings first):
 4. **Suggest** a commit / PR on branch prefix **`testchimp-`** so the team can review the scaffold — remaining local steps (env policy, status updates, optional imports) must continue even if the user defers or the PR is unmerged.
 5. Confirm both markers exist locally. Use **`git -C <dir>`** rather than `cd <dir> && git …`.
 
-**Release branch (only when `gitConnectionKind` is `full` or `ci_workflow`):** call **`get-release-branch`** (empty = repository default) and ask which branch releases are made from. If the answer differs, confirm it and call **`update-release-branch`** (`releaseBranchName`; empty string = repository default). `branch_seen: false` means TestChimp has not seen that branch yet, so check the spelling. On **403**, ask an org admin to set it in TestChimp → Project Settings. If the tools are missing (older CLI), point the user to that setting instead. With no git connection, skip this.
+**Release branch:** when `gitConnectionKind` is `full` or `ci_workflow`, set it now by following [`release-branch.md`](./release-branch.md). With `none`, it is set after git sync is wired.
 
 **No full git connection is not a blocker.** Do not ask the user to connect the repo here. Syncing the mapped folders to TestChimp is a separate Suggested next step (**`/testchimp setup mapped folder monitoring`**, [`mapped-folder-monitoring.md`](./mapped-folder-monitoring.md)), not the immediate next main-guide step. Do not run it from project-init; the hand-back should follow `nextStepCommand` (usually run-qa).
 
@@ -318,7 +318,7 @@ Execute in order; after each area, verify acceptance criteria, call **`update-pr
    - **Web:** `@playwright/test` ≥ 1.59.0, `@testchimp/playwright`, `@testchimp/cli` devDep, [`template_playwright.config.js`](../assets/template_playwright.config.js).
    - **Mobile:** `mobilewright`, `@mobilewright/test` (same version), mobilewright config templates.
 3. Record the mapping: **`update-git-folder-mapping`** when `gitConnectionKind` is `full` (do not wait for merge); otherwise write **`.testchimp/git-sync.yml`** and skip that call (see Key Area 2).
-4. Confirm markers locally. Suggest commit / PR; continue if it is not merged. With a git connection (`full` or `ci_workflow`), set the **release branch** as in Key Area 2.
+4. Confirm markers locally. Suggest commit / PR; continue if it is not merged. With a git connection (`full` or `ci_workflow`), set the **release branch** ([`release-branch.md`](./release-branch.md)).
 5. If **`plans/guide/SAMPLE_PLANS.md`** is missing, copy [`../assets/guide/SAMPLE_PLANS.md`](../assets/guide/SAMPLE_PLANS.md). Do **not** overwrite an existing guide, and never overwrite **`plans/stories/**`** or **`plans/scenarios/**`**. Existing story/scenario files keep their frontmatter `id:` values — do not re-create them or invent ids. That guide must **not** contain real or placeholder story/scenario ids. New stories and scenarios are created with **`create-user-story`** / **`create-test-scenario`**; write local files from the create response (the platform assigns the ids).
 6. **If the platform already has plans and local `plans/stories` + `plans/scenarios` are empty:** do **not** skip. Tell the user and offer to pull them down — [`import-plans.md`](./import-plans.md)#platform-plans-present-local-folders-empty.
 

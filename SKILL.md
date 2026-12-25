@@ -4,7 +4,7 @@ description: "Use when you need evidence that a change is safe to release for yo
 compatibility: "Requires Node.js 18+, TestChimp MCP API 2.0.0 (metadata.required_mcp_version), @testchimp/cli at or above metadata.required_cli_version, TESTCHIMP_API_KEY and network access to TestChimp APIs. Web projects need @playwright/test and playwright 1.59.0 or later; mobile projects need mobilewright. Per-version CLI notes: references/version-matrix.md."
 license: MIT
 metadata:
-  version: 3.0.2
+  version: 3.0.3
   required_cli_version: "2.9.2"
   required_mcp_version: "2.0.0"
   homepage: "https://testchimp.io"
@@ -452,6 +452,7 @@ Everything routed above is linked in place. Other files in `references/` and `as
 | Path | Purpose |
 |------|---------|
 | [`references/restricted-git-sync.md`](references/restricted-git-sync.md) | Background: CI integration key, sync behaviour, upgrade to full git connection |
+| [`references/release-branch.md`](references/release-branch.md) | Set the branch releases are made from, once git sync is wired: infer from the repo or ask, then `update-release-branch` |
 | [`assets/policies/run-qa.policy.md`](assets/policies/run-qa.policy.md) | Default composite policy for **`run-qa`** |
 | [`assets/policies/upkeep.policy.md`](assets/policies/upkeep.policy.md) | Default composite policy for **`upkeep`** |
 | [`assets/policies/create-release.policy.md`](assets/policies/create-release.policy.md) | Seed skeleton for **`create-release`** / **`test-release`** (banner until user lock-in) |

@@ -17,8 +17,8 @@ This is the Suggested next steps card "Set up mapped folder monitoring" (step id
 
 1. Run the Preamble checks (the project must be connected: `get-git-folder-mapping` must not 401; otherwise follow [`connect-project.md`](./connect-project.md)).
 2. Call **`get-git-folder-mapping`** and read `gitConnectionKind`:
-   - `full` — TestChimp already has a full git connection, so CI sync is not needed and would pause itself. Say so in one line, stop, and hand back ([`onboarding-next-step.md`](./onboarding-next-step.md)).
-   - `ci_workflow` — monitoring is already registered. Report `repositoryFullName`, `lastSyncAtMillis` (as "last synced …") and stop, unless the user asked to change the setup.
+   - `full` — TestChimp already has a full git connection, so CI sync is not needed and would pause itself. Say so in one line, set the release branch if unset ([`release-branch.md`](./release-branch.md)), stop, and hand back ([`onboarding-next-step.md`](./onboarding-next-step.md)).
+   - `ci_workflow` — monitoring is already registered. Report `repositoryFullName`, `lastSyncAtMillis` (as "last synced …"), set the release branch if unset ([`release-branch.md`](./release-branch.md)) and stop, unless the user asked to change the setup.
    - `none`, or the field is missing (older server) — continue.
 3. Confirm **`.testchimp/git-sync.yml`** exists and matches the markers on disk (`.testchimp-plans`, `.testchimp-tests`). If not, the scaffold step of project-init is unfinished: write the file as described in [`project-init-testchimp.md`](./project-init-testchimp.md) (Key Area 2) first.
 
@@ -229,7 +229,8 @@ Optionally confirm the **name** exists (never the value): `gh secret list`, or `
    - If `registeredAtMillis` stays empty, go to Troubleshooting.
 3. On success, say that monitoring is connected and that the Suggested next steps card turns green.
 4. Raise a **PR/MR to the default branch** for the CI file (use the provider CLI when authenticated: `gh pr create`, `glab mr create`; otherwise give the user the compare URL) and **tell the user to merge it**, so the job also runs on the default branch. Do not wait for the merge.
-5. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)).
+5. **Set the release branch** by following [`release-branch.md`](./release-branch.md): work it out from the repo or ask, call **`update-release-branch`**, and if it is not the default branch, get the CI file into it too.
+6. Hand back the next setup step ([`onboarding-next-step.md`](./onboarding-next-step.md)).
 
 ## What "done" means
 
