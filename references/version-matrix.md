@@ -6,6 +6,8 @@ _Moved from the `compatibility` frontmatter field of SKILL.md (v1.0.57) so that 
 
 **CLI 2.10.0 (release branch):** `get-release-branch` and `update-release-branch`, used once git sync is wired (mapped folder monitoring, or project init with a git connection; see `release-branch.md`). Needs a backend with `POST /api/mcp/get_release_branch` and `/update_release_branch`. The skill's floor does not move: without the tools, the skill points to the release branch setting in Project Settings.
 
+**Skill 3.0.4:** run-qa and author-plans read coding-agent conversations for the change and fold requirement updates into the stories and scenarios they author.
+
 **Skill 3.0.3:** sets the release branch after git sync is wired, working it out from the repo or asking.
 
 **Skill 3.0.2:** no version pins: the CLI always runs as `@testchimp/cli@latest`, and every installed `@testchimp/*` package is upgraded to latest (`scripts/check-latest-versions` enforces this in the skill repo).

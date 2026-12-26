@@ -88,6 +88,7 @@ Before running **any** Playwright / Mobilewright test command (headed or headles
 
 - **Runner / config:** Use the config and `--project` from [`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md) (`playwright.config.js` vs `mobilewright.config.ts`, `web` / `api` / `ios` / `android`). Mobile UI projects need **`projects[].use.platform`** (`ios` | `android`) for `@testchimp/playwright` TrueCoverage ([`instrument-truecoverage.md`](./instrument-truecoverage.md)).
 
+- **Read coding-agent conversations before planning stories (REQUIRED):** During **Analyze**, read this conversation and prior conversations the user had with the coding agent about the change, extract requirement-relevant decisions, and list the resulting story/scenario creates and updates in Plan §1. Do **not** author plans from the git diff alone. Full steps: [Requirement updates from coding-agent conversations](#requirement-updates-from-coding-agent-conversations).
 - **Hard prerequisite before Analyze/Plan (decision memory):**
   - Before starting **Analyze** or drafting the branch plan, read **`plans/knowledge/policies/connect-to-test-env.policy.md`** (Local Agent / CI Cloud) for environment decisions (local spin-up vs Bunnyshell/EaaS vs staging/branch path, URL resolution, health gates). **Legacy fallback only:** if that policy is missing and **`plans/knowledge/ai-test-instructions.md` already exists**, read **`## Environment Provision Strategy`** there. Do **not** create `ai-test-instructions.md` for this.
   - Also read **`plans/knowledge/policies/global.policy.md`** when present (or **`get-policies --policy-file-name global.policy.md`**): honor the **coverage target** (percent / lifecycle / verification strategy) and **Test suite management → tags** when planning and authoring tests. For each tag (`value`, **`instructions`**), decide which Playwright `tag: '@…'` values each planned test will get, and **add those tags when authoring**. Keep scenario links as `{ type: 'scenario' }` annotations only. Default seed: `@smoke` | `@regression` per instructions. Full rules: [`policies-and-traceability.md`](./policies-and-traceability.md)#global-policy--suite-tags-required-when-authoring-tests and [`write-smarttests.md`](./write-smarttests.md) §6b.
@@ -95,7 +96,7 @@ Before running **any** Playwright / Mobilewright test command (headed or headles
 
 - **Plan first (no upfront smoke runs)**:
   - Do **not** start by “running a few smoke tests” or spinning up a local/ephemeral environment just to smoke the app.
-  - Go through **Analyze → Plan** first so the plan can decide the required **stories/scenarios**, **the exact list of tests to author**, and any required **seed/teardown/read (probe) endpoints** and **fixtures**.
+  - Go through **Analyze → Plan** first so the plan can decide the required **stories/scenarios** (including updates from coding-agent conversations), **the exact list of tests to author**, and any required **seed/teardown/read (probe) endpoints** and **fixtures**.
   - Only provision/start an environment in **Execute** (after the plan makes infra needs explicit—and **seed/probe endpoint implementations are all done** per [Batched order (Execute phase)](#batched-order-execute-phase), so the backend is not restarted needlessly after each test).
 - **Test list in Plan (REQUIRED)**:
   - The Plan MUST include an explicit **enumerated list of tests** to be written (e.g. one bullet or table row per SmartTest/API test, with a working title and mapping intent to scenarios).
@@ -321,6 +322,8 @@ Goal: gather evidence and inputs needed to produce a high-signal Plan. This phas
 
 **Mandatory pre-step (first action):** Before any Analyze work, open **`plans/knowledge/policies/connect-to-test-env.policy.md`** (and, only if present, `plans/knowledge/ai-test-instructions.md` Environment Provision Strategy / FAQ). Use those pre-agreed decisions as constraints for planning and later execution; do not postpone this read to Execute.
 
+**Requirement updates from coding-agent conversations (required):** The git diff shows what landed in code. Product decisions, changed acceptance criteria, and later corrections often live in the conversations the user had with the coding agent while implementing the change. During Analyze, **read those conversations**, extract requirement-relevant updates, and fold them into the stories and scenarios this run will author or update. Do **not** plan stories/scenarios from the diff and existing plans alone. Full steps: [Requirement updates from coding-agent conversations](#requirement-updates-from-coding-agent-conversations).
+
 ### Locate the workflow plan file (always first)
 
 1. **Resolve `<MAPPED_PLANS_ROOT>`**
@@ -340,9 +343,10 @@ The Analyze phase must gather:
 
 - **Change context**
   - PR diff vs base (`origin/main...HEAD`), or an explicit fallback if not available.
+- **Coding-agent conversations (required)** — Read this conversation and prior conversations the user had with the coding agent about this change, per [Requirement updates from coding-agent conversations](#requirement-updates-from-coding-agent-conversations). Extract requirement-relevant decisions. Record a short summary on the branch plan (not raw transcripts).
 - **Relevant plans context**
-  - Existing stories/scenarios under `plans/` that match the change context.
-  - Whether new stories/scenarios are needed.
+  - Existing stories/scenarios under `plans/` that match the change context **and** the conversation-derived requirement updates.
+  - Whether new stories/scenarios are needed, **or existing ones must be updated** so they match what was agreed in chat.
   - **No plans in the project at all?** Apply [Bootstrap smoke plans](#bootstrap-smoke-plans-project-has-no-plans-yet) (typical on the first run after project-init).
 - **Candidate tests and posture (high level; no implementation yet)**
   - A preliminary list of **which tests** might be needed. For each, jot **rough Arrange / Act / Assert** so Phase 2 is not cold-starting—the full three-section template is still required in **Plan**.
@@ -361,6 +365,29 @@ The Analyze phase must gather:
     - **Related perf tests** (skip the **platform** query if **`PERFORMANCE_TESTING`** is gated): When **`k6/journeys`** exists, optionally call **`list-related-perf-tests`** and **`get-requirement-coverage --include-perf`**. Local selection still uses journey `scenarios` / `operations` / `paths` vs this PR.
   - Record results (relevant summaries) in the branch plan file (high level; no giant dumps).
 
+### Requirement updates from coding-agent conversations
+
+The implementation chat is often the only place a later correction, extra constraint, or changed UX expectation was agreed. Run-qa **must** read those conversations and fold the requirement updates into the stories and scenarios it authors.
+
+**What to read (Analyze, before Plan):**
+
+1. **This conversation** — product decisions the user made while asking for run-qa, including corrections to earlier assumptions.
+2. **Prior coding-agent conversations** about the same change, branch, feature, ticket, or files in scope. Use the host's local session history when you can reach it, for example Cursor agent transcripts for this workspace, Claude Code project chats, Codex sessions, or any other local session store the host exposes. Search recent sessions by feature name, branch, ticket id, or touched paths. Read the user and agent turns that decided behaviour; skip unrelated history.
+3. **AgentWatch (optional corroboration)** — if AgentWatch is set up on this machine, you may run a **read-only** `npx -y @testchimp/agentwatch@latest query --project-id <projectId>` and use its `summary` / `affected` / `newStories` / `newScenarios` as extra evidence. Raw chats stay in scope even when AgentWatch is absent or returns `hasDecisions: false`. If a pending AgentWatch plan already exists for this change, fold its proposed story/scenario updates into this run's Plan §1 instead of ignoring them.
+
+**What to extract:** only requirement-relevant decisions: new or changed user-visible behaviour, acceptance criteria, roles and permissions, constraints, error and edge cases, UX expectations, and explicit out-of-scope. Ignore implementation debugging, tool chatter, and secrets. Do **not** paste secrets or customer data from transcripts into plans.
+
+**What to fold in (Plan §1, then Execute):**
+
+- Compare extracted decisions to existing stories/scenarios.
+- List every story/scenario to **create** or **update** so the authored plans match what was agreed in chat, including acceptance-criteria edits on existing files.
+- Tests in the inventory must target those updated scenarios, not a stale reading of the old plan text.
+- Conversation-derived updates still go through the same Plan approval and Execute **create → write with `id:` → update** sequence. Chat evidence does not skip user approval.
+
+**When prior chats are unreachable:** cloud agent with no local session store, permission denied, or no sessions in scope. Record **`N/A`** with a one-line reason on the branch plan, use this conversation plus the change context, and continue. Do **not** skip the read when the session files are available.
+
+**Record on the branch plan:** a short **`## Requirement updates from conversations`** section: sessions read (titles or ids), the decisions that change requirements, and the stories/scenarios those decisions affect. `N/A` + reason when no conversation evidence was available.
+
 ### Bootstrap smoke plans (project has no plans yet)
 
 The setup guide sends new projects straight from project-init to run-qa (there is no separate author-plans step), so the first run often finds an empty project. In that case run-qa writes a small starter set of plans itself.
@@ -374,7 +401,7 @@ If either source has plans, skip this section and use the normal change-scoped f
 
 **What to plan (Plan §1):**
 
-- **3 to 5 smoke user stories** for the app's **core journeys**: sign-in / sign-up, the primary create → view → edit flow of the main entity, key navigation, and anything the README or landing route calls the main feature. Derive them from the codebase (routes, screens, API handlers, README), **not only** the PR diff. Include them even when the diff is empty or the run is on `main` / `develop`.
+- **3 to 5 smoke user stories** for the app's **core journeys**: sign-in / sign-up, the primary create → view → edit flow of the main entity, key navigation, and anything the README or landing route calls the main feature. Derive them from the codebase (routes, screens, API handlers, README) **and** from coding-agent conversations when those sessions are available, **not only** the PR diff. Include them even when the diff is empty or the run is on `main` / `develop`.
 - **1 to 3 scenarios per story** (happy path first, one meaningful negative or edge case where cheap).
 - Put stories in feature-named folders under **`stories/`** and scenarios under the matching **`scenarios/`** folder ([`author-plans.md`](./author-plans.md) layout).
 - Add these to **Tests to write (inventory)** with full Arrange / Act / Assert, plus any tests for the actual change scope. Tests for bootstrap scenarios get the smoke tag from **`global.policy.md`** (default **`@smoke`**).
@@ -390,7 +417,8 @@ Before proceeding to **Plan**, the agent must record **done/blocked/`N/A`** for 
 
 - [ ] Branch plan exists and was read/created.
 - [ ] Change context captured (diff vs base or explicit fallback).
-- [ ] Relevant existing plan docs identified (stories/scenarios/events/knowledge).
+- [ ] **Coding-agent conversations** read for requirement updates (this conversation + prior sessions in scope), decisions summarised on the branch plan under **`## Requirement updates from conversations`**, or **`N/A`** + reason (prior chats unreachable / none in scope). Do **not** mark this done from the diff alone.
+- [ ] Relevant existing plan docs identified (stories/scenarios/events/knowledge), including whether conversation-derived decisions require story/scenario **updates**.
 - [ ] **Bootstrap smoke plans:** project has no stories/scenarios locally or on the platform → bootstrap set drafted per [Bootstrap smoke plans](#bootstrap-smoke-plans-project-has-no-plans-yet), or **`N/A`** (plans exist).
 - [ ] **Fixture/seed discovery:** scanned the correct **`fixtures/`** barrel(s) and **`shared/`** per scaffold type ([`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md)); noted existing seed/read routes (or `N/A` + reason).
 - [ ] **`connect-to-test-env.policy.md`:** re-read Local Agent / CI Cloud (or legacy `ai-test-instructions.md` Environment Provision Strategy **only if** that file already exists and policy is missing). Do not create `ai-test-instructions.md` for this — if env contract is missing, stop and recommend `/testchimp create policy connect-to-test-env` / project init.
@@ -415,6 +443,7 @@ The Plan MUST be written under the branch plan file. It MUST include the followi
    - Stories/scenarios to create/update.
      - **Never invent IDs** means: never assume fake `#US-...` / `#TS-...` ids, and **never** plan to write story/scenario `.md` files without a platform-issued `id:` (omitting `id` is forbidden).
      - If scenarios / stories are missing for the PR changes, the Plan must explicitly list the **new** stories/scenarios to be created so the platform generates **real IDs**.
+     - **Fold in conversation-derived requirement updates:** for each decision recorded under **`## Requirement updates from conversations`**, list the story/scenario to create or update (acceptance criteria, constraints, edge cases, out-of-scope). Do **not** leave a conversation-agreed behaviour only in chat or only in the diff. See [Requirement updates from coding-agent conversations](#requirement-updates-from-coding-agent-conversations).
      - If the project has **no** plans at all, also list the starter smoke stories and scenarios from [Bootstrap smoke plans](#bootstrap-smoke-plans-project-has-no-plans-yet).
      - **Timing rule**: the actual `create-user-story` / `create-test-scenario` calls (and subsequent `update-user-story` and `update-test-scenario`) must be performed **only in Execute**, **after** the user approves the Plan generated. Sequence per artifact: **create (get ordinalId) → write markdown with `id:` already set → update**. See [`author-plans.md`](./author-plans.md).
 2. **Tests to write (inventory) + per-test Arrange → Act → Assert**
@@ -459,7 +488,8 @@ Before proceeding to **Execute**, the agent must record **done/blocked/`N/A`** f
 - [ ] Plan includes **Tests to write (inventory)** and **per-test** Arrange / Act / Assert for **each** test.
 - [ ] [Plan structure guard (before user approval)](#plan-structure-guard-before-user-approval) satisfied for every test (or only `TBD` with explicit user-input labels—**not** silent blanks).
 - [ ] **World-state → seed/fixture** trace done for every test: consolidated **System infra** / **Test infra** lists match per-test **Arrange** (no orphan `N/A` seeds).
-- [ ] Stories/scenarios to create (no fake ids) and timing rule clear.
+- [ ] Stories/scenarios to create **or update** (no fake ids) and timing rule clear.
+- [ ] Conversation-derived requirement updates from Analyze are listed in Plan §1 as story/scenario creates or updates (or Analyze recorded **`N/A`** + reason).
 - [ ] System infra and test infra summaries align with the per-test subsections.
 - [ ] Environment strategy **matches** `plans/knowledge/ai-test-instructions.md` (no improvised alternate URLs); FAQ section **consulted** for known env pitfalls affecting this PR scope.
 - [ ] User explicitly approved the plan to proceed (or `--mode=non-interactive` with `PlanApproved: yes` + `ApprovedBy: auto`, or policy `allow-execute-without-approval` + `PlanApproved: policy-non-interactive`).
@@ -506,6 +536,7 @@ During Execute, the agent MUST maintain a checklist in the branch plan file and 
 
 - [ ] For **each** new story: **`create-user-story`** → **Write returned `content`** (already has the platform-assigned **`id:`**) → edit body if needed → **`update-user-story`**.
 - [ ] For **each** new scenario: **`create-test-scenario`** → **Write returned `content`** (already has the platform-assigned **`id:`** + **`story:`**) → edit body if needed → **`update-test-scenario`**.
+- [ ] For **each** existing story/scenario the approved plan updates because of conversation-derived requirement changes: edit the mapped markdown (keep **`id:`** / **`story:`**) → **`update-user-story`** / **`update-test-scenario`** with the full file.
 - [ ] **Never** write story/scenario markdown that omits or blanks **`id:`** (that is not a valid “don’t invent ids” workaround). If **`update-*`** errors on missing id/story, fix by using create’s returned content — do not invent ids.
 - [ ] Obtain **real** ids for scenario **`annotation`** entries from those create responses (or existing synced plan files).
 - [ ] Self-check: every new/changed story/scenario path under the plans root has a non-empty **`id:`** before leaving this step.
@@ -766,6 +797,7 @@ Record in branch plan file:
 At the end, report:
 
 - What plan items were completed vs blocked.
+- **Requirement updates from conversations:** sessions read and the stories/scenarios created or updated from those decisions, or **`N/A`** + reason.
 - What changed in system infra (seed/probe/TrueCoverage).
 - What changed in test infra (fixtures/mocks).
 - What tests were added/updated and their run results.

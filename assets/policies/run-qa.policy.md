@@ -10,6 +10,10 @@ author plans, connect to test environment, create tests (including autonomous
 `@testchimp/playwright` upgrade when behind), run smart smoke,
 and run ExploreChimp.
 
+During Analyze, read the coding-agent conversations for this change and fold
+requirement updates from those chats into the stories and scenarios this run
+authors or updates. Do not plan requirements from the git diff alone.
+
 When `k6/journeys` exists, Phase 5 also writes
 `plans/smart-smoke/<branch>/related-perf-tests.json` (sibling of
 `related-tests.json`) so CI `k6/scripts/run.sh --impacted` can smoke the
