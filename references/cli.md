@@ -2158,9 +2158,11 @@ testchimp coverage collect --batch <batchInvocationId>
 
 ### `coverage run-batch` (CLI ≥ **2.5.2**)
 
-Opens a **coverage** batch only (`POST /api/coverage/batch_open` with `layer` and optional `release`), runs a command, then collects evidence and closes the batch. Does **not** create `test_invocation_batches` / SmartTest execution jobs.
+Runs a command and records its coverage. For unit and integration it opens a **coverage** batch (`POST /api/coverage/batch_open` with `layer` and optional `release`), runs the command, then collects evidence and closes the batch. Does **not** create `test_invocation_batches` / SmartTest execution jobs.
 
-`--layer e2e` finishes deferred collectors. `--layer unit` and `--layer integration` read `testReports` written by the suite (JaCoCo `test.exec`, Istanbul JSON, lcov, Go cover profiles, coverage.py JSON, Cobertura). A report older than the batch start is ignored. The final JSON lists each component status, function count and reason. The test command exit code is kept. If tests pass and no component is OK, the command exits 1. Unit and integration runs do not write `.testchimp-batch-invocation-id`.
+`--layer e2e` (CLI ≥ **2.10.3** for the behaviour below) leaves live collectors to the Playwright reporter: each Playwright run records its own batch. `--release` labels coverage only, never test results: it labels the batch the CLI opens, not the ones the reporter records. Set `TESTCHIMP_RELEASE` to put those runs' results and their coverage in a release. The CLI opens its own batch only when `.testchimp/coverage.json` has deferred collectors (`coverage-py`, `dotnet-coverage`, deferred `go-cover` or `rust-llvm-cov`) and finishes them after the command exits. With none, the printed `batchId` is empty, and a command that does not run the TestChimp reporter records no batch.
+
+`--layer unit` and `--layer integration` read `testReports` written by the suite (JaCoCo `test.exec`, Istanbul JSON, lcov, Go cover profiles, coverage.py JSON, Cobertura). A report older than the batch start is ignored. The final JSON lists each component status, function count and reason. The test command exit code is kept. If tests pass and no component is OK, the command exits 1. `run-batch` does not write `.testchimp-batch-invocation-id`.
 
 ```
 testchimp coverage run-batch --layer unit --release 1.4.0 -- ./gradlew test --rerun-tasks
