@@ -43,6 +43,8 @@ Release-catalog CLI flags use **`--release <label>`** (alias **`--release-versio
 
 ## Coverage scope: manual, automated and per-platform
 
+**Scope:** Omit `scope` on `get-requirement-coverage` to cover the whole project.
+
 **Manual + automated coverage (unified):** `get-requirement-coverage` can return coverage computed from **automated SmartTests**, **manual sessions**, **perf journeys**, or combinations.
 - Default behavior (omit `recordTypes`): automated **SmartTests only**.
 - To include manual sessions too: pass `recordTypes: ["SMART_TEST","MANUAL"]` (MCP JSON), or CLI convenience `testchimp get-requirement-coverage --include-manual ...`.

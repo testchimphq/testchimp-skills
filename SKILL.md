@@ -357,6 +357,7 @@ This skill is published at **`https://github.com/testchimphq/testchimp-skills`**
 
 `get-requirement-coverage` supports platform-rooted paths under both **`tests/...`** and **`plans/...`**.
 When a `plans/...` folder is provided, coverage resolves SmartTests linked to scenarios in that plan scope.
+Omit `scope` to cover the whole project.
 `scope.folderPath` should be provided using **platform paths** (rooted at `tests` or `plans`), even when the mapped repo folders use different names (for example, if mapped repo folder for `tests` in the repo is `ui_tests` then to ask for coverage for `ui_tests/checkout`, the scope you request should be for `tests/checkout`).
 
 **Branch scope:** Omit **`branchName`** in Analyze (and most gap-finding) so coverage aggregates across branch copies. Responses expose **`scenarioOrdinalId`** / **`userStoryOrdinalId`** (ordinals only in MCP/CLI contracts—not platform UUIDs). Plan markdown does **not** store implementation **`status`**. Scenario lifecycle statuses are **`draft` / `ready` / `blocked` / `archived`** (no scenario **`done`**). Upkeep gap-fill uses **`get-requirement-coverage`** **`rankedScenarios`** with policy **`lifecycle_status`** (`ready` → `--lifecycle-statuses ready`; Draft+ / `draft` → `draft,ready`), prioritization `consider_*` flags, and `--limit`; server excludes **`verification_strategy: manual`** by default. After Validate, **`mark-plan-items-implementation-done`** sets scenarios to **`ready`** (stories to **`done`**).

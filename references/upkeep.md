@@ -103,7 +103,7 @@ See **`ExecutionScope`** in [`instrument-truecoverage.md`](./instrument-truecove
 
 ### Requirement coverage
 
-- Call **`get-requirement-coverage`** as a **top-N gap recommender**. Expand **`global.policy.md`**:
+- Call **`get-requirement-coverage`** as a **top-N gap recommender**. Omit `scope` for the whole project, or pass `scope.folderPath` to narrow it. Expand **`global.policy.md`**:
   - **Coverage target → `lifecycle_status`:** **`ready`** → `--lifecycle-statuses ready`; **Draft+** / `lifecycle_status: draft` → `--lifecycle-statuses draft,ready`.
   - **Prioritization signals:** `scenario_priority: true` → `--consider-scenario-priority`; `semantic_coverage: true` → `--consider-semantic-coverage` (packs unlinked scenario gaps by embedding novelty vs linked scenarios).
   - Prefer **`--limit`** (e.g. 20); when omitted, server uses `max_new_tests_per_workflow_execution` from policy if `>0`, else **20**. Always set **`includeNonCoveredUserStories` / `includeNonCoveredTestScenarios`: true**.

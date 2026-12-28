@@ -251,14 +251,14 @@ These tools are provided by the **`@testchimp/cli`** package when it is installe
 |-------|------|-------------|
 | `release` | string | Optional release filter. |
 | `environment` | string | e.g. `QA` (default behavior on server if omitted is environment-specific). |
-| `scope` | object | Narrow by files or folder. |
+| `scope` | object | Narrow by files or folder. Omit to cover the whole project. |
 | `scope.folderPath` | string[] **or** string | Platform-rooted path: array of segments **or** a single slash-separated string (e.g. `"tests/checkout"` → `["tests","checkout"]`). |
 | `scope.filePaths` | string[] | Paths to SmartTest files **relative to the platform tests folder root** (e.g. `e2e/checkout.spec.ts`). Prefer this over internal file ids. |
 | `includeNonCoveredUserStories` | boolean | Include user stories with no coverage. |
 | `includeNonCoveredTestScenarios` | boolean | Include scenarios with no coverage. |
 | `branchName` | string | Optional Git branch name when results must be limited to **one** branch. **Omit** for cross-branch coverage (default for Analyze in `/testchimp test`): aggregates all active branch copies; execution jobs are deduped by stable hash of tests-root-relative file path + Playwright test name. |
 | `platform` | string | Optional: `web`, `ios`, or `android`. When set, each scenario returns at most one coverage record for that platform. When omitted, rollup follows project scaffold (see [`cli.md`](./cli.md) § Platform execution reporting). Requires **`@testchimp/cli` ≥ 0.1.6** and ingested runs from **`@testchimp/playwright` ≥ 0.2.0**. |
-| `scenarioLifecycleStatuses` | string[] | Allowlist (e.g. `["ready"]` or `["draft","ready"]`). Empty/omit = no status filter. |
+| `scenarioLifecycleStatuses` | string[] | Allowlist (e.g. `["ready"]` or `["draft","ready"]`). Empty/omit = no status filter; `rankedScenarios` then leaves out `archived` and `suggested` scenarios. |
 | `limit` | number | Top N into **`rankedScenarios`** after filter+rank (server clamps to **200**). When omitted, server uses `max_new_tests_per_workflow_execution` from `global.policy.md` if `>0`, else **20**. |
 | `considerScenarioPriority` | boolean | Rank by priority high→medium→low→unset. |
 | `considerSemanticCoverage` | boolean | Pack `rankedScenarios` by scenario-embedding novelty vs scenarios that already have linked SmartTests (linear-sweep min cosine distance), optionally weighed with `considerScenarioPriority`. |
