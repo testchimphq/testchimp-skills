@@ -395,7 +395,7 @@ The setup guide sends new projects straight from project-init to run-qa (there i
 **Trigger:** **both** are empty:
 
 1. No story or scenario markdown under **`<MAPPED_PLANS_ROOT>/stories/`** and **`<MAPPED_PLANS_ROOT>/scenarios/`**.
-2. The platform has none either: **`get-requirement-coverage`** with no folder path returns no scenarios (plans can exist on the platform before they are synced to the repo). If the call fails, rely on (1) and note it on the branch plan.
+2. The platform has none either: **`get-requirement-coverage`** with no folder path and `includeNonCoveredUserStories` / `includeNonCoveredTestScenarios` set to `true` returns no scenarios (plans can exist on the platform before they are synced to the repo). If the call fails, rely on (1) and note it on the branch plan.
 
 If either source has plans, skip this section and use the normal change-scoped flow.
 
