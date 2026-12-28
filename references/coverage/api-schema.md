@@ -35,7 +35,7 @@ Coverage also needs test runs with `TESTCHIMP_ENABLE_API_CAPTURE=1`.
    - `ci_workflow` (route A): list the roots in `openapiRootPaths` (files, folders or globs), and check the sync job's path filters cover the spec files and what they `$ref`.
    - `none` or missing (route A): list the roots in `openapiRootPaths`, then set up the sync job ([`../mapped-folder-monitoring.md`](../mapped-folder-monitoring.md)). The user stores the CI key.
    - Changes go on a `testchimp-` branch with a PR.
-3. Turn on API capture, which is off by default: set `TESTCHIMP_ENABLE_API_CAPTURE=1` wherever Playwright runs (local runs and the CI test job). It needs `@testchimp/playwright` 0.2.17 or later, with `installTestChimp` on the web `page` fixture.
+3. Turn on API capture, which is off by default: set `TESTCHIMP_ENABLE_API_CAPTURE=1` wherever Playwright runs (local runs and the CI test job). It needs `@testchimp/playwright` 0.2.17 or later and tests that use the `installTestChimp` fixtures. API tests that call through Playwright's API client (`request`, `page.request`, `context.request`, `request.newContext()`) are covered from `@testchimp/playwright` 1.3.0; older versions capture only browser page traffic. Calls in `beforeAll`/`afterAll` and through other HTTP clients are not captured.
 4. After the sync, confirm the services with `get-api-operations`. Until then, say the spec has not arrived yet.
 5. Run tests that call the API, with capture on, then check `get-api-operations --root-file-path <path>` for covering tests. Scores can lag a short time after a run.
 
