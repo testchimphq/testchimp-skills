@@ -1,11 +1,5 @@
 # /testchimp create-perf-tests
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/create-perf-tests.md`](create-perf-tests.md): scenario-prioritized authoring; plan volume tests with the user when paths are data-size sensitive.
-
 **Workflow id:** `create-perf-tests`
 
 Author deterministic k6 **journeys** and **composites** linked to real `#TS-…`

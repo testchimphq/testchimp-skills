@@ -1,11 +1,5 @@
 # /testchimp upkeep
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/upkeep.md`](upkeep.md): workflow **`upkeep`**; Analyze → Plan → Execute; includes **`fix-test-execution`**, optional ExploreChimp on TrueCoverage-prioritized journeys, and fix-coverage-gaps (untested feature flag arms; with `TRACE_COVERAGE`, untested production pathways). Legacy **`audit`** → same.
-
 **Synonym:** `/testchimp evolve` (same workflow **`upkeep`** — use either prompt). Legacy **`/testchimp audit`** → same.
 
 > **Workflow overlay (skill ≥ 1.0.0)** — **Workflow id:** `upkeep` (canonical prompt `/testchimp upkeep`; synonym `/testchimp evolve`). **Policy:** `plans/knowledge/policies/upkeep.policy.md` (or `--policy` / matching frontmatter; fallback `ai-test-instructions.md`). Default subflows: author-plans → connect-to-test-env → **fix-test-execution** → fix-coverage-gaps (requirement, API-contract, feature flag arm, TrueCoverage and, when `TRACE_COVERAGE` is on, pathway gaps) → run-explorechimp → cleanup → instrument-truecoverage. **Plan path:** `knowledge/workflow_plans/upkeep/<workflow_execution_id>.plan.md`. After Plan: write → **`upsert-plans-support-file`** (blocking) → user approval (unless `--mode=non-interactive` or policy allows non-interactive) → Execute. Persist **ULID** `workflow_execution_id`; on mutating actions call **`report-agent-action`** (best-effort). **Before treating the run as done:** [Report workflow execution](./policies-and-traceability.md#report-workflow-execution) (reconcile ledger → emit missing reports → `ACTION_COMPLETED` with `WORKFLOW` + `upkeep`). Details: [`policies-and-traceability.md`](./policies-and-traceability.md).
@@ -15,12 +9,6 @@ Read this note after this file is loaded.
 Systematically improve **requirement coverage**, **execution health**, **TrueCoverage** (real usage vs automated tests), and—when in scope—**targeted ExploreChimp UX analytics** on critical UI slices informed by those signals. This is **not** a passive review: the agent is responsible for **running and maintaining the QA surface area** of the project—seed and probe endpoints, mocks, fixtures, SmartTests and API tests, TrueCoverage instrumentation, optional **ExploreChimp** runs on high-impact journeys, and test-plan artifacts (user stories / scenarios) where the product is under-specified.
 
 ---
-
-## Loading-reference note
-
-Read this note after this file is loaded.
-
-**`/testchimp evolve` / `upkeep`:** [`upkeep.md`](upkeep.md) (persisted plans at `<MAPPED_PLANS_ROOT>/knowledge/workflow_plans/upkeep/<workflow_execution_id>.plan.md`; legacy `evolve_plans/` may still exist). TrueCoverage-targeted ExploreChimp also loads [`run-explorechimp.md`](run-explorechimp.md).
 
 ## Purpose and outcomes
 

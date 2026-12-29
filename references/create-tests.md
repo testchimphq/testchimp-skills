@@ -1,11 +1,5 @@
 # /testchimp create tests
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/create-tests.md`](create-tests.md): workflow **`create-tests`**; **must write** `plans/smart-smoke/<branch>/related-tests.json`; scopes include plans/stories, PR/last-run and API operation coverage ([`api-testing.md`](api-testing.md)). Nested under run-qa/upkeep: Execute-only on the parent plan. Manual session evidence: [`author-test-from-manual-session.md`](author-test-from-manual-session.md).
-
 > **Workflow id:** `create-tests`. **Policy:** `plans/knowledge/policies/create-tests.policy.md` (optional; fallback `ai-test-instructions.md`). Depends on [`connect-to-test-env.md`](./connect-to-test-env.md). **Plan path** (standalone): `knowledge/workflow_plans/create-tests/<workflow_execution_id>.plan.md`. Nested under **run-qa** / **upkeep**: reuse the parent plan and `workflow_execution_id` — do **not** start a second Plan → approve → Execute cycle.
 
 Authors or updates SmartTests (UI and/or API) and related fixtures for a **scope**. Traceability and reporting follow [`policies-and-traceability.md`](./policies-and-traceability.md).

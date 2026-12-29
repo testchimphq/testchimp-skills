@@ -1,11 +1,5 @@
 # Performance testing (k6)
 
-## Loading-reference note
-
-Read this note after this file is loaded.
-
-**Performance requests:** always [`perf-testing.md`](perf-testing.md), then the matching workflow (`init-perf`, `import-perf-tests`, `create-perf-tests`, `run-perf-tests`, `upkeep-perf`); creation/upkeep also load [`connect-to-test-env.md`](connect-to-test-env.md) and the resolved `<workflow-id>.policy.md`. Apply the independent capability soft gates, redaction, TrueCoverage maturity, scenario priority/semantic coverage, explicit composite membership approval, the no-TestChimp-derived-absolute-load rule, and **external-dependency mocking with realistic latency** (inventory → harness stubs → non-zero latency; `k6/lib/mock-external.js` / `mock-llm.js`). Do **not** silently install AIMock; k6 LLM paths default to `k6/lib/mock-llm.js`. Release targeting: [Targeting a release](run-perf-tests.md#targeting-a-release).
-
 TestChimp performance tests live under the mapped **SmartTests root** in a reserved folder:
 
 ```text

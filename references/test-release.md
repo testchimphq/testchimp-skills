@@ -1,11 +1,5 @@
 # `/testchimp test release`
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/test-release.md`](test-release.md): workflow **`test-release`**; semantic sugar for **`create-release`** when the release already exists. Local agents check out the release branch + commit first, then follow [`create-release.md`](create-release.md).
-
 **Workflow id:** `test-release`
 
 **Canonical prompt:** `/testchimp test release <label>`

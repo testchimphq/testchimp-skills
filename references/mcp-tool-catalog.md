@@ -1,16 +1,5 @@
 # MCP tool catalog and coverage detail
 
-## Coverage scope note
-
-`get-requirement-coverage` supports platform-rooted paths under both **`tests/...`** and **`plans/...`**.
-When a `plans/...` folder is provided, coverage resolves SmartTests linked to scenarios in that plan scope.
-Omit `scope` to cover the whole project.
-`scope.folderPath` should be provided using **platform paths** (rooted at `tests` or `plans`), even when the mapped repo folders use different names (for example, if mapped repo folder for `tests` in the repo is `ui_tests` then to ask for coverage for `ui_tests/checkout`, the scope you request should be for `tests/checkout`).
-
-**Branch scope:** Omit **`branchName`** in Analyze (and most gap-finding) so coverage aggregates across branch copies. Responses expose **`scenarioOrdinalId`** / **`userStoryOrdinalId`** (ordinals only in MCP/CLI contracts—not platform UUIDs). Plan markdown does **not** store implementation **`status`**. Scenario lifecycle statuses are **`draft` / `ready` / `blocked` / `archived`** (no scenario **`done`**). Upkeep gap-fill uses **`get-requirement-coverage`** **`rankedScenarios`** with policy **`lifecycle_status`** (`ready` → `--lifecycle-statuses ready`; Draft+ / `draft` → `draft,ready`), prioritization `consider_*` flags, and `--limit`; server excludes **`verification_strategy: manual`** by default. After Validate, **`mark-plan-items-implementation-done`** sets scenarios to **`ready`** (stories to **`done`**).
-
-More on `get-requirement-coverage` (manual + automated `recordTypes`, perf journeys, per-platform rollup and `get-execution-history` filters): [`references/mcp-tool-catalog.md`](mcp-tool-catalog.md#coverage-scope-manual-automated-and-per-platform).
-
 Moved out of `SKILL.md` to keep the entrypoint short. Tools are self-describing in the MCP tool list; this file is the grouped catalog with CLI version floors and usage notes. Per-command CLI shapes are in [`cli.md`](./cli.md); per-version notes are in [`version-matrix.md`](./version-matrix.md).
 
 The text below is the original wording, unchanged except for link paths and two corrections: the minimum-versions paragraph now defers to `version-matrix.md` (it contradicted the pathway tools' CLI floor, which is 2.1.0), and the tool count was dropped because it goes stale each release.

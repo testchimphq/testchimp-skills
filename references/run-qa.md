@@ -1,11 +1,5 @@
 # /testchimp run QA
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/run-qa.md`](run-qa.md): workflow **`run-qa`**; **Preamble #4**; Analyze → Plan → Execute → Validate → Phase 5 (smart smoke) → Phase 6 → Phase 7. Platform scope: [`platform-scope.md`](platform-scope.md).
-
 **Synonym:** `/testchimp test` (same workflow **`run-qa`** — use either prompt).
 
 This document defines the **strict workflow** for Run QA with TestChimp (typically on a PR / feature branch).
@@ -15,12 +9,6 @@ This document defines the **strict workflow** for Run QA with TestChimp (typical
 > **Workflow overlay (skill ≥ 1.0.0)** — **Workflow id:** `run-qa` (canonical prompt **`/testchimp run QA`**; synonym **`/testchimp test`**). **Policy:** `plans/knowledge/policies/run-qa.policy.md` (or `--policy` / matching frontmatter; fallback `ai-test-instructions.md`). Default subflow order includes **`run-smart-smoke`** after create-tests (see [`assets/policies/run-qa.policy.md`](../assets/policies/run-qa.policy.md)). **Plan path:** `knowledge/workflow_plans/run-qa/<workflow_execution_id>.plan.md`. After Plan: write file → **`upsert-plans-support-file`** (blocking) → explicit user approval (unless `--mode=non-interactive` or policy `allow-execute-without-approval`) → Execute. Persist **ULID** `workflow_execution_id` in frontmatter; on mutating actions call **`report-agent-action`** (best-effort) with that same id. **Before treating the run as done:** [Report workflow execution](./policies-and-traceability.md#report-workflow-execution) (reconcile ledger → emit missing reports → `ACTION_COMPLETED` with `WORKFLOW` + `run-qa`). Details: [`policies-and-traceability.md`](./policies-and-traceability.md). Full Smart smoke playbook: [`run-smart-smoke.md`](./run-smart-smoke.md) (Phase 5 below remains authoritative if an agent only reads this file).
 
 > **create-tests / nested under run-qa:** When the user asked only **`/testchimp create tests`** or this playbook is reached as a **subflow of run-qa / upkeep**, do **not** start a second Plan → approve → Execute cycle. Use the parent plan’s scope and `workflow_execution_id`; run the **Execute** authorship steps for tests only (skip a nested Analyze/Plan gate and skip later run-qa-only phases unless the parent plan called for them). Standalone **`/testchimp run QA`** (or synonym **`/testchimp test`**) still follows the full phase chain below.
-
-## Loading-reference note
-
-Read this note after this file is loaded.
-
-**`/testchimp test`:** satisfy **Preamble #4** before any Playwright/Mobilewright spawn. Treat it as the **full chain** through **Phase 6 (ExploreChimp)** (or branch-plan **`N/A`**) when UI SmartTests are in scope ([`run-qa.md`](run-qa.md)). An **area**, **story/scenario** or other **focus** the user names takes priority; otherwise derive context from **PR changes / recent commits**, **coding-agent conversations** about that change, and existing test plans. During Analyze, **read those conversations**, extract requirement updates, and fold them into the stories/scenarios this run authors or updates ([`run-qa.md`](run-qa.md#requirement-updates-from-coding-agent-conversations)). Load [`api-testing.md`](api-testing.md) when a scenario is designated for API automation **or** Analyze finds related API operation coverage gaps, and [`write-smarttests.md`](write-smarttests.md) for UI SmartTests.
 
 ## First run (setup guide)
 

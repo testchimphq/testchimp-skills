@@ -1,11 +1,5 @@
 # /testchimp init-perf
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/init-perf.md`](init-perf.md): scaffold k6 assets + `run-perf-tests` policy under the SmartTests root; soft-gate `PERFORMANCE_TESTING`.
-
 Scaffold k6 performance testing under the mapped SmartTests root. Load [`perf-testing.md`](./perf-testing.md) first.
 
 **Capability (soft gate):** `get-org-capabilities` must include

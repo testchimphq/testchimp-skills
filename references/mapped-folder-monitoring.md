@@ -1,11 +1,5 @@
 # Set up mapped folder monitoring
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/mapped-folder-monitoring.md`](mapped-folder-monitoring.md): Suggested next steps card (not a main launchpad step); wires CI (GitHub Actions, GitLab CI, Bitbucket Pipelines, other) to sync only the mapped folders in `.testchimp/git-sync.yml` via `testchimp/restricted-git-sync@v1` or `npx -y @testchimp/cli@latest git-sync`, **plus a separate always-on history job** (`npx -y @testchimp/cli@latest git-history`, every push, no path filter) that feeds releases and the branch/commit picker. `get-git-folder-mapping` with `gitConnectionKind` full → stop. The user stores the CI key as `TESTCHIMP_API_KEY` (**never ask for or print the key**).
-
 Playbook for **`/testchimp setup mapped folder monitoring`** (Claude Code menu: `/testchimp:setup-mapped-folder-monitoring`). It wires a small CI job that syncs **only the mapped folders** (plans, SmartTests, OpenAPI roots from `.testchimp/git-sync.yml`) to TestChimp. It needs read access to the repo and **no GitHub App, token or OAuth**, and works with GitHub, GitLab, Bitbucket and other CI.
 
 This is the Suggested next steps card "Set up mapped folder monitoring" (step id `LAUNCHPAD_STEP_CONNECT_REPO`). It is **not** part of the six main launchpad steps. A user who connects the repo fully in TestChimp does not need it. Background on the CI key and the sync itself: [`restricted-git-sync.md`](./restricted-git-sync.md).

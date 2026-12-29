@@ -1,11 +1,5 @@
 # /testchimp run-perf-tests
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/run-perf-tests.md`](run-perf-tests.md): policy-backed, script-first; related selection (including **release git range**) and baseline comparison.
-
 **Workflow id:** `run-perf-tests`
 
 **Synonyms / prompts:**

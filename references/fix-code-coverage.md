@@ -1,11 +1,5 @@
 # Fix code coverage: close gaps under a path
 
-## Command routing note
-
-Read this note after this file is loaded.
-
-[`references/fix-code-coverage.md`](fix-code-coverage.md): read gaps with `get-code-coverage-tree` then `get-code-coverage` for the given release, path and layers; **skip ignored code** (`ignoreState`, `ignored` bucket) and never un-ignore; write or extend tests, run against the instrumented SUT, report. Not a `run-qa` / `upkeep` subflow.
-
 Used when the user pastes a prompt that starts with **`/testchimp fix code coverage`** (the **Fix coverage** action on a row of the release code coverage tree in TestChimp), or asks to raise code coverage for a folder, file or function. Setup of the instrumented run is [`setup-code-coverage.md`](./setup-code-coverage.md); run that first when `.testchimp/coverage.json` is missing.
 
 ## The prompt

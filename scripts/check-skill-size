@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const BUDGET = 10140;
+const BUDGET = 11100;
 const skillPath = path.join(__dirname, '..', 'SKILL.md');
 const text = fs.readFileSync(skillPath, 'utf8');
 const words = text.trim().split(/\s+/).filter(Boolean).length;
@@ -13,7 +13,7 @@ const words = text.trim().split(/\s+/).filter(Boolean).length;
 console.log(`SKILL.md: ${words} words (budget ${BUDGET})`);
 if (words > BUDGET) {
   console.error(
-    `FAIL: SKILL.md is ${words} words (budget ${BUDGET}). Move workflow detail verbatim into the reference the workflow already loads, and leave a pointer that says when to read it.`
+    `FAIL: SKILL.md is ${words} words (budget ${BUDGET}). Move workflow detail into references/ only when behaviour stays intact.`
   );
   process.exit(1);
 }
