@@ -1,5 +1,11 @@
 # /testchimp upkeep-perf
 
+## Command routing note
+
+Read this note after this file is loaded.
+
+[`references/upkeep-perf.md`](upkeep-perf.md): history/baseline/compare-driven maintenance.
+
 **Workflow id:** `upkeep-perf`
 
 Maintain k6 journeys, composites, datasets, and thresholds using requirement,

@@ -4,14 +4,14 @@ These rules are for people and coding agents that change this repository (testch
 
 ## Changing `SKILL.md`
 
-`SKILL.md` is loaded whenever the skill triggers. There is no word-count target. A smaller entry file is useful only when behaviour stays the same.
+`SKILL.md` is loaded whenever the skill triggers. The contributor size budget is **10,140** words. A smaller entry file is useful only when behaviour stays the same.
 
 1. Keep safety, approval, ordering, credential, and P0 rules in `SKILL.md` in their original wording. Do not paraphrase, add, or remove conditions on those rules.
 2. Delete text only when the same instruction is already present on the same path. If a block of detail leaves `SKILL.md`, copy that block verbatim into a reference and replace it with a one-line pointer that says when the agent must read it. If the detail is needed on every invocation, keep it inline.
 3. Do not rewrite original wording just for brevity, and do not strip existing em dashes.
 4. After a change, compare the old and new `SKILL.md` for changed behaviour, and check that markdown links and anchors still resolve.
 
-`scripts/check-skill-size` prints the current `SKILL.md` word count. It does not fail a build for length.
+`scripts/check-skill-size` fails when `SKILL.md` is longer than 10,140 words.
 
 ## New command or workflow
 

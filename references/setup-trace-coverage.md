@@ -1,5 +1,11 @@
 # /testchimp setup trace coverage
 
+## Command routing note
+
+Read this note after this file is loaded.
+
+[`references/setup-trace-coverage.md`](setup-trace-coverage.md): workflow **`setup-trace-coverage`** (enterprise, `TRACE_COVERAGE`; not a `run-qa` / `upkeep` subflow in v1); resume from the first open step of `get-pathway-coverage-setup-status`. **Never ask for or print gateway / API keys or OTLP tokens**.
+
 > **Plan → approve → execute → report:** When this workflow runs **standalone**, write `knowledge/workflow_plans/setup-trace-coverage/<workflow_execution_id>.plan.md`, call **`upsert-plans-support-file`** (blocking), then require explicit user approval before Execute (unless `--mode=non-interactive` or policy `allow-execute-without-approval`). Before finishing standalone, run **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** (`ACTION_COMPLETED` with `WORKFLOW` + `setup-trace-coverage`). Nested under a composite: reuse the parent plan (parent closes). See [`policies-and-traceability.md`](./policies-and-traceability.md).
 
 **Workflow id:** `setup-trace-coverage` (also **`/testchimp setup trace coverage`** and the alias **`/testchimp setup pathway coverage`**, which is the wording the TestChimp app shows; Claude Code menu alias **`/testchimp:setup-trace-coverage`**). Not a composite subflow of `run-qa` or `upkeep` in v1.

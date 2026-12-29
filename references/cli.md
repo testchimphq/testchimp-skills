@@ -49,6 +49,17 @@ Old 1.x tool names are gone. Use the 2.0.0 name and params below (same table as 
 
 New / reshaped in 2.0.0: `list-issues`, `upsert-release`, `manage-test-run`, `ingest-scenario-execution`, `list-execution-job-dimension-values`, `list-test-planning-trends`, `select-smart-smoke-tests`. `get-org-capabilities` is unchanged as a tool name (empty body) and now includes `planLabel`, trial fields, and `chimphandsCredits`. Product Q&A tools **`ask-about-testchimp`** and **`ask-testchimp-question`** are a last-resort lookup — see § [**ask-about-testchimp**](#ask-about-testchimp--ask-testchimp-question).
 
+
+## TrueCoverage fallback (from SKILL.md)
+
+Read this section when TrueCoverage analytics are in scope and `query-truecoverage` / `list-truecoverage-dimensions` are not on the connected MCP tool list, or a call returns "unknown tool" / "method not found".
+
+When TrueCoverage analytics are in scope, prefer **`list-truecoverage-dimensions`** then **`query-truecoverage`**; if those names are not on the connected MCP tool list, use the legacy names (`list-rum-environments`, `get-truecoverage-events`, and the other per-view tools).
+
+If the missing name is a consolidated TrueCoverage tool (`query-truecoverage` / `list-truecoverage-dimensions`), or those names are absent from the connected tool list, use the legacy per-view tools in [`references/cli.md`](cli.md#mcp-2110-truecoverage-consolidation) instead of treating the host as too old.
+
+Prefer **`query-truecoverage`** / **`list-truecoverage-dimensions`** and **`get-code-coverage`**. Legacy TrueCoverage names and **`get-release-code-coverage`** remain callable. If the connected MCP tool list does not expose `query-truecoverage` / `list-truecoverage-dimensions` yet, or a call returns "unknown tool" / "method not found", use the legacy per-view tools in [`references/cli.md`](cli.md#mcp-2110-truecoverage-consolidation) (`list-rum-environments`, `get-truecoverage-events`, and the other old names).
+
 ## MCP 2.11.0 TrueCoverage consolidation
 
 Prefer the listed tools below when the connected MCP server exposes them. Older TrueCoverage tool names and CLI subcommands **remain callable**. If hosted MCP does not list the new names yet (or a call returns unknown tool / method not found), use the **Old** column until the host reloads a CLI ≥ **2.11.0** server. See § [**TrueCoverage**](#truecoverage).
@@ -1556,7 +1567,7 @@ testchimp get-plans-support-file \
   --file-path knowledge/workflow_plans/run-qa/01KXYW2NVMQPN4HQMJFC92KQ8P.plan.md
 ```
 
-**Agent rule:** When a prompt names a plan file, call this **before** reading the repo copy. If `found: true`, write `content` to the mapped local path and treat that as the plan of record. See [`policies-and-traceability.md`](./policies-and-traceability.md) and **SKILL.md** → Workflow execution plans.
+**Agent rule:** When a prompt names a plan file, call this **before** reading the repo copy. If `found: true`, write `content` to the mapped local path and treat that as the plan of record. See [`policies-and-traceability.md`](./policies-and-traceability.md), **SKILL.md** → Workflow execution plans, and [`workflow-execution-plans.md`](./workflow-execution-plans.md).
 
 ### `upsert-plans-support-file`
 
@@ -1590,7 +1601,7 @@ testchimp upsert-plans-support-file \
   --content-file plans/knowledge/workflow_plans/run-qa/01KXYW2NVMQPN4HQMJFC92KQ8P.plan.md
 ```
 
-**Agent rule:** After writing a workflow plan file, calling this tool is a **blocking** step before Execute. Use the returned `filePath` if coerce changed the name. See [`policies-and-traceability.md`](./policies-and-traceability.md) and **SKILL.md** → Workflow execution plans.
+**Agent rule:** After writing a workflow plan file, calling this tool is a **blocking** step before Execute. Use the returned `filePath` if coerce changed the name. See [`policies-and-traceability.md`](./policies-and-traceability.md), **SKILL.md** → Workflow execution plans, and [`workflow-execution-plans.md`](./workflow-execution-plans.md).
 
 ### `list-workflow-catalog`
 

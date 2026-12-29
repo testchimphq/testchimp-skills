@@ -1,5 +1,11 @@
 # /testchimp execute tests
 
+## Command routing note
+
+Read this note after this file is loaded.
+
+[`references/execute-tests.md`](execute-tests.md): workflow **`execute-tests`**; tests path, plans path, release, or named test run + env. Distinct from **`/testchimp run QA`**.
+
 
 > **Plan → approve → execute → report:** When this workflow runs **standalone**, write `knowledge/workflow_plans/execute-tests/<workflow_execution_id>.plan.md`, call **`upsert-plans-support-file`** (blocking), then require explicit user approval before Execute (unless `--mode=non-interactive` or policy `allow-execute-without-approval`). Before finishing, run **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** (`ACTION_COMPLETED` with `WORKFLOW` + `execute-tests`). Nested under a composite: reuse the parent plan (parent closes). See [`policies-and-traceability.md`](./policies-and-traceability.md).
 **Workflow id:** `execute-tests`

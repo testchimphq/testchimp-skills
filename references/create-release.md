@@ -1,5 +1,11 @@
 # `/testchimp create release`
 
+## Command routing note
+
+Read this note after this file is loaded.
+
+[`references/create-release.md`](create-release.md): workflow **`create-release`**; ensure the release + test run exist, nested suite/ExploreChimp/perf/security, GATE + QA posture summary, release notes last when policy `release_notes: yes`. Suite maintenance alone stays **`upkeep`**.
+
 
 > **Plan → approve → execute → report:** Write `knowledge/workflow_plans/create-release/<workflow_execution_id>.plan.md`, call **`upsert-plans-support-file`** (blocking), then require explicit user approval before Execute (unless `--mode=non-interactive` or policy `allow-execute-without-approval`). Before finishing, run **[Report workflow execution](./policies-and-traceability.md#report-workflow-execution)** (`ACTION_COMPLETED` with `WORKFLOW` + `create-release`, or `ACTION_FAILED` on hard failure). Nested subflows reuse this parent plan (parent closes). See [`policies-and-traceability.md`](./policies-and-traceability.md).
 

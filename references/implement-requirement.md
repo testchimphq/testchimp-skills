@@ -1,5 +1,11 @@
 # `/testchimp implement` — implement a requirement
 
+## Command routing note
+
+Read this note after this file is loaded.
+
+[`references/implement-requirement.md`](implement-requirement.md): workflow **`implement`** (skill-only; **no** Claude Code `/testchimp:implement` plugin command); accepts story/scenario **or plan file**. Product plan first, then `upsert-issue` **`TASK_ISSUE`** (label **`TestChimp Implement`**) per task, **`FIXED`** as each completes. Default policy: [`assets/policies/implement.policy.md`](../assets/policies/implement.policy.md).
+
 **Workflow id:** `implement`  
 **Canonical prompts:**
 - `/testchimp implement <story id / scenario id>`

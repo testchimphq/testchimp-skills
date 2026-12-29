@@ -135,7 +135,7 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ## What’s new in 3.1.0
 
-Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet. Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps the develop wording for safety, approval, credential, and P0 rules. MCP API stays **2.0.0**.
+Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet. Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps the develop wording for safety, approval, credential, and P0 rules. Workflow detail that applies only after a playbook is loaded lives in that playbook, with a pointer in `SKILL.md` that says when to read it. MCP API stays **2.0.0**.
 
 ---
 
@@ -477,7 +477,7 @@ When you change `SKILL.md`:
 3. Do not rewrite original wording just for brevity, and do not strip existing em dashes.
 4. Compare the old and new `SKILL.md` for changed behaviour, and check that markdown links and anchors still resolve.
 
-There is no `SKILL.md` word-count target. `scripts/check-skill-size` only prints the current count.
+`SKILL.md` has a contributor size budget of **10,140** words. `scripts/check-skill-size` fails when the entry file is longer than that.
 
 ## Privacy and support
 

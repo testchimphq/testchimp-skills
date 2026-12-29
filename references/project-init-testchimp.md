@@ -1,5 +1,11 @@
 # /testchimp project init
 
+## Command routing note
+
+Read this note after this file is loaded.
+
+[`references/project-init-testchimp.md`](project-init-testchimp.md): **one-time per project, slim**; folder mapping scaffold, **`connect-to-test-env`**, optional plan/test imports. No new plans/tests, CI or invites (separate commands).
+
 **One-time per project** (repo / team), and deliberately small: **platform comms**, **folder mapping** (scaffold: markers plus the committed `.testchimp/git-sync.yml`; also reported to the platform when git is fully connected), **connect-to-test-env**, plus optional **imports** of existing plans and tests. Runs in ChimpHands or a local agent workspace.
 
 **Not part of project init** (each is its own command, suggested afterwards): writing new plans (**`/testchimp author plans`**), writing new tests (**`/testchimp run-qa`**), CI test execution (**`/testchimp configure execution of tests in CI`**), inviting teammates (**`/testchimp invite team`**).

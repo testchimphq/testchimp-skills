@@ -1,5 +1,9 @@
 # /testchimp init (legacy)
 
+### `/testchimp init` — opening message (deliver first)
+
+When the user runs **`/testchimp init`** or **`/testchimp:init`**, the **first substantive message** to the user sets expectations (what init delivers, what they do after it, the day-to-day flow) and shares the QA on Autopilot overview link. **Then** continue with Preamble checks, the [Workstation gate](init-testchimp.md#workstation-gate-always-first) and the rest of [`references/init-testchimp.md`](init-testchimp.md). The full content of that message is in [`references/init-testchimp.md`](init-testchimp.md#opening-message-required).
+
 **Legacy / soft-retired.** New setups use **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)) per developer; TestChimp no longer suggests init. Run this playbook only when the user asks for `/testchimp init` explicitly (for example to wire a local test environment on a new machine).
 
 **Per developer / workstation** — confirm the TestChimp MCP connection, save a runner API key, and wire a **local test environment** for authoring. Runs even when project init is incomplete; offer to continue remaining project-setup gaps via [`project-init-testchimp.md`](./project-init-testchimp.md).
@@ -9,6 +13,12 @@
 **Project-level setup** (folder mapping, CI, shared test env, imports) → **`/testchimp project-init`** / **`/testchimp:project-init`** / **`/testchimp project init`** ([`project-init-testchimp.md`](./project-init-testchimp.md)). One person runs that once per project. Every other teammate then runs only init.
 
 ---
+
+## Loading-reference note
+
+Read this note after this file is loaded.
+
+**`/testchimp init`:** run the **workstation gate** (MCP + API key) first ([Workstation gate](init-testchimp.md#workstation-gate-always-first)), then the phased init workflow (requirement gather, collaborative plan, execute item-by-item). Persist **test-env** decisions in `connect-to-test-env.policy.md`; do not create `ai-test-instructions.md` for env. **`/testchimp import`** (or import nested under init): [`import-existing-tests.md`](import-existing-tests.md).
 
 ## Opening message (required)
 

@@ -1,5 +1,11 @@
 # API schema coverage
 
+## Command routing note
+
+Read this note after this file is loaded.
+
+[`references/coverage/api-schema.md`](api-schema.md): restricted CI sync with `openapiRootPaths`, **or** full git connection with paths under **Configure**; plus API capture on test runs.
+
 Which operations, request and response fields and response codes in your OpenAPI spec your tests exercise. Command: `/testchimp setup api schema coverage`.
 
 **Plan:** `API_CONTRACT_COVERAGE` in `get-org-capabilities`, or `freeTrialActive: true`. Otherwise say it needs the Teams plan or above, and change nothing.
