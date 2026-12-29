@@ -2,6 +2,8 @@
 
 _Moved from the `compatibility` frontmatter field of SKILL.md (v1.0.57) so that field stays short and YAML-safe. Only change: em dashes replaced with colons._
 
+**Skill 3.1.0 / CLI 2.11.0 (TrueCoverage consolidation):** prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics; older TrueCoverage MCP tool names and CLI subcommands remain **callable** but are no longer listed on hosted MCP catalogs. Prefer **`get-code-coverage`** over deprecated **`get-release-code-coverage`**. Details: [`cli.md`](./cli.md) § MCP 2.11.0 TrueCoverage consolidation.
+
 **`@testchimp/playwright` reporting floors:** >= **0.2.25** for `TESTCHIMP_EXECUTION_SOURCE` and the `[TestChimp] Batch invocation view:` URL; >= **0.2.20** for **smart-smoke** selection/skip and Playwright **scenario annotations** on execution reports; >= **0.2.0** for per-run **device context** (web/ios/android platform, device family, OS, resolution, orientation); >= **0.4.0** also records feature flag arms by default (opt-out `TESTCHIMP_DISABLE_FLAG_CAPTURE=1`; sources `FRONTEND`, `BACKEND`, `FORCED`). Per-platform requirement coverage and scenario execution history use these (CLI/MCP: optional `platform` on coverage; `scenarioId` + dimension filters on execution history, see [`cli.md`](./cli.md)).
 
 **CLI 2.10.0 (release branch):** `get-release-branch` and `update-release-branch`, used once git sync is wired (mapped folder monitoring, or project init with a git connection; see `release-branch.md`). Needs a backend with `POST /api/mcp/get_release_branch` and `/update_release_branch`. The skill's floor does not move: without the tools, the skill points to the release branch setting in Project Settings.

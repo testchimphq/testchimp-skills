@@ -24,7 +24,7 @@ Systematically improve **requirement coverage**, **execution health**, **TrueCov
 ## Tooling
 
 - **MCP:** Same tools as in **SKILL.md** (coverage & execution, TrueCoverage analytics, planning). JSON request bodies use **camelCase** field names. **ExploreChimp** runs use Playwright + env vars (not an MCP “run exploration” tool)—see [`run-explorechimp.md`](./run-explorechimp.md).
-- **CLI:** [`cli.md`](./cli.md) — `testchimp get-requirement-coverage`, `get-execution-history`, `fetch-execution-report`, TrueCoverage subcommands, etc. Prefer **`--json-input`** (or `@file.json`) for nested bodies such as **`baseExecutionScope`** / **`comparisonExecutionScope`**.
+- **CLI:** [`cli.md`](./cli.md): `testchimp get-requirement-coverage`, `get-execution-history`, `fetch-execution-report`, TrueCoverage subcommands, etc. Prefer **`--json-input`** (or `@file.json`) for nested bodies such as **`baseScope`** / **`comparisonScope`** (legacy `baseExecutionScope` / `comparisonExecutionScope` still accepted).
 - **Authentication:** Export **`TESTCHIMP_API_KEY`** in the shell that runs the CLI **and** any Playwright/Mobilewright child process using **`@testchimp/playwright`** (see **`SKILL.md`** Preamble **#4** / **cli.md** — agent shells often do not inherit IDE MCP env).
 
 ---
@@ -89,17 +89,17 @@ Skip this subsection (mark **`N/A`**) when TrueCoverage is not in scope per [Pre
 
 See **`ExecutionScope`** in [`instrument-truecoverage.md`](./instrument-truecoverage.md) and wire shapes in [`cli.md`](./cli.md) § TrueCoverage:
 
-- **`baseExecutionScope`** — real-user / primary environment (frequency, funnels, impact).
-- **`comparisonExecutionScope`** — where automated tests run; set **`automationEmitsOnly: true`** on comparison (and on **`coverage_scope`** when drilling) so “covered” means **test-tagged emits only**. Before calling those, call list_rum_environments to get the list of environments - so that you know what env to set for base and comparison scopes.
+- **`baseScope`** (legacy **`baseExecutionScope`**): real-user / primary environment (frequency, funnels, impact).
+- **`comparisonScope`** (legacy **`comparisonExecutionScope`**): where automated tests run; set **`automationEmitsOnly: true`** on comparison (and on **`coverageScope`** when drilling) so "covered" means **test-tagged emits only**. Before scoping, call **`list-truecoverage-dimensions --kind environments`** so base and comparison **`environment`** values match ingested tags.
 - **`platform`** on each scope (**`WEB_EXECUTION_PLATFORM`**, **`IOS_EXECUTION_PLATFORM`**, **`ANDROID_EXECUTION_PLATFORM`**) when the repo ingests multiple RUM platforms — e.g. compare prod **iOS** real users to **QA** **iOS** automation only.
-- Every scope needs **`environment`** + nested **`timeWindow`** (e.g. `"timeWindow":{"relativeWindow":"604800s"}`). Prefer CLI flags when possible: `testchimp get-truecoverage-events --environment QA --relative-window 604800s` (requires `@testchimp/cli` ≥ **0.1.11**). Do **not** send flat `relativeWindow` on the scope.
+- Every scope needs **`environment`** + nested **`timeWindow`** (e.g. `"timeWindow":{"relativeWindow":"604800s"}`). Prefer CLI flags when possible: `testchimp query-truecoverage --view events --environment QA --relative-window 604800s` (requires `@testchimp/cli` ≥ **2.11.0** for listed tools; nested **`timeWindow`** shape requires ≥ **0.1.11**). Do **not** send flat `relativeWindow` on the scope.
 
 **Suggested order:**
 
-1. **`list-rum-environments`** — pick environment tags for scopes.
-2. **`get-truecoverage-events`** — `baseExecutionScope` + optional `comparisonExecutionScope` (each with nested `timeWindow`).
-3. For high-impact or unclear events: **`get-truecoverage-event-details`**, **`get-truecoverage-child-event-tree`**, **`get-truecoverage-event-transition`**, **`get-truecoverage-event-time-series`**.
-4. **`get-truecoverage-event-metadata-keys`** / **`get-truecoverage-session-metadata-keys`** — validate slicing dimensions (including **dot-scoped** entity metadata per [`instrument-truecoverage.md`](./instrument-truecoverage.md) → *Dot-scoped metadata*).
+1. **`list-truecoverage-dimensions`** **`kind=environments`**: pick environment tags for scopes.
+2. **`query-truecoverage`** **`view=events`**: prefer `baseScope` + optional `comparisonScope` (legacy `baseExecutionScope` / `comparisonExecutionScope` still accepted; each with nested `timeWindow`).
+3. For high-impact or unclear events: **`query-truecoverage`** with **`view=event-details`**, **`child-tree`**, **`transition`**, or **`time-series`**.
+4. **`list-truecoverage-dimensions`** **`kind=event-metadata-keys`** (with **`eventTitle`**) / **`kind=session-metadata-keys`**: validate slicing dimensions (including **dot-scoped** entity metadata per [`instrument-truecoverage.md`](./instrument-truecoverage.md) → *Dot-scoped metadata*).
 
 ### Requirement coverage
 
@@ -233,7 +233,7 @@ Full operator checklist, env vars, and **`ai-test-instructions.md` → `## Explo
 Do **not** open Phase 2 until **all** are satisfied. Same bar as [`init-testchimp.md`](./init-testchimp.md) and [`run-qa.md`](./run-qa.md): each line **done** or **`N/A`** + **one-line justification** (record in chat or draft notes for the plan file).
 
 - [ ] `get-org-capabilities` checked (or noted as failed/skipped) so TrueCoverage / API operation subsections below reflect **`TRUE_COVERAGE`** / **`API_CONTRACT_COVERAGE`** / **`TRACE_COVERAGE`** gating.
-- [ ] TrueCoverage subsection **skipped intentionally** (not in scope under the opt-in rule, **or** `TRUE_COVERAGE` capability off — see [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze)) **or** scopes chosen and at least one pass of **`get-truecoverage-events`** completed.
+- [ ] TrueCoverage subsection **skipped intentionally** (not in scope under the opt-in rule, **or** `TRUE_COVERAGE` capability off: see [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze)) **or** scopes chosen and at least one pass of **`query-truecoverage`** (`view=events`) completed.
 - [ ] Requirement coverage pulled with gap-friendly flags **or** scoped intentionally narrow with user direction.
 - [ ] Execution history reviewed for the same scope/time mental model.
 - [ ] **Recently failing tests:** `get-execution-history` (folder/file scope) → latest-failing filter → `fetch-execution-report` for failure reasons → per-`testId` history for clusters — **or** **`N/A`** (no recent failures in scope).
@@ -372,4 +372,4 @@ Then complete **Verification** and **Closure** below.
 
 - Requirement coverage depends on **SmartTest ↔ scenario** traceability and reporter-ingested runs.
 - **Evolve + ExploreChimp:** TrueCoverage highlights **where users struggle or concentrate**; ExploreChimp applies **UX analytics on the paths SmartTests already exercise**—including **tests added in the same evolve cycle** once they reach those areas with stable **`markScreenState`** markers.
-- **`scope.folderPath`** uses **platform** roots (`tests` / `plans`), not only on-disk folder names—see **SKILL.md** → Coverage scope note.
+- **`scope.folderPath`** uses **platform** roots (`tests` / `plans`), not only on-disk folder names:see [`mcp-tool-catalog.md`](./mcp-tool-catalog.md#coverage-scope-manual-automated-and-per-platform).

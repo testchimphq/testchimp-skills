@@ -52,7 +52,7 @@ As an intelligent QA workflow executor agent, TrueCoverage is a capability you c
 
 **Contract:** **`@testchimp/rum-js`**, **testchimp-rum-ios**, and **testchimp-rum-android** all take an **`environment`** string in **`init` / `initialize`**. That value is the **logical tag on RUM sessions** and payloads. **They do not automatically read** shell **`TESTCHIMP_ENV`**, **`NODE_ENV`**, or other **process** environment variables—the **app integration must supply** `environment` explicitly (build-time bundle, plist/xcconfig, `BuildConfig` / product flavor, or a small bootstrap helper that reads **one** canonical source your team owns).
 
-**Why it matters:** TrueCoverage **`ExecutionScope`** fields, **`list-rum-environments`**, and related MCP tools **filter on this tag**. Instrumenting with **project id + API key + deep link / reporter** alone is **not** sufficient for analytics alignment if **`environment`** is wrong, missing, or inconsistent—**base** vs **comparison** scopes will not line up with how the team thinks about deploys.
+**Why it matters:** TrueCoverage **`ExecutionScope`** fields, **`list-truecoverage-dimensions`** (`kind=environments`; legacy **`list-rum-environments`**), and related MCP tools **filter on this tag**. Instrumenting with **project id + API key + deep link / reporter** alone is **not** sufficient for analytics alignment if **`environment`** is wrong, missing, or inconsistent:**base** vs **comparison** scopes will not line up with how the team thinks about deploys.
 
 **Map team naming into the SDK:** Reuse the same vocabulary as SmartTests / backends where it makes sense—for example the logical name behind **`TESTCHIMP_ENV`** and **`.env-${TESTCHIMP_ENV}`** (e.g. `QA`, `staging`, `production`)—and pass **that** into **`environment`**, unless the product uses a different RUM taxonomy (then document it).
 
@@ -63,7 +63,7 @@ As an intelligent QA workflow executor agent, TrueCoverage is a capability you c
 **Checklist (agents + implementers — do not skip on native):**
 
 - [ ] **`environment`** is set on **every** code path that calls **`initialize`** / **`init`** (not assumed from process env).
-- [ ] The tag **matches** the team’s **deploy / staging / prod** naming and what they will pass to **`list-rum-environments`** / **`baseExecutionScope`** / **`comparisonExecutionScope`**.
+- [ ] The tag **matches** the team’s **deploy / staging / prod** naming and what they will pass to **`list-truecoverage-dimensions`** (`kind=environments`) and scopes (**`baseScope`** / **`comparisonScope`**, or legacy **`baseExecutionScope`** / **`comparisonExecutionScope`**).
 - [ ] **Parity** with SmartTests **`.env-*` / `TESTCHIMP_ENV`** is **explicit** (aligned **or** deliberately split, with scope implications written down).
 - [ ] Recorded under **`### TrueCoverage Plan`** or **`## Environment Provision Strategy`** / notes in **`plans/knowledge/ai-test-instructions.md`** (and the app **README** for self-serve teams).
 
@@ -185,7 +185,7 @@ For a **public** [testchimp-rum-ios](https://github.com/testchimphq/testchimp-ru
 
    Use `config:` / inner options for the same knobs as JS (`captureEnabled`, `maxEventsPerSession`, `eventSendIntervalMillis`, `testchimpEndpoint`, etc.)—see the package README.
 
-   **`environment`:** Must follow **[RUM environment tag](#rum-environment-tag-truecoverage-analytics-alignment)**—do not ship with a placeholder (e.g. hard-coded `"staging"`) that does not match **`list-rum-environments`** or SmartTests **`TESTCHIMP_ENV` / `.env-*`** without an explicit team decision. Prefer **Info.plist / xcconfig / build setting → bootstrap**; optional **scheme env vars** or **`ProcessInfo`** for CI/local overrides without rebuilding if the project supports it.
+   **`environment`:** Must follow **[RUM environment tag](#rum-environment-tag-truecoverage-analytics-alignment)**:do not ship with a placeholder (e.g. hard-coded `"staging"`) that does not match **`list-truecoverage-dimensions`** (`kind=environments`) or SmartTests **`TESTCHIMP_ENV` / `.env-*`** without an explicit team decision. Prefer **Info.plist / xcconfig / build setting → bootstrap**; optional **scheme env vars** or **`ProcessInfo`** for CI/local overrides without rebuilding if the project supports it.
 
 4. **TrueCoverage + Mobilewright:** In **`mobile/fixtures/index.js`**, apply **`installTestChimp(mergeTests(...), { uiFixture: 'screen' })`**. Set **`use.platform: 'ios'`** on the iOS project in **`mobilewright.config.ts`**. Specs import that wrapped `test` (not raw `@mobilewright/test`) — see [playwright-testchimp-reporter README](https://github.com/testchimphq/playwright-testchimp-reporter).
 5. **Register URL scheme** **`testchimp-rum`** for the app (Xcode **Info → URL Types** / `CFBundleURLTypes`), then forward incoming URLs to **`TestChimpRum.handleAutomationURL(_:)`** from **every path your app receives URL opens on** — commonly **both**:
@@ -367,22 +367,23 @@ Wire shape (CLI/MCP ≥ **0.1.11**): each scope must include **`environment`** a
 
 | Scope field | Typical use |
 |-------------|-------------|
-| **`baseExecutionScope`** | **Real-user / production** (or the environment that best reflects real behavior). Drives funnel stats: relative frequency, funnel position, histograms, terminal %, session counts. |
-| **`comparisonExecutionScope`** | **Secondary** window (often **QA / staging**) used to answer “did **automated tests** cover this event?” Coverage badges compare base vs this scope. |
-| **`coverage_scope`** (child event tree) | Same idea as comparison: “which **next** events were seen under coverage” when drilling into transitions. |
+| **`baseScope`** / **`baseExecutionScope`** | **Real-user / production** (or the environment that best reflects real behavior). Drives funnel stats: relative frequency, funnel position, histograms, terminal %, session counts. Prefer **`baseScope`** on transition/child-tree views; **`baseExecutionScope`** on events/list/detail/time-series (legacy name still accepted). |
+| **`comparisonScope`** / **`comparisonExecutionScope`** | **Secondary** window (often **QA / staging**) used to answer “did **automated tests** cover this event?” Coverage badges compare base vs this scope. |
+| **`coverageScope`** (child event tree / transition) | Same idea as comparison: “which **next** events were seen under coverage” when drilling into transitions. |
 | **`platform`** | **`WEB_EXECUTION_PLATFORM`**, **`IOS_EXECUTION_PLATFORM`**, or **`ANDROID_EXECUTION_PLATFORM`** — limits analytics to RUM rows stamped at ingest. Web/iOS/Android SDKs send **`testchimp-rum-platform: 1|2|3`** on **`/rum/session/start`** and **`/rum/events`**. Use on base and comparison scopes in multi-platform repos so web prod traffic is not mixed with native mobile. |
 
-Set **`automationEmitsOnly: true`** on **`comparisonExecutionScope`** or **`coverage_scope`** when you want coverage to count **only RUM emits that carry test identity** (`test_id` from the Playwright reporter, including native mobile when CI automation URLs are wired). That **excludes manual sessions** on the same environment so “covered” is not polluted by ad-hoc QA. Omit the field or set **`false`** to include all traffic in that scope (legacy behavior). **Do not rely on `automationEmitsOnly` on the base scope** for filtering real-user metrics—the platform ignores it for base aggregates; use it only on comparison/coverage scopes.
+Set **`automationEmitsOnly: true`** on **`comparisonScope`**, **`comparisonExecutionScope`**, or **`coverageScope`** when you want coverage to count **only RUM emits that carry test identity** (`test_id` from the Playwright reporter, including native mobile when CI automation URLs are wired). That **excludes manual sessions** on the same environment so “covered” is not polluted by ad-hoc QA. Omit the field or set **`false`** to include all traffic in that scope (legacy behavior). **Do not rely on `automationEmitsOnly` on the base scope** for filtering real-user metrics:the platform ignores it for base aggregates; use it only on comparison/coverage scopes.
 
 ### Recommended flow
 
-1. **`list-rum-environments`** — Lists environment tags present in data; pick env values for scopes.
-2. **`get-truecoverage-events`** — Body: `baseExecutionScope`, optional `comparisonExecutionScope` (add `automationEmitsOnly` on comparison when you want test-only coverage; set **`platform`** on each scope for web vs iOS vs Android — see [`cli.md`](./cli.md) § `ExecutionScope`). **Returns** `eventSummaries[]` with `eventTitle`, `relativeFrequency`, `coverageStatus` (PRESENT/ABSENT vs comparison), position/histogram summaries, `numUniqueSessions`, terminal %. **Ignored gaps are omitted** from MCP list responses — do not invent work for events users marked Ignore Gap in the TrueCoverage UI (purple chips). Session UI still shows them with `gapIgnored` for humans.
+1. **`list-truecoverage-dimensions`** with **`kind=environments`**: Lists environment tags present in data; pick env values for scopes (legacy: **`list-rum-environments`**).
+2. **`query-truecoverage`** with **`view=events`**: Body: prefer `baseScope` / optional `comparisonScope` (legacy `baseExecutionScope` / `comparisonExecutionScope` still accepted) (add `automationEmitsOnly` on comparison when you want test-only coverage; set **`platform`** on each scope for web vs iOS vs Android: see [`cli.md`](./cli.md) § `ExecutionScope`). **Returns** `eventSummaries[]` with `eventTitle`, `relativeFrequency`, `coverageStatus` (PRESENT/ABSENT vs comparison), position/histogram summaries, `numUniqueSessions`, terminal %. **Ignored gaps are omitted** from MCP list responses: do not invent work for events users marked Ignore Gap in the TrueCoverage UI (purple chips). Session UI still shows them with `gapIgnored` for humans.
 3. Choose high-impact gaps, then for the identified events that you want to drill in to:
-   - **`get-truecoverage-event-details`** — Time series, sample sessions, **metadata** breakdown with per-value **comparison coverage** (use `automationEmitsOnly` on `comparisonExecutionScope` to align metadata “covered” with test-tagged emits only). Skip metadata values flagged `gapIgnored` (or prefer UI “Ignored” slices).
-   - **`get-truecoverage-child-event-tree`** — Top **next** events after the current title; pass **`coverage_scope`** with `automationEmitsOnly` when transition coverage should ignore manual paths. MCP drops ABSENT+ignored transitions.
-   - **`get-truecoverage-event-transition`** / **`get-truecoverage-event-time-series`** — Deeper transition and metric series as needed.
-4. Turn gaps into a prioritized plan (tests and scenario coverage first; instrumentation only when truly missing in product code). **Never prioritize ignored TrueCoverage or scenario coverage gaps.**
+   - **`query-truecoverage`** **`view=event-details`**: Time series, sample sessions, **metadata** breakdown with per-value **comparison coverage** (use `automationEmitsOnly` on `comparisonExecutionScope` to align metadata “covered” with test-tagged emits only). Skip metadata values flagged `gapIgnored` (or prefer UI “Ignored” slices).
+   - **`query-truecoverage`** **`view=child-tree`**: Top **next** events after the current title; pass **`coverageScope`** with `automationEmitsOnly` when transition coverage should ignore manual paths. MCP drops ABSENT+ignored transitions.
+   - **`query-truecoverage`** **`view=transition`** / **`view=time-series`**: Deeper transition and metric series as needed.
+4. **`list-truecoverage-dimensions`** **`kind=event-metadata-keys`** + **`eventTitle`**, or **`kind=session-metadata-keys`**, to discover slicing dimensions before prioritizing metadata gaps.
+5. Turn gaps into a prioritized plan (tests and scenario coverage first; instrumentation only when truly missing in product code). **Never prioritize ignored TrueCoverage or scenario coverage gaps.**
 
 ### Interpreting "not covered" events (strict)
 
@@ -428,7 +429,7 @@ Use **flat** keys for cross-cutting dimensions that are not “owned” by one e
 
 **Per-event minimalism:** Attach only fields that **change how you interpret that event** for coverage and QA. Do **not** dump whole domain objects onto every emit. The goal is to answer: *which kinds of entities perform which actions, how often, and are those slices exercised in automated tests?*—without cardinality explosion.
 
-**Feedback loop (fixtures and tests):** Production-like traffic → distributions and transitions in TrueCoverage (e.g. `get-truecoverage-event-details`, `get-truecoverage-event-metadata-keys`, child event trees, time series) → **gaps** (common real slices with weak or missing test coverage) → **seed/probe endpoints** and **Playwright fixtures** (`mergeTests`, `<tests_root>/fixtures/`) that recreate those world-states → **SmartTests / API tests** → requirement scenarios where the product is under-specified. Dot-scoped keys make it obvious *which fixture dimensions* to extend (e.g. a `viewer` role fixture when `user.role=viewer` dominates a critical event).
+**Feedback loop (fixtures and tests):** Production-like traffic → distributions and transitions in TrueCoverage (e.g. **`query-truecoverage`** `event-details` / `child-tree` / `time-series`, **`list-truecoverage-dimensions`** `event-metadata-keys`) → **gaps** (common real slices with weak or missing test coverage) → **seed/probe endpoints** and **Playwright fixtures** (`mergeTests`, `<tests_root>/fixtures/`) that recreate those world-states → **SmartTests / API tests** → requirement scenarios where the product is under-specified. Dot-scoped keys make it obvious *which fixture dimensions* to extend (e.g. a `viewer` role fixture when `user.role=viewer` dominates a critical event).
 
 Dot notation **does not** relax the rules above: it is **namespacing** for allowed, low-cardinality dimensions—not permission to add PII, ids, or unbounded text.
 
@@ -481,7 +482,7 @@ Events do **not** require server-side registration. To avoid duplicate names and
 
 ## MCP tools (TrueCoverage)
 
-Configured via **`@testchimp/cli`** with `TESTCHIMP_API_KEY`: `list-rum-environments`, `get-truecoverage-events`, `get-truecoverage-event-details`, `get-truecoverage-child-event-tree`, `get-truecoverage-event-transition`, `get-truecoverage-event-time-series`, `get-truecoverage-session-metadata-keys`, `get-truecoverage-event-metadata-keys`.
+Configured via **`@testchimp/cli`** (≥ **2.11.0**) with `TESTCHIMP_API_KEY`: **`query-truecoverage`** and **`list-truecoverage-dimensions`** ([`cli.md`](./cli.md) § TrueCoverage). Legacy tool names in the [2.11.0 migration map](./cli.md#mcp-2110-truecoverage-consolidation) remain callable.
 
 ## When you are done
 

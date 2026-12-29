@@ -133,6 +133,12 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 3.1.0
+
+Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable. `SKILL.md` is substantially shorter (blocking gates stay in the entry file; workflow detail stays in references). Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. Contributor size budget: `AGENTS.md` + `scripts/check-skill-size`. MCP API stays **2.0.0**.
+
+---
+
 ## What’s new in 2.5.5
 
 Raw code coverage is now gitignored wherever it lands: the ignore entry is `**/.testchimp/coverage/` instead of `.testchimp/coverage/`, which only matched the repo root while the Playwright reporter writes under the tests folder. `connect-project` and `project-init` replace the old line on existing repos and untrack raw coverage that was already committed. CLI 2.7.2 and the restricted git-sync Action 1.2.1 also stop syncing any `.testchimp/` folder inside a mapped folder. Skill floors are unchanged.
@@ -256,7 +262,10 @@ testchimp-skills/
 ├── README.md                # Install + 1.0 overview (this file)
 ├── LICENSE
 ├── scripts/
-│   └── testchimp-preamble-check
+│   ├── testchimp-preamble-check
+│   ├── check-latest-versions
+│   └── check-skill-size
+├── AGENTS.md                # Contributor rules (not loaded by end-user skill routing)
 ├── references/              # One playbook (or deep dive) per concern
 │   ├── init-testchimp.md
 │   ├── project-init-testchimp.md
@@ -266,8 +275,7 @@ testchimp-skills/
 │   ├── author-plans.md
 │   ├── connect-to-test-env.md
 │   ├── execute-tests.md
-│   ├── run-smart-smoke.md
-│   ├── run-smart-regression.md  # legacy stub → run-smart-smoke
+│   ├── run-smart-smoke.md       # also accepts legacy /testchimp run smart regression
 │   ├── run-explorechimp.md
 │   ├── instrument-truecoverage.md
 │   ├── fix-code-coverage.md

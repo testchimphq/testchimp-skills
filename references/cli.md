@@ -2,7 +2,7 @@
 
 Use the **CLI** when the agent runs **shell commands** (CI, scripts, or hosts without MCP). Use **MCP** when the IDE/agent host exposes MCP tools. Both call the same TestChimp **`/api/mcp/*`** HTTP APIs.
 
-**MCP API 2.0.0 / CLI ≥ 2.0.5:** this skill (`metadata.required_mcp_version` **2.0.0**, `metadata.required_cli_version` **2.0.5**) documents the **2.0.0** tool names, the **2.0.1** **`--release`** flag, **`ask-user-question-async`** (CLI **2.0.2**), **`create-security-scan`** + `upsert-release` **`focusAreas`** (CLI **2.0.3**), and **`get-onboarding-status`** + **`WORKFLOW_STARTED`** + `user-id` header (CLI **2.0.5**) (91 tools, kebab-case parity; includes **`get-eaas-config`** and **`ask-about-testchimp`**). Hosted MCP at `https://mcp.testchimp.io/mcp` must be on **2.0.0**. Old `/api/mcp/*` paths remain hidden aliases for one client release. Release-catalog CLI flags use **`--release <label>`** (alias **`--release-version`**) and map to MCP field **`version`**. Do not pass a release label as `--version` — that is the global CLI package-version flag.
+**MCP API 2.0.0 / CLI ≥ 2.11.0:** this skill (`metadata.required_mcp_version` **2.0.0**, `metadata.required_cli_version` **2.11.0**) documents the **2.0.0** tool names, the **2.0.1** **`--release`** flag, **`ask-user-question-async`** (CLI **2.0.2**), **`create-security-scan`** + `upsert-release` **`focusAreas`** (CLI **2.0.3**), **`get-onboarding-status`** + **`WORKFLOW_STARTED`** + `user-id` header (CLI **2.0.5**), and **2.11.0** TrueCoverage consolidation (**`query-truecoverage`**, **`list-truecoverage-dimensions`**; legacy TrueCoverage subcommands remain callable). Listed tools: about **99** on stdio MCP, **98** on hosted (**108** registered including legacy aliases); kebab-case parity; includes **`get-eaas-config`** and **`ask-about-testchimp`**. Hosted MCP at `https://mcp.testchimp.io/mcp` must be on **2.0.0**. Old `/api/mcp/*` paths remain hidden aliases for one client release. Release-catalog CLI flags use **`--release <label>`** (alias **`--release-version`**) and map to MCP field **`version`**. Do not pass a release label as `--version`: that is the global CLI package-version flag.
 
 This page lists **every subcommand and flag** as implemented in the CLI (kebab-case flags; request bodies use **camelCase**). **`--json-input`** is available on every tool subcommand below except where noted; it merges **over** flags (JSON wins on conflicts).
 
@@ -48,6 +48,24 @@ Old 1.x tool names are gone. Use the 2.0.0 name and params below (same table as 
 **Kept unchanged:** **`get-eaas-config`** is still the connectivity / first-run / auth-gate check (empty body; empty `{}` is OK, **401** is not). Do **not** replace it with `ephemeral-environment action=CONFIG`. See § [**get-eaas-config**](#get-eaas-config).
 
 New / reshaped in 2.0.0: `list-issues`, `upsert-release`, `manage-test-run`, `ingest-scenario-execution`, `list-execution-job-dimension-values`, `list-test-planning-trends`, `select-smart-smoke-tests`. `get-org-capabilities` is unchanged as a tool name (empty body) and now includes `planLabel`, trial fields, and `chimphandsCredits`. Product Q&A tools **`ask-about-testchimp`** and **`ask-testchimp-question`** are a last-resort lookup — see § [**ask-about-testchimp**](#ask-about-testchimp--ask-testchimp-question).
+
+## MCP 2.11.0 TrueCoverage consolidation
+
+Prefer the listed tools below. Older TrueCoverage tool names and CLI subcommands **remain callable** (unlisted on hosted MCP catalogs but still routed by the CLI/MCP server). See § [**TrueCoverage**](#truecoverage).
+
+| Old MCP tool / CLI subcommand | New MCP tool / CLI | Notes |
+|---|---|---|
+| `list-rum-environments` | `list-truecoverage-dimensions` | `kind=environments` (CLI `--kind environments`) |
+| `get-truecoverage-session-metadata-keys` | `list-truecoverage-dimensions` | `kind=session-metadata-keys` (CLI `--kind session-metadata-keys`) |
+| `get-truecoverage-event-metadata-keys` | `list-truecoverage-dimensions` | `kind=event-metadata-keys` + **`eventTitle`** (CLI `--kind event-metadata-keys` + `--event-title`) |
+| `get-truecoverage-events` | `query-truecoverage` | `view=events` (CLI `--view events`) |
+| `get-truecoverage-event-details` | `query-truecoverage` | `view=event-details` + **`eventTitle`** |
+| `get-truecoverage-event-time-series` | `query-truecoverage` | `view=time-series`; optional **`metricType`** |
+| `get-truecoverage-event-transition` | `query-truecoverage` | `view=transition` + **`eventTitle`** + **`nextEventTitle`** |
+| `get-truecoverage-child-event-tree` | `query-truecoverage` | `view=child-tree` + **`eventTitle`** |
+| `get-release-code-coverage` | `get-code-coverage` | Release optional on **`get-code-coverage`**; `coverageScope` **`CHANGED`** \| **`ALL`** (alias fixed **`CHANGED`** only) |
+
+Scope JSON: prefer **`baseScope`** / **`comparisonScope`** on transition and child-tree views; **`baseExecutionScope`** / **`comparisonExecutionScope`** remain accepted on list/detail/time-series views; **`coverageScope`** remains on child-tree and transition (legacy names merge the same way in **`--json-input`**).
 
 ## Install
 
@@ -1238,13 +1256,38 @@ testchimp ephemeral-environment --action STATUS --bns-environment-id "<id>"
 MCP/CLI TrueCoverage endpoints deserialize the POST body with **Protobuf `JsonFormat`** (same as `/rum/analytics/*` in featureservice). Use **camelCase** JSON keys everywhere (proto sources use `snake_case`; **do not** send `snake_case` in JSON).
 
 - **Proto sources:** `rum_service.proto` (`ListEventsRequest`, `GetEventDetailsRequest`, …), `common.proto` (`TimeWindow`, `TypedValue`).
-- **Invocation:** seed common fields with flags (`--environment`, `--relative-window`, `--platform`, `--event-title`, …) and/or pass full bodies with **`--json-input '<json>'`** (JSON wins on merge). **`get-truecoverage-event-metadata-keys`** needs **`--event-title`** or `eventTitle` in JSON. Set **`platform`** inside each **`ExecutionScope`** (same as **`environment`**, **`timeWindow`**, etc.).
+- **Listed tools (CLI ≥ 2.11.0):** **`query-truecoverage`** (all analytics views) and **`list-truecoverage-dimensions`** (environment and metadata-key discovery). Legacy per-view MCP tools and CLI subcommands ([§ MCP 2.11.0 TrueCoverage consolidation](#mcp-2110-truecoverage-consolidation)) remain callable.
+- **Invocation:** seed common fields with flags (`--view`, `--kind`, `--environment`, `--relative-window`, `--platform`, `--event-title`, …) and/or pass full bodies with **`--json-input '<json>'`** (JSON wins on merge). Set **`platform`** inside each **`ExecutionScope`** (same as **`environment`**, **`timeWindow`**, etc.).
 - **Time window (required):** nest under **`timeWindow`**. CLI **`--relative-window 604800s`** seeds `timeWindow: { relativeWindow: "604800s" }` on the base scope. In JSON/MCP, use **`"timeWindow":{"relativeWindow":"604800s"}`** (Duration string ending in **`s`**). **Do not** put flat **`relativeWindow`** (or `{ "seconds": … }`) as a sibling of **`environment`** on the scope — `@testchimp/cli` ≥ **0.1.11** rejects that shape.
 - **RUM ingest:** client SDKs stamp platform on every batch via HTTP header **`testchimp-rum-platform`** (`1` = web, `2` = iOS, `3` = Android). Analytics scopes filter on the stored enum, not on request-body platform fields on individual events.
 
-### Scope-seeding flags (TrueCoverage analytics tools)
+### `query-truecoverage`
 
-These seed **`baseExecutionScope`** / **`baseScope`** (JSON merges on top; JSON wins):
+**MCP:** `query-truecoverage` · **CLI:** `testchimp query-truecoverage`
+
+| Field / flag | Required when | Notes |
+|--------------|---------------|--------|
+| `view` / `--view` | Always | **`events`** \| **`event-details`** \| **`time-series`** \| **`transition`** \| **`child-tree`** |
+| `eventTitle` / `--event-title` | `event-details`, `transition`, `child-tree` | Which event (and parent for child-tree). |
+| `nextEventTitle` / `--next-event-title` | `transition` | Destination event title. |
+| `metricType` / `--metric-type` | Optional for `time-series` | **`EventTimeSeriesMetricType`** enum name (see below). |
+
+**Scope fields in `--json-input`:** prefer **`baseScope`** / **`comparisonScope`** on **`transition`** and **`child-tree`**; **`baseExecutionScope`** / **`comparisonExecutionScope`** on **`events`**, **`event-details`**, and **`time-series`**; **`coverageScope`** on **`transition`** and **`child-tree`** for coverage columns. Legacy field names are accepted and map to the same proto messages.
+
+Routed by `view` to the same POST bodies as the legacy tools (see [legacy routes](#legacy-truecoverage-subcommands-still-callable)).
+
+### `list-truecoverage-dimensions`
+
+**MCP:** `list-truecoverage-dimensions` · **CLI:** `testchimp list-truecoverage-dimensions`
+
+| Field / flag | Required when | Notes |
+|--------------|---------------|--------|
+| `kind` / `--kind` | Always | **`environments`** \| **`session-metadata-keys`** \| **`event-metadata-keys`** |
+| `eventTitle` / `--event-title` | `kind=event-metadata-keys` | Event whose metadata keys to list. |
+
+### Scope-seeding flags (`query-truecoverage`)
+
+These seed the base scope (and merge under **`baseExecutionScope`** / **`baseScope`** depending on view; JSON merges on top; JSON wins):
 
 | Flag | Seeds |
 |------|--------|
@@ -1254,22 +1297,35 @@ These seed **`baseExecutionScope`** / **`baseScope`** (JSON merges on top; JSON 
 | `--release <s>` | `release` |
 | `--branch-name <s>` | `branchName` |
 
-Also: `--event-title`, `--next-event-title`, `--metric-type` on the tools that need them.
+Also: `--event-title`, `--next-event-title`, `--metric-type` when the selected **`view`** needs them.
 
-### TrueCoverage subcommand → API route
+### Listed TrueCoverage tools → API route
 
-| Subcommand | API route (POST) | `--json-input` body (proto message) |
-|------------|------------------|-------------------------------------|
-| `list-rum-environments` | `/api/mcp/list_rum_environments` | Empty object **`{}`**. |
-| `get-truecoverage-events` | `/api/mcp/truecoverage_list_events` | **`ListEventsRequest`** |
-| `get-truecoverage-event-details` | `/api/mcp/truecoverage_event_details` | **`GetEventDetailsRequest`** |
-| `get-truecoverage-child-event-tree` | `/api/mcp/truecoverage_list_child_event_tree` | **`ListChildEventTreeRequest`** |
-| `get-truecoverage-event-transition` | `/api/mcp/truecoverage_detailed_event_transition` | **`GetDetailedEventTransitionSummaryRequest`** |
-| `get-truecoverage-event-time-series` | `/api/mcp/truecoverage_event_time_series` | **`EventTimeSeriesRequest`** |
-| `get-truecoverage-session-metadata-keys` | `/api/mcp/truecoverage_session_metadata_keys` | Empty object **`{}`**. |
-| `get-truecoverage-event-metadata-keys` | `/api/mcp/truecoverage_event_metadata_keys` | **`ListEventMetadataKeysRequest`** (or flag; see row below) |
+| Listed tool / CLI | API route (POST) | Body (by `view` / `kind`) |
+|-------------------|------------------|---------------------------|
+| `list-truecoverage-dimensions` `kind=environments` | `/api/mcp/list_rum_environments` | **`{}`** |
+| `list-truecoverage-dimensions` `kind=session-metadata-keys` | `/api/mcp/truecoverage_session_metadata_keys` | **`{}`** |
+| `list-truecoverage-dimensions` `kind=event-metadata-keys` | `/api/mcp/truecoverage_event_metadata_keys` | **`ListEventMetadataKeysRequest`** |
+| `query-truecoverage` `view=events` | `/api/mcp/truecoverage_list_events` | **`ListEventsRequest`** |
+| `query-truecoverage` `view=event-details` | `/api/mcp/truecoverage_event_details` | **`GetEventDetailsRequest`** |
+| `query-truecoverage` `view=child-tree` | `/api/mcp/truecoverage_list_child_event_tree` | **`ListChildEventTreeRequest`** |
+| `query-truecoverage` `view=transition` | `/api/mcp/truecoverage_detailed_event_transition` | **`GetDetailedEventTransitionSummaryRequest`** |
+| `query-truecoverage` `view=time-series` | `/api/mcp/truecoverage_event_time_series` | **`EventTimeSeriesRequest`** |
 
-For **`get-truecoverage-event-metadata-keys`**, supply **`eventTitle`** via **`--event-title <title>`** or inside **`--json-input`** as **`{"eventTitle":"…"}`** (merged; JSON wins if both set).
+For **`kind=event-metadata-keys`** (or **`view`** values that need a title), supply **`eventTitle`** via **`--event-title <title>`** or inside **`--json-input`** as **`{"eventTitle":"…"}`** (merged; JSON wins if both set).
+
+### Legacy TrueCoverage subcommands (still callable)
+
+| Legacy subcommand | Same API route as |
+|-------------------|-------------------|
+| `list-rum-environments` | `list-truecoverage-dimensions --kind environments` |
+| `get-truecoverage-session-metadata-keys` | `list-truecoverage-dimensions --kind session-metadata-keys` |
+| `get-truecoverage-event-metadata-keys` | `list-truecoverage-dimensions --kind event-metadata-keys` |
+| `get-truecoverage-events` | `query-truecoverage --view events` |
+| `get-truecoverage-event-details` | `query-truecoverage --view event-details` |
+| `get-truecoverage-child-event-tree` | `query-truecoverage --view child-tree` |
+| `get-truecoverage-event-transition` | `query-truecoverage --view transition` |
+| `get-truecoverage-event-time-series` | `query-truecoverage --view time-series` |
 
 ### JSON encoding rules (protobuf JSON mapping)
 
@@ -1335,14 +1391,14 @@ Exactly **one** of:
 
 ### Per-request JSON payloads (`--json-input`)
 
-#### `ListEventsRequest` — `get-truecoverage-events`
+#### `ListEventsRequest`: `query-truecoverage` `view=events` (legacy `get-truecoverage-events`)
 
 | Field | Type | Notes |
 |-------|------|--------|
 | `baseExecutionScope` | `ExecutionScope` | Baseline funnel / session set. |
 | `comparisonExecutionScope` | `ExecutionScope` | Optional second scope (e.g. coverage-aligned). |
 
-#### `GetEventDetailsRequest` — `get-truecoverage-event-details`
+#### `GetEventDetailsRequest`: `query-truecoverage` `view=event-details` (legacy `get-truecoverage-event-details`)
 
 | Field | Type | Notes |
 |-------|------|--------|
@@ -1350,7 +1406,7 @@ Exactly **one** of:
 | `comparisonExecutionScope` | `ExecutionScope` | Optional. |
 | `eventTitle` | string | **Required** — which event’s detail view. |
 
-#### `ListChildEventTreeRequest` — `get-truecoverage-child-event-tree`
+#### `ListChildEventTreeRequest`: `query-truecoverage` `view=child-tree` (legacy `get-truecoverage-child-event-tree`)
 
 | Field | Type | Notes |
 |-------|------|--------|
@@ -1360,7 +1416,7 @@ Exactly **one** of:
 
 **Note:** `metadataFilters` inside scopes are **ignored** for transition funnel stats (proto).
 
-#### `GetDetailedEventTransitionSummaryRequest` — `get-truecoverage-event-transition`
+#### `GetDetailedEventTransitionSummaryRequest`: `query-truecoverage` `view=transition` (legacy `get-truecoverage-event-transition`)
 
 | Field | Type | Notes |
 |-------|------|--------|
@@ -1371,7 +1427,7 @@ Exactly **one** of:
 
 **Note:** `metadataFilters` inside scopes are **ignored** (same as child-event tree).
 
-#### `EventTimeSeriesRequest` — `get-truecoverage-event-time-series`
+#### `EventTimeSeriesRequest`: `query-truecoverage` `view=time-series` (legacy `get-truecoverage-event-time-series`)
 
 | Field | Type | Notes |
 |-------|------|--------|
@@ -1383,7 +1439,7 @@ Exactly **one** of:
 
 `EVENT_TIME_SERIES_METRIC_UNSPECIFIED` \| `SESSION_COUNT` \| `RELATIVE_FREQUENCY` \| `PERCENTAGE_TERMINAL_EVENT` \| `SESSION_POSITION` \| `TIME_TO_NEXT_EVENT` \| `REVERSE_INDEX` \| `TIME_FROM_START` \| `TIME_TO_END` \| `TIME_SINCE_PREVIOUS_EVENT`
 
-#### `ListEventMetadataKeysRequest` — `get-truecoverage-event-metadata-keys`
+#### `ListEventMetadataKeysRequest`: `list-truecoverage-dimensions` `kind=event-metadata-keys` (legacy `get-truecoverage-event-metadata-keys`)
 
 | Field | Type | Notes |
 |-------|------|--------|
@@ -1391,35 +1447,43 @@ Exactly **one** of:
 
 ### Examples
 
+List RUM environment tags:
+
+```bash
+testchimp list-truecoverage-dimensions --kind environments
+```
+
 Relative window via flags (last 7 days):
 
 ```bash
-testchimp get-truecoverage-events --environment QA --relative-window 604800s
+testchimp query-truecoverage --view events --environment QA --relative-window 604800s
 ```
 
-Same via `--json-input`:
+Same via `--json-input` (legacy scope field names still accepted):
 
 ```bash
-testchimp get-truecoverage-events --json-input '{"baseExecutionScope":{"environment":"QA","timeWindow":{"relativeWindow":"604800s"}}}'
+testchimp query-truecoverage --view events --json-input '{"baseScope":{"environment":"QA","timeWindow":{"relativeWindow":"604800s"}}}'
 ```
 
 Fixed calendar window:
 
 ```bash
-testchimp get-truecoverage-events --json-input '{"baseExecutionScope":{"environment":"production","timeWindow":{"fixedWindow":{"startTime":"2026-04-01T00:00:00.000Z","endTime":"2026-04-23T23:59:59.000Z"}}},"comparisonExecutionScope":{"environment":"production","timeWindow":{"relativeWindow":"604800s"},"automationEmitsOnly":true}}'
+testchimp query-truecoverage --view events --json-input '{"baseExecutionScope":{"environment":"production","timeWindow":{"fixedWindow":{"startTime":"2026-04-01T00:00:00.000Z","endTime":"2026-04-23T23:59:59.000Z"}}},"comparisonExecutionScope":{"environment":"production","timeWindow":{"relativeWindow":"604800s"},"automationEmitsOnly":true}}'
 ```
 
 Event details:
 
 ```bash
-testchimp get-truecoverage-event-details --json-input '{"eventTitle":"Checkout completed","baseExecutionScope":{"environment":"QA","timeWindow":{"relativeWindow":"2592000s"}}}'
+testchimp query-truecoverage --view event-details --event-title "Checkout completed" --json-input '{"baseScope":{"environment":"QA","timeWindow":{"relativeWindow":"2592000s"}}}'
 ```
 
 Prod iOS real users vs QA iOS automation:
 
 ```bash
-testchimp get-truecoverage-events --json-input '{"baseExecutionScope":{"environment":"prod","platform":"IOS_EXECUTION_PLATFORM","timeWindow":{"relativeWindow":"2592000s"}},"comparisonExecutionScope":{"environment":"QA","platform":"IOS_EXECUTION_PLATFORM","timeWindow":{"relativeWindow":"2592000s"},"automationEmitsOnly":true}}'
+testchimp query-truecoverage --view events --json-input '{"baseExecutionScope":{"environment":"prod","platform":"IOS_EXECUTION_PLATFORM","timeWindow":{"relativeWindow":"2592000s"}},"comparisonExecutionScope":{"environment":"QA","platform":"IOS_EXECUTION_PLATFORM","timeWindow":{"relativeWindow":"2592000s"},"automationEmitsOnly":true}}'
 ```
+
+Legacy subcommands in the table above accept the same flags and JSON bodies if scripts still call them.
 
 Deeper product context: [instrument-truecoverage.md](./instrument-truecoverage.md).
 

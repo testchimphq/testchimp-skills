@@ -8,3 +8,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node scripts/check-latest-versions
+      - run: node scripts/check-skill-size
