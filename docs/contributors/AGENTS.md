@@ -1,6 +1,6 @@
 # Agent contributor rules (not part of the end-user skill load)
 
-These rules are for coding agents that change this repository. End-user hosts load `SKILL.md` and routed `references/` / `commands/` files; they do not need this file.
+These rules are for coding agents that change **this** repository (testchimp-skills). Keep this file under `docs/contributors/` — not the repo root — so Codex, Cursor, Gemini, and Claude do not pick it up as project/`AGENTS.md` instructions when the skill is installed as a plugin into an end-user workspace. End-user hosts load `SKILL.md` and routed `references/` / `commands/` files only.
 
 ## `SKILL.md` size budget
 

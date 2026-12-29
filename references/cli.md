@@ -2,7 +2,7 @@
 
 Use the **CLI** when the agent runs **shell commands** (CI, scripts, or hosts without MCP). Use **MCP** when the IDE/agent host exposes MCP tools. Both call the same TestChimp **`/api/mcp/*`** HTTP APIs.
 
-**MCP API 2.0.0 / CLI ≥ 2.11.0:** this skill (`metadata.required_mcp_version` **2.0.0**, `metadata.required_cli_version` **2.11.0**) documents the **2.0.0** tool names, the **2.0.1** **`--release`** flag, **`ask-user-question-async`** (CLI **2.0.2**), **`create-security-scan`** + `upsert-release` **`focusAreas`** (CLI **2.0.3**), **`get-onboarding-status`** + **`WORKFLOW_STARTED`** + `user-id` header (CLI **2.0.5**), and **2.11.0** TrueCoverage consolidation (**`query-truecoverage`**, **`list-truecoverage-dimensions`**; legacy TrueCoverage subcommands remain callable). Listed tools: about **99** on stdio MCP, **98** on hosted (**108** registered including legacy aliases); kebab-case parity; includes **`get-eaas-config`** and **`ask-about-testchimp`**. Hosted MCP at `https://mcp.testchimp.io/mcp` must be on **2.0.0**. Old `/api/mcp/*` paths remain hidden aliases for one client release. Release-catalog CLI flags use **`--release <label>`** (alias **`--release-version`**) and map to MCP field **`version`**. Do not pass a release label as `--version`: that is the global CLI package-version flag.
+**MCP API 2.0.0 / CLI ≥ 2.11.0:** this skill (`metadata.required_mcp_version` **2.0.0**, `metadata.required_cli_version` **2.11.0**) documents the **2.0.0** tool names, the **2.0.1** **`--release`** flag, **`ask-user-question-async`** (CLI **2.0.2**), **`create-security-scan`** + `upsert-release` **`focusAreas`** (CLI **2.0.3**), **`get-onboarding-status`** + **`WORKFLOW_STARTED`** + `user-id` header (CLI **2.0.5**), and **2.11.0** TrueCoverage consolidation (**`query-truecoverage`**, **`list-truecoverage-dimensions`**; legacy TrueCoverage subcommands remain callable). Prefer the consolidated TrueCoverage tools when listed; if a connected MCP server does not expose them yet (or returns unknown tool / method not found), use the legacy per-view names in the [2.11.0 migration map](#mcp-2110-truecoverage-consolidation). Hosted MCP at `https://mcp.testchimp.io/mcp` must be on **2.0.0**. Old `/api/mcp/*` paths remain hidden aliases for one client release. Release-catalog CLI flags use **`--release <label>`** (alias **`--release-version`**) and map to MCP field **`version`**. Do not pass a release label as `--version`: that is the global CLI package-version flag.
 
 This page lists **every subcommand and flag** as implemented in the CLI (kebab-case flags; request bodies use **camelCase**). **`--json-input`** is available on every tool subcommand below except where noted; it merges **over** flags (JSON wins on conflicts).
 
@@ -51,7 +51,7 @@ New / reshaped in 2.0.0: `list-issues`, `upsert-release`, `manage-test-run`, `in
 
 ## MCP 2.11.0 TrueCoverage consolidation
 
-Prefer the listed tools below. Older TrueCoverage tool names and CLI subcommands **remain callable** (unlisted on hosted MCP catalogs but still routed by the CLI/MCP server). See § [**TrueCoverage**](#truecoverage).
+Prefer the listed tools below when the connected MCP server exposes them. Older TrueCoverage tool names and CLI subcommands **remain callable**. If hosted MCP does not list the new names yet (or a call returns unknown tool / method not found), use the **Old** column until the host reloads a CLI ≥ **2.11.0** server. See § [**TrueCoverage**](#truecoverage).
 
 | Old MCP tool / CLI subcommand | New MCP tool / CLI | Notes |
 |---|---|---|

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fails when SKILL.md exceeds the contributor size budget (see AGENTS.md).
+// Fails when SKILL.md exceeds the contributor size budget (see docs/contributors/AGENTS.md).
 // Soft ceiling is advisory (stderr warning); hard ceiling fails the check.
 'use strict';
 const fs = require('fs');

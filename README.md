@@ -135,7 +135,7 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ## What’s new in 3.1.0
 
-Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable. `SKILL.md` is substantially shorter (blocking gates stay in the entry file; workflow detail stays in references). Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. Contributor size budget: `AGENTS.md` + `scripts/check-skill-size`. MCP API stays **2.0.0**.
+Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet. Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. Contributor size budget: [`docs/contributors/AGENTS.md`](docs/contributors/AGENTS.md) + `scripts/check-skill-size` (not at repo root, so plugin installs do not pick it up as end-user instructions). MCP API stays **2.0.0**.
 
 ---
 
@@ -265,7 +265,7 @@ testchimp-skills/
 │   ├── testchimp-preamble-check
 │   ├── check-latest-versions
 │   └── check-skill-size
-├── AGENTS.md                # Contributor rules (not loaded by end-user skill routing)
+├── docs/contributors/AGENTS.md  # Contributor rules only (not at root; not loaded by plugin hosts)
 ├── references/              # One playbook (or deep dive) per concern
 │   ├── init-testchimp.md
 │   ├── project-init-testchimp.md
