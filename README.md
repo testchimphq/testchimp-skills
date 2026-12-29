@@ -135,7 +135,7 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ## What’s new in 3.1.0
 
-Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet. Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. Contributor size budget: [`docs/contributors/AGENTS.md`](docs/contributors/AGENTS.md) + `scripts/check-skill-size` (not at repo root, so plugin installs do not pick it up as end-user instructions). MCP API stays **2.0.0**.
+Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet. Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps the develop wording for safety, approval, credential, and P0 rules. MCP API stays **2.0.0**.
 
 ---
 
@@ -265,7 +265,7 @@ testchimp-skills/
 │   ├── testchimp-preamble-check
 │   ├── check-latest-versions
 │   └── check-skill-size
-├── docs/contributors/AGENTS.md  # Contributor rules only (not at root; not loaded by plugin hosts)
+├── docs/contributors/AGENTS.md  # Same contributor rules as README (not at root; plugin hosts skip it)
 ├── references/              # One playbook (or deep dive) per concern
 │   ├── init-testchimp.md
 │   ├── project-init-testchimp.md
@@ -465,6 +465,19 @@ Data is hosted in the US. The SOC 2 Type 2 audit is in progress.
 
 - **Privacy policy:** https://testchimp.io/privacy-policy
 - **Terms:** https://testchimp.io/terms-conditions
+
+## Contributors
+
+These rules are for maintainers of this repository. They are also in [`docs/contributors/AGENTS.md`](docs/contributors/AGENTS.md). That path is not the repo root, so Codex, Cursor, Gemini, and Claude do not load it as project instructions when this skill is installed as a plugin.
+
+When you change `SKILL.md`:
+
+1. Keep safety, approval, ordering, credential, and P0 rules in their original wording. Do not paraphrase, add, or remove conditions on those rules.
+2. Delete text only when the same instruction is already on the same path. If a block of detail leaves `SKILL.md`, copy it verbatim into a reference and replace it with a one-line pointer that says when the agent must read it. If the detail is needed on every invocation, keep it inline.
+3. Do not rewrite original wording just for brevity, and do not strip existing em dashes.
+4. Compare the old and new `SKILL.md` for changed behaviour, and check that markdown links and anchors still resolve.
+
+There is no `SKILL.md` word-count target. `scripts/check-skill-size` only prints the current count.
 
 ## Privacy and support
 

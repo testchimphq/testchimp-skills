@@ -1,26 +1,12 @@
 #!/usr/bin/env node
-// Fails when SKILL.md exceeds the contributor size budget (see docs/contributors/AGENTS.md).
-// Soft ceiling is advisory (stderr warning); hard ceiling fails the check.
+// Prints SKILL.md word count. Length is informational; there is no size budget.
+// Contributor rules: README.md (Contributors) and docs/contributors/AGENTS.md.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
-const SOFT = 6500;
-const HARD = 7500;
 const skillPath = path.join(__dirname, '..', 'SKILL.md');
 const text = fs.readFileSync(skillPath, 'utf8');
 const words = text.trim().split(/\s+/).filter(Boolean).length;
 
-console.log(`SKILL.md: ${words} words (soft ${SOFT}, hard ${HARD})`);
-if (words > HARD) {
-  console.error(
-    `FAIL: SKILL.md is ${words} words (hard ceiling ${HARD}). Move workflow detail into references/ and keep blocking gates in SKILL.md.`
-  );
-  process.exit(1);
-}
-if (words > SOFT) {
-  console.error(
-    `WARN: SKILL.md is ${words} words (soft ceiling ${SOFT}). Prefer moving detail into the reference the workflow already loads.`
-  );
-}
-console.log('OK: SKILL.md within size budget.');
+console.log(`SKILL.md: ${words} words (no size budget; behaviour must stay intact).`);
