@@ -1,8 +1,8 @@
 # /testchimp connect-project
 
-**Links this repo to one TestChimp project** by writing `.testchimp/project.json`. Run it once per repo. The agent's MCP sign-in is enough to connect; `testchimp login` is asked for only when the CLI or a local test runner needs it.
+**Links this repo to one TestChimp project** by writing `.testchimp/project.json`. Run it once per repo. Natural language is enough (a slash command is not required): “connect this repo to TestChimp”, “create a TestChimp project for this repo”, “connect this repo to TestChimp project <name>”, “connect this repo to one of my TestChimp projects”. The project name is optional: without it, `list-projects` plus a picker. The agent's MCP sign-in is enough to connect; `testchimp login` is asked for only when the CLI or a local test runner needs it.
 
-**Claude Code plugin command:** **`/testchimp connect-project`** (menu alias **`/testchimp:connect-project`**). Other hosts: the same words. `/testchimp init` delegates here. `/testchimp check connectivity` is retired (see [`check-connectivity.md`](./check-connectivity.md)).
+**Claude Code plugin command:** **`/testchimp connect-project`** (menu alias **`/testchimp:connect-project`**). Other hosts: the same words or the natural-language phrases above. `/testchimp init` delegates here. `/testchimp check connectivity` is retired (see [`check-connectivity.md`](./check-connectivity.md)).
 
 Not a catalog workflow: no plan file, no approval, no `report-agent-action`.
 
@@ -29,11 +29,12 @@ Every hosted / plugin MCP call passes `project.json`'s `projectId` as the **`pro
 ## Steps
 
 1. **Check the preamble output.** `TESTCHIMP_PROJECT_JSON:` means the repo is linked: unless the user asked to switch projects, skip to step 5 (verify). `TESTCHIMP_CREDS:` or `AUTH_MIGRATION_RECOMMENDED` means the repo still uses `creds.json` or the older `.testchimp/mcp.json`: follow [Moving from creds.json](#moving-from-credsjson).
-2. **List the projects.** Call **`list-projects`** `{}`. (If no tool can list projects, run `npx -y @testchimp/cli@latest login` first, or ask the user to copy `project.json` from TestChimp, create-project wizard, **Install manually**.)
-   - **Named in the prompt:** match that `projectName` (case-insensitive) first and confirm it in one line.
-   - **No real project** (the list is empty, or holds only the sample project: `isDemo`, named `.DemoProject`): the sample project is never linked to a repo. When the result has `next_step`, give the user the web app link in it first. If they would rather do it here, suggest a name from the repo folder, get their yes, and call **`create-project`** `{ "projectName": "<name>" }`. If the tool is missing or answers 403 or 412, say why and give `https://prod.testchimp.io/create-project?utm_source=mcp&utm_medium=connect_project`.
+2. **List the projects.** Call **`list-projects`** `{}`. (If no tool can list projects, run `npx -y @testchimp/cli@latest login` first, or ask the user to copy `project.json` from TestChimp, create-project wizard, **Install manually**.) When the result has `next_step`, follow it as written.
+   - **Create asked in the prompt** (e.g. "create a TestChimp project for this repo"): that is the ask. Suggest a name from the repo folder (or the name they gave), confirm that name in one line, then call **`create-project`** `{ "projectName": "<name>" }`. Do not also ask whether to create. Use the returned `projectId` in step 3 and skip the rest of this step. If the tool is missing or answers 403 or 412, say why and give `https://prod.testchimp.io/create-project?utm_source=mcp&utm_medium=connect_project`.
+   - **Named in the prompt:** match that `projectName` (case-insensitive) first and confirm it in one line. The name is optional: without one, list then pick as below.
+   - **No real project** (the list is empty, or holds only the sample project: `isDemo`, named `.DemoProject`): the sample project is never linked to a repo. Offer **`create-project`** first: suggest a name from the repo folder, get their yes, and call **`create-project`** `{ "projectName": "<name>" }`. Never create a project they did not ask for. If the tool is missing or answers 403 or 412, say why and give `https://prod.testchimp.io/create-project?utm_source=mcp&utm_medium=connect_project`.
    - **One project:** confirm it in one line. **Several:** suggest the likely match and let the user pick.
-3. **Write `.testchimp/project.json`** with the file-write tool, keeping any `cliVersion` already there.
+3. **Write `.testchimp/project.json`** with the file-write tool, using the `projectId` returned by **`create-project`** when you just created, otherwise the id of the project picked above. Keep any `cliVersion` already there.
 4. **Update `.gitignore`** as above and tell the user to commit `project.json`.
 5. **Verify with one call:** **`get-eaas-config`** `{}` with `projectId` through the MCP server. Its OAuth sign-in is all this needs: do **not** ask for `testchimp login` when MCP tools work. No MCP tools: use the CLI as the fallback (log in as below, then `testchimp get-eaas-config` from inside the repo).
    - **Success:** "Linked this repo to **<projectName>** and connected." Then the [hand-back](./onboarding-next-step.md).

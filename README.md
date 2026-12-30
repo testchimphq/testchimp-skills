@@ -133,6 +133,12 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ---
 
+## What’s new in 3.1.0
+
+Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet; the low-level fallback lives in [`references/cli.md`](references/cli.md#mcp-2110-truecoverage-consolidation). Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps the develop wording for safety, approval, credential, and P0 rules. Deep slimming of `SKILL.md` is deferred. MCP API stays **2.0.0**. `connect-project` follows `list-projects` `next_step` as written (confirm a name and offer `create-project` first when the account has no project of its own); skill **3.0.6** and earlier gave the web app link first. Natural language such as “connect this repo to TestChimp” or “create a TestChimp project for this repo” routes to connect-project (a slash command is not required); a prompt that already asks to create treats that as the ask.
+
+---
+
 ## What’s new in 2.5.5
 
 Raw code coverage is now gitignored wherever it lands: the ignore entry is `**/.testchimp/coverage/` instead of `.testchimp/coverage/`, which only matched the repo root while the Playwright reporter writes under the tests folder. `connect-project` and `project-init` replace the old line on existing repos and untrack raw coverage that was already committed. CLI 2.7.2 and the restricted git-sync Action 1.2.1 also stop syncing any `.testchimp/` folder inside a mapped folder. Skill floors are unchanged.
@@ -256,7 +262,10 @@ testchimp-skills/
 ├── README.md                # Install + 1.0 overview (this file)
 ├── LICENSE
 ├── scripts/
-│   └── testchimp-preamble-check
+│   ├── testchimp-preamble-check
+│   ├── check-latest-versions
+│   └── check-skill-size
+├── docs/contributors/AGENTS.md  # Same contributor rules as README (not at root; plugin hosts skip it)
 ├── references/              # One playbook (or deep dive) per concern
 │   ├── init-testchimp.md
 │   ├── project-init-testchimp.md
@@ -266,8 +275,7 @@ testchimp-skills/
 │   ├── author-plans.md
 │   ├── connect-to-test-env.md
 │   ├── execute-tests.md
-│   ├── run-smart-smoke.md
-│   ├── run-smart-regression.md  # legacy stub → run-smart-smoke
+│   ├── run-smart-smoke.md       # also accepts legacy /testchimp run smart regression
 │   ├── run-explorechimp.md
 │   ├── instrument-truecoverage.md
 │   ├── fix-code-coverage.md
@@ -457,6 +465,19 @@ Data is hosted in the US. The SOC 2 Type 2 audit is in progress.
 
 - **Privacy policy:** https://testchimp.io/privacy-policy
 - **Terms:** https://testchimp.io/terms-conditions
+
+## Contributors
+
+These rules are for maintainers of this repository. They are also in [`docs/contributors/AGENTS.md`](docs/contributors/AGENTS.md). That path is not the repo root, so Codex, Cursor, Gemini, and Claude do not load it as project instructions when this skill is installed as a plugin.
+
+When you change `SKILL.md`:
+
+1. Keep safety, approval, ordering, credential, and P0 rules in their original wording. Do not paraphrase, add, or remove conditions on those rules.
+2. Delete text only when the same instruction is already on the same path. If a block of detail leaves `SKILL.md`, copy it verbatim into a reference and replace it with a one-line pointer that says when the agent must read it. If the detail is needed on every invocation, keep it inline.
+3. Do not rewrite original wording just for brevity, and do not strip existing em dashes.
+4. Compare the old and new `SKILL.md` for changed behaviour, and check that markdown links and anchors still resolve.
+
+`SKILL.md` has a contributor size budget of **11,100** words. `scripts/check-skill-size` fails when the entry file is longer than that.
 
 ## Privacy and support
 

@@ -1,6 +1,6 @@
 ---
 name: connect-project
-description: Link this repo to one of your TestChimp projects (writes .testchimp/project.json) and confirm the agent is connected. Use when the user runs /testchimp:connect-project.
+description: Link this repo to one of your TestChimp projects (writes .testchimp/project.json) and confirm the agent is connected. Optional project name; without it, lists projects and shows a picker. Use when the user runs /testchimp:connect-project, or asks in natural language to connect this repo to TestChimp or create a TestChimp project for this repo.
 disable-model-invocation: true
 ---
 

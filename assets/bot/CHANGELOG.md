@@ -1,3 +1,9 @@
+## Skill 3.1.0 / CLI 2.11.0
+
+- Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0**. Prefer `query-truecoverage` / `list-truecoverage-dimensions`. Old TrueCoverage names stay callable. MCP API stays **2.0.0**.
+- `connect-project` follows `list-projects` `next_step` as written (create-project first when there is no own project); skill **3.0.6** and earlier gave the web app link first.
+- Natural language such as “connect this repo to TestChimp” or “create a TestChimp project for this repo” routes to connect-project; a prompt that already asks to create treats that as the ask.
+
 # Bonobi (TestChimp QA bot) template changelog
 
 Versions of the Grok Bot template manifest (`grok-template.json` → `templateVersion`). Existing bots pick up skill and CLI releases automatically through the daily self-update routine (instructions and routines live in the bot host, so the bot asks the user to apply those); bump `templateVersion` when the manifest itself changes (connector, routines, minimum versions, instructions variables).
