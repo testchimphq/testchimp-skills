@@ -1,6 +1,7 @@
 ## Skill 3.1.0 / CLI 2.11.0
 
 - Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0**. Prefer `query-truecoverage` / `list-truecoverage-dimensions`. Old TrueCoverage names stay callable. MCP API stays **2.0.0**.
+- `connect-project` follows `list-projects` `next_step` as written (create-project first when there is no own project); skill **3.0.6** and earlier gave the web app link first.
 
 # Bonobi (TestChimp QA bot) template changelog
 
