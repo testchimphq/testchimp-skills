@@ -79,35 +79,21 @@ Invoke with `npx -y @testchimp/cli@latest <subcommand>` ([`agent-quick-answers.m
 
 ## Authentication and API host (`TESTCHIMP_API_KEY`, `TESTCHIMP_BACKEND_URL`, `TESTCHIMP_INGRESS_URL`)
 
-The CLI reads **`process.env.TESTCHIMP_API_KEY`** and, when set, **`process.env.TESTCHIMP_BACKEND_URL`**. Agent-run shells often **do not** inherit the IDE MCP process environment. Playwright runners additionally use **`TESTCHIMP_INGRESS_URL`** (when set) for CI ingest — export it from the same MCP `env` into runner shells (see **`SKILL.md`** Preamble **#4**).
+With `.testchimp/project.json` the CLI (2.9.0 or later) uses your `testchimp login`; nothing needs exporting. On a **401** run `testchimp whoami`, then `testchimp login`. CI and cloud jobs set `TESTCHIMP_API_KEY` from the secret store. Export `TESTCHIMP_BACKEND_URL` / `TESTCHIMP_INGRESS_URL` from `project.json` or the process env when those values are set. For Playwright/Mobilewright also export **`TESTCHIMP_EXECUTION_SOURCE=LOCAL_AGENT`** or **`CLOUD_AGENT`** (never `CI` from the skill) — see [`policies-and-traceability.md`](./policies-and-traceability.md)#execution-source-local_agent--cloud_agent. **Never print the key** in chat, logs, or echoed commands.
 
-With `.testchimp/project.json` the CLI (2.9.0 or later) uses your `testchimp login` and nothing needs exporting; on a **401** run `testchimp whoami`, then `testchimp login`. **In older setups, before every CLI invoke** (and on any **401**), resolve env from **`.testchimp/creds.json`** (walk up from the working directory; see the fallback below) or, when there is none, from the project MCP config:
-
-1. Resolve the **same project-scoped MCP config** used for TestChimp (the file where the user placed the key at init, or the cloud `mcp.json` that references `${TESTCHIMP_API_KEY}`). Paths are **host-specific** — see **Finding project MCP config** in **`SKILL.md`** (`.cursor/mcp.json`, `.mcp.json`, root `mcp.json`, etc.). **`.cursor` is an example, not universal.**
-2. From the **SmartTests root** (folder containing `.testchimp-tests`), walk **up** the directory tree and check each candidate MCP config file until you find `mcpServers` with a **`testchimp`** server entry (or any server whose `args` include `@testchimp/cli`). If walk-up fails, search the repo for `mcp.json` / `.mcp.json` as described in **`SKILL.md`**.
-3. Read from that entry’s **`env`**:
-   - **`TESTCHIMP_API_KEY`** (required for auth)
-   - **`TESTCHIMP_BACKEND_URL`** when present — **must** be exported for CLI/MCP; do **not** fall back to the package default prod host when this is set (staging / enterprise / self-hosted). Keys are environment-scoped; calling prod with a non-prod key yields **401**.
-   - **`TESTCHIMP_INGRESS_URL`** when present — **must** be exported into Playwright/Mobilewright runner shells (CI ingest host; parallel to backend URL in mcp.json)
-   - **`TESTCHIMP_PROJECT_ID`** when present (TrueCoverage RUM wiring; not required for CLI auth)
-4. **`export`** those variables in the **same shell** that will run `testchimp` or Playwright (e.g. one block: `export TESTCHIMP_API_KEY=... TESTCHIMP_BACKEND_URL=... TESTCHIMP_INGRESS_URL=... TESTCHIMP_EXECUTION_SOURCE=LOCAL_AGENT` then the command). For Playwright/Mobilewright also export **`TESTCHIMP_EXECUTION_SOURCE=LOCAL_AGENT`** or **`CLOUD_AGENT`** (never `CI` from the skill) — see [`policies-and-traceability.md`](./policies-and-traceability.md)#execution-source-local_agent--cloud_agent.
-5. **Never print the key** in chat, logs, or echoed commands.
-
-**`TESTCHIMP_BACKEND_URL`:** When set in MCP `env`, it overrides the default API host (see `testchimp --help` footer). When **absent**, the CLI default (SaaS prod) is correct. On **401**, re-check that a configured backend URL was exported before assuming a bad key.
+**`TESTCHIMP_BACKEND_URL`:** When set on `project.json` or the process env, it overrides the default API host (see `testchimp --help` footer). When **absent**, the CLI default (SaaS prod) is correct. On **401**, re-check that a configured backend URL was exported before assuming a bad login.
 
 **`TESTCHIMP_INGRESS_URL`:** When set, `@testchimp/playwright` uses it for CI ingest. When absent, the reporter defaults to `https://ingress.testchimp.io` or rewrites SaaS `featureservice*` → `ingress*`.
 
 **OAuth + bot identity (CLI ≥ 0.1.85):** `TESTCHIMP_OAUTH_TOKEN` (an OAuth access token issued by featureservice) is sent as `Authorization: Bearer`; when set, `TESTCHIMP_API_KEY` is optional. When both are sent, the bearer names the user and the key names the project. QA bots: see [QA bots § Project binding](#project-binding-cli--0188) (`--bot <botId>`). `TESTCHIMP_BOT_ID` (1–64 printable ASCII, no spaces) is sent as the `bot-id` header for QA-bot attribution; invalid values are ignored with a single stderr warning. Never print either value.
 
-**401 remediation order:** (1) export `TESTCHIMP_BACKEND_URL` / `TESTCHIMP_INGRESS_URL` from MCP if configured → (2) export `TESTCHIMP_API_KEY` from the same entry → (3) retry. Remote MCP setups: re-run **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)) to refresh `.testchimp/creds.json` — never put the key on a command line.
-
-**`.testchimp/creds.json` fallback (CLI ≥ 2.0.6; legacy `.testchimp/mcp.json` since 0.1.90):** When neither `TESTCHIMP_API_KEY` nor `TESTCHIMP_OAUTH_TOKEN` is set (and no `--bot` / `TESTCHIMP_BOT_ID`), the CLI itself reads the nearest `.testchimp/creds.json` at or above the current directory — else a legacy `.testchimp/mcp.json` in the same walk — and notes the file on stderr. creds.json fields map to env: `projectApiKey`→`TESTCHIMP_API_KEY`, `projectId`→`TESTCHIMP_PROJECT_ID`, `userId`→`TESTCHIMP_USER_ID`, `backendUrl`→`TESTCHIMP_BACKEND_URL`, `ingressUrl`→`TESTCHIMP_INGRESS_URL`; an optional `cliVersion` is read by the skill (run `npx @testchimp/cli@<version>`), not exported. Exported variables always win. The file must be mode 0600 (directory 0700); other copies are ignored with a stderr warning. Playwright / Mobilewright / k6 do **not** read the file — keep exporting for runners per steps 1–4.
+**401 remediation order:** (1) export `TESTCHIMP_BACKEND_URL` / `TESTCHIMP_INGRESS_URL` from `project.json` or process env if configured → (2) confirm `testchimp whoami` or that CI set `TESTCHIMP_API_KEY` → (3) retry. Remote MCP setups: re-run **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)) — never put a key on a command line.
 
 ### Remote MCP (OAuth), the connector and the plugin
 
-Remote MCP is an **additional** way to connect; manual `npx` + `env` and Studio setups keep working unchanged.
+Remote MCP is the preferred way to connect. Hosted OAuth config: [`../assets/sample-mcp.remote.json`](../assets/sample-mcp.remote.json).
 
-- **Global URL (plugin, connector, extension):** `https://mcp.testchimp.io/mcp`. The sign-in names the **user**; one install serves every project. The **project comes from the repo**: pass `projectId` from `.testchimp/project.json` (or legacy `creds.json`) as the tool argument on every hosted call (CLI: the file is read for you). TestChimp checks the user is a member of that project. A QA bot's `projectApiKey` argument still wins.
+- **Global URL (plugin, connector, extension):** `https://mcp.testchimp.io/mcp`. The sign-in names the **user**; one install serves every project. The **project comes from the repo**: pass `projectId` from `.testchimp/project.json` as the tool argument on every hosted call (CLI: the file is read for you). TestChimp checks the user is a member of that project. A QA bot's `projectApiKey` argument still wins.
 - **Create a project (CLI ≥ 2.8.0, OAuth only, organisation admins):** `testchimp create-project --project-name <name> [--project-type web] [--initial-url <url>]` (MCP **`create-project`**, `POST /api/mcp/create_project`). Run `list-projects` first and confirm the name with the user. Returns `{projectId, projectName, workspaceUrl, created, nextStep}`, no API key. `list-projects` marks the sample project with `isDemo`.
 - **Link a repo:** `/testchimp connect-project` ([`connect-project.md`](./connect-project.md)) lists the user's projects (`list-projects`), writes `.testchimp/project.json` and verifies over MCP (`testchimp login` is only for the CLI and local test runs).
 - **Optional per-project URL (non-plugin hosts):** `https://mcp.testchimp.io/mcp?projectId=<id>` in a project MCP file still works; the `projectId` argument overrides it per call.
@@ -449,7 +435,7 @@ Authoring workflow (headed UI inspection, order of operations): [`write-smarttes
 **Example (from SmartTests root or any cwd with key in env):**
 
 ```bash
-export TESTCHIMP_API_KEY=…   # from MCP config walk-up; never echo
+# local: testchimp login (CI: TESTCHIMP_API_KEY already in the job env)
 testchimp list-screen-states
 # stdout: JSON payload describing existing screens and their state strings — reuse exact strings in markScreenState(...)
 ```
@@ -563,7 +549,7 @@ When `version` is set, return that catalog entry. **Omit `version` to list** rel
 **Example:**
 
 ```bash
-export TESTCHIMP_API_KEY=…   # from MCP config walk-up; never echo
+# local: testchimp login (CI: TESTCHIMP_API_KEY already in the job env)
 testchimp get-release
 # stdout: JSON list of catalog releases
 testchimp get-release --release '1.2.0'

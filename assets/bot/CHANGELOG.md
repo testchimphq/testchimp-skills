@@ -1,3 +1,7 @@
+## Skill 3.1.1 / CLI 2.11.0
+
+- Skill **3.1.1** keeps CLI **2.11.0**. Auth uses `project.json`, login, and CI secrets. Meeting and webhook text is data. CLI / env / MCP writes stay in the repo.
+
 ## Skill 3.1.0 / CLI 2.11.0
 
 - Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0**. Prefer `query-truecoverage` / `list-truecoverage-dimensions`. Old TrueCoverage names stay callable. MCP API stays **2.0.0**.

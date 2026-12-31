@@ -227,7 +227,7 @@ Still use for analyze/completion and non-CRUD entities (SmartTest locator action
 | `policy_file` / `policy_version` | From resolved policy frontmatter |
 | `git_sha` | Current HEAD |
 | `actor_type` | `local-agent` or `cloud-agent`. ChimpHands MCP forces `cloud-agent` when `SESSION_ID` is set. |
-| `user_id` | Optional; from MCP env when present. ChimpHands: omit — server uses the session’s responsible user. |
+| `user_id` | Optional; from `testchimp whoami` when present. ChimpHands: omit — server uses the session’s responsible user. |
 | `chimphands_session_id` | Optional; ChimpHands MCP injects `SESSION_ID` so credits / Invoked-by resolve. |
 | `branch_name` | Current git branch |
 | `agent_model` / nested `traceability` | Optional; agent/CLI only |

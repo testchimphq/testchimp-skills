@@ -7,7 +7,7 @@
 **Synonyms:** `/testchimp provision test environment`
 
 Bring up or connect to the environment used for create-tests, smart smoke,
-ExploreChimp, DAST, performance testing, etc.
+ExploreChimp, DAST, performance testing, etc. Provision and tear down **test** environments only. Destroy ephemeral envs when the run is done. Prefer existing compose / documented bring-up. No `sudo`, no system services, no `/etc`, no OS startup items, and no production changes.
 
 ## Policy (required)
 

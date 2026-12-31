@@ -14,7 +14,7 @@ Do **not** author missing tests (`create-tests`). Report in-scope `#TS-n` with n
 
 **Policy:** Resolve `connect-to-test-env` via `--policy` → `connect-to-test-env.policy.md` → matching frontmatter → fallback in `plans/knowledge/ai-test-instructions.md`. See [`policies-and-traceability.md`](./policies-and-traceability.md). Optional `execute-tests.policy.md` may refine runner flags; it is not required for catalog status.
 
-**P0 — same as all SmartTest runs:** The **process** that executes Playwright/Mobilewright with **`@testchimp/playwright`** must have **`TESTCHIMP_API_KEY`** in its **environment** (not only MCP/IDE). See **`SKILL.md`** Preamble **#4**.
+**P0 — same as all SmartTest runs:** The **process** that executes Playwright/Mobilewright with **`@testchimp/playwright`** authenticates with **`testchimp login`** locally, or CI **`TESTCHIMP_API_KEY`**. See **`SKILL.md`** Preamble **#4**.
 
 ---
 
@@ -86,7 +86,7 @@ If the list is empty (no scenarios, or none linked), tell the user and stop.
 1. **`cd`** to the SmartTests root.
 2. Resolve the execute set to Playwright/Mobilewright paths per [`project-types-and-scaffolds.md`](./project-types-and-scaffolds.md) (web vs mobile vs multi-platform).
 3. Prefer **headless** for this workflow unless the user asks to debug headed.
-4. Ensure Preamble **#4** (`TESTCHIMP_API_KEY` and `TESTCHIMP_EXECUTION_SOURCE=LOCAL_AGENT|CLOUD_AGENT` on the runner process) before spawn.
+4. Ensure Preamble **#4** (`testchimp login` or CI `TESTCHIMP_API_KEY`, and `TESTCHIMP_EXECUTION_SOURCE=LOCAL_AGENT|CLOUD_AGENT` on the runner process) before spawn.
 5. Forward scope tags independently on the runner process:
    - Release scope: `TESTCHIMP_RELEASE=<label>`.
    - Named test-run scope: `TESTCHIMP_TEST_RUN_ID=<id>`. Do not substitute `TESTCHIMP_BATCH_INVOCATION_ID`; that identifies the newly executed batch.
@@ -119,7 +119,7 @@ Suite-end `complete_batch_invocation` attaches via `testRunId` when set, otherwi
 - [ ] Scenario-based scopes used `list-test-scenarios-for-scope` + one-pass annotation search; unlinked `#TS-n` reported (no `create-tests`)
 - [ ] `connect-to-test-env` followed for the named env (reuse-if-healthy respected)
 - [ ] Scope tags forwarded on the runner (`TESTCHIMP_RELEASE` for release scope; `TESTCHIMP_TEST_RUN_ID` for named test-run scope; both only when explicitly supplied)
-- [ ] Scoped tests executed from SmartTests root with runner API key present
+- [ ] Scoped tests executed from SmartTests root with runner login or CI `TESTCHIMP_API_KEY`
 - [ ] When `TESTCHIMP_TEST_RUN_ID` was set: batches LINK’d / verified on that named test run (non-zero pass+fail if the suite produced executions)
 - [ ] Results reported to the user; blockers called out with next steps
 - [ ] Standalone: workflow execution reported (`ACTION_COMPLETED` / `ACTION_FAILED`)

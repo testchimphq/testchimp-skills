@@ -73,16 +73,13 @@ As an intelligent QA workflow executor agent, TrueCoverage is a capability you c
 
 ## Resolving `projectId` and `apiKey` (all platforms)
 
-Before wiring RUM `init` / `initialize`, resolve credentials in this order:
+Before wiring RUM `init` / `initialize`, resolve values in this order:
 
 1. **App/build config already set** — use existing env vars, plist keys, `BuildConfig`, or bootstrap helpers (preferred when the team already centralizes secrets there).
-2. **Project MCP config (agent default when #1 is missing)** — From the SmartTests root (`.testchimp-tests`), walk **up** to the repo’s **project-level** MCP JSON (Cursor: **`.cursor/mcp.json`**; Claude Code: **`.mcp.json`**; same walk-up as **`SKILL.md`** Preamble **#4**). Read **`mcpServers.testchimp.env`**:
-   - **`TESTCHIMP_PROJECT_ID`** → map to RUM **`projectId`**
-   - **`TESTCHIMP_API_KEY`** → map to RUM **`apiKey`**
-   - Skip values that are empty or match placeholders (`PASTE_YOUR_…`, `placeholder`, etc.). **Never print** secrets in chat.
-3. **User prompt** — if both are still missing, ask the user to paste **project ID** and **API key** from **TestChimp → Project Settings → Key management** into the project MCP `env` block (see [`../assets/sample-mcp.json`](../assets/sample-mcp.json)) and/or the app’s build config, then reload MCP if needed.
+2. **`projectId`** from committed **`.testchimp/project.json`**. If that file is missing, run **`/testchimp connect-project`**.
+3. **`apiKey`** — the RUM SDK needs a project key at runtime. Ask the user to put it in the **app’s build / runtime config** (or CI secret injected into that config). Never print secrets, and never ask the user to paste a key into chat.
 
-During **`/testchimp init`**, the **[Workstation gate](init-testchimp.md#workstation-gate-always-first)** should already have created or merged that MCP file with placeholders; instrumentation runs should **consume** those values rather than inventing IDs.
+During **`/testchimp init`**, the **[Workstation gate](init-testchimp.md#workstation-gate-always-first)** should already have linked the repo; instrumentation runs should **consume** `project.json` rather than inventing IDs.
 
 ---
 
@@ -90,11 +87,11 @@ During **`/testchimp init`**, the **[Workstation gate](init-testchimp.md#worksta
 
 1. **Install:** `npm install @testchimp/rum-js@latest` in the **app under test** (frontend / runtime bundle), not only in the SmartTests package.
 2. **Init once** at app bootstrap: call **`testchimp.init()`** (see [library README](https://github.com/testchimphq/testchimp-rum-js)). Required top-level fields per README:
-   - **`projectId`** — TestChimp project ID. Resolve per **[Resolving `projectId` and `apiKey`](#resolving-projectid-and-apikey-all-platforms)** (MCP **`TESTCHIMP_PROJECT_ID`** when app config does not already define it).
-   - **`apiKey`** — project API key for RUM (same resolution order; MCP **`TESTCHIMP_API_KEY`** or app env).
+   - **`projectId`** — TestChimp project ID. Resolve per **[Resolving `projectId` and `apiKey`](#resolving-projectid-and-apikey-all-platforms)** (`project.json` when app config does not already define it).
+   - **`apiKey`** — project API key for RUM (same resolution order; app build config or CI-injected env).
    - **`environment`** — logical tag for the session (e.g. `production`, `staging`, `QA`); use one consistent scheme per deploy. **Not auto-filled** from **`TESTCHIMP_ENV`** on the shell: map build-time / runtime config into this parameter (see **[RUM environment tag](#rum-environment-tag-truecoverage-analytics-alignment)**).
    - Optional: `sessionId`, `release`, `branchName`, `sessionMetadata`, and nested **`config`** (see below).
-3. Prefer **one helper** (e.g. `emitProductEvent`) that wraps **`testchimp.emit()`** after init. Read credentials from app build config when present; otherwise from project MCP `env` per the resolution section above. Avoid scattering raw `emit` calls. Do **not** put these secrets in SmartTests `.env-QA`—those are for test execution vars like `BASE_URL`.
+3. Prefer **one helper** (e.g. `emitProductEvent`) that wraps **`testchimp.emit()`** after init. Read credentials from app build config when present. Avoid scattering raw `emit` calls. Do **not** put these secrets in SmartTests `.env-QA`—those are for test execution vars like `BASE_URL`.
 4. **Vocabulary:** If you already use product analytics (PostHog, Segment, etc.), align event names where it helps—but TrueCoverage goals differ: prefer **semantic journey steps** (e.g. checkout-completed) over noise (“button clicked”). Keep **metadata cardinality** low; follow **Event constraints** in the [GitHub README](https://github.com/testchimphq/testchimp-rum-js) (title length, metadata keys/values, max serialized size).
 
 ### RUM `config` (volume / “sampling” behavior) — web
@@ -169,7 +166,7 @@ For a **public** [testchimp-rum-ios](https://github.com/testchimphq/testchimp-ru
 ### Instrumentation steps
 
 1. **Add the library** (as above).
-2. **Resolve credentials** per **[Resolving `projectId` and `apiKey`](#resolving-projectid-and-apikey-all-platforms)** — wire **`projectId`** / **`apiKey`** from xcconfig, Info.plist, or build settings (often populated from project MCP **`TESTCHIMP_PROJECT_ID`** / **`TESTCHIMP_API_KEY`** when not already in the app).
+2. **Resolve credentials** per **[Resolving `projectId` and `apiKey`](#resolving-projectid-and-apikey-all-platforms)** — wire **`projectId`** from `project.json` and **`apiKey`** from xcconfig, Info.plist, or build settings.
 3. **Initialize once** (early app lifecycle), then emit from UI code:
 
    ```swift
@@ -248,7 +245,7 @@ Full detail: [testchimp-rum-android README](https://github.com/testchimphq/testc
 ### Instrumentation steps
 
 1. **Add the library** (as above).
-2. **Resolve credentials** per **[Resolving `projectId` and `apiKey`](#resolving-projectid-and-apikey-all-platforms)** — e.g. `BuildConfig.TC_PROJECT_ID` / `TC_API_KEY` from `gradle.properties`, flavor config, or values copied from project MCP **`TESTCHIMP_PROJECT_ID`** / **`TESTCHIMP_API_KEY`** when not already defined.
+2. **Resolve credentials** per **[Resolving `projectId` and `apiKey`](#resolving-projectid-and-apikey-all-platforms)** — e.g. `BuildConfig.TC_PROJECT_ID` from `project.json` and `TC_API_KEY` from `gradle.properties`, flavor config, or app secrets when not already defined.
 3. **Initialize once** in `Application.onCreate`, then emit from UI code:
 
    ```kotlin
@@ -284,7 +281,7 @@ Full detail: [testchimp-rum-android README](https://github.com/testchimphq/testc
 ### SmartTests checklist (native)
 
 - [ ] Mobilewright UI projects set **`use.platform`** (`ios` / `android`); specs use **`mobile/fixtures/index.js`** with **`installTestChimp(..., { uiFixture: 'screen' })`**.
-- [ ] **`TESTCHIMP_API_KEY`** in the **runner** process (see **`SKILL.md`** — Preamble checks **#4**); MCP IDE env alone is not enough.
+- [ ] Runner auth per **`SKILL.md`** Preamble checks **#4** (`testchimp login` locally, CI `TESTCHIMP_API_KEY`); MCP IDE session alone is not enough.
 - [ ] **`export const test = installTestChimp(mergedTest)`** from **`fixtures/index.js`**; spec files import **`test`** from that barrel — **do not** import raw **`test`** from **`@mobilewright/test`** in specs (setup-only projects may differ).
 - [ ] **`mobilewright.config.ts`**: **`platform`**, **`bundleId`**, **`installApps`** / APK path as required.
 

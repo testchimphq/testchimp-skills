@@ -20,7 +20,7 @@
 Before discovery, confirm:
 
 1. **Markers** — `.testchimp-tests` (SmartTests root) and preferably `.testchimp-plans` exist (see **Marker files** in `SKILL.md`). If missing, stop and point the user to Git mapping + sync, or `/testchimp init`.
-2. **Preamble #4** — `TESTCHIMP_API_KEY` (and `TESTCHIMP_BACKEND_URL` when configured) available for MCP/CLI and the Playwright runner.
+2. **Preamble #4** — `testchimp login` (CI: `TESTCHIMP_API_KEY`) and `TESTCHIMP_BACKEND_URL` when configured, for MCP/CLI and the Playwright runner.
 3. **Do not** re-run full init; only import/align the suite.
 
 When nested under init, the workstation gate and Key Area 1 already cover this.
@@ -90,8 +90,8 @@ Use [`assets/template_playwright.config.js`](../assets/template_playwright.confi
 
 ### API key wiring
 
-- **Local:** guide user to put `TESTCHIMP_API_KEY` (and backend URL / project id when needed) in project MCP `env` per Preamble **#4**; export into the runner shell before `npx playwright test`.
-- **Never** commit secrets; never print the key.
+- **Local:** link the repo (`project.json`) and confirm `testchimp login` per Preamble **#4** before `npx playwright test`.
+- **Never** commit secrets; never print a key.
 
 Run from the mapped folder:
 

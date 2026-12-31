@@ -25,7 +25,7 @@ Systematically improve **requirement coverage**, **execution health**, **TrueCov
 
 - **MCP:** Same tools as in **SKILL.md** (coverage & execution, TrueCoverage analytics, planning). JSON request bodies use **camelCase** field names. **ExploreChimp** runs use Playwright + env vars (not an MCP “run exploration” tool)—see [`run-explorechimp.md`](./run-explorechimp.md).
 - **CLI:** [`cli.md`](./cli.md): `testchimp get-requirement-coverage`, `get-execution-history`, `fetch-execution-report`, TrueCoverage subcommands, etc. Prefer **`--json-input`** (or `@file.json`) for nested bodies such as **`baseScope`** / **`comparisonScope`** (legacy `baseExecutionScope` / `comparisonExecutionScope` still accepted).
-- **Authentication:** Export **`TESTCHIMP_API_KEY`** in the shell that runs the CLI **and** any Playwright/Mobilewright child process using **`@testchimp/playwright`** (see **`SKILL.md`** Preamble **#4** / **cli.md** — agent shells often do not inherit IDE MCP env).
+- **Authentication:** Confirm **`testchimp login`** (CI: **`TESTCHIMP_API_KEY`**) in the shell that runs the CLI **and** any Playwright/Mobilewright child process using **`@testchimp/playwright`** (see **`SKILL.md`** Preamble **#4** / **cli.md**).
 
 ---
 

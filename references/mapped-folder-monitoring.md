@@ -8,7 +8,7 @@ This is the Suggested next steps card "Set up mapped folder monitoring" (step id
 
 - **The agent never sees the CI key.** The user creates it in TestChimp (Suggested next steps card → **Create CI key**, or Project Settings → Key management → restricted key → **CI integration**) and stores it in the CI system as **`TESTCHIMP_API_KEY`**. Never ask for it, never print it, never write it to a file. Do not introduce a second secret. `TESTCHIMP_PROJECT_ID` is a separate, non-secret identifier owned by other workflows.
 - **Never edit the default branch directly.** Push a branch with the **`testchimp-`** prefix and raise a PR/MR.
-- **Merge or edit existing CI files, never overwrite them.** Add the job beside what is there.
+- **Merge or edit existing CI files, never overwrite them.** Add the job beside what is there. Confirm with the user before writing CI YAML. Change only files in the current repo. No `sudo`, no system services, no `/etc`.
 - The sync is **read-only** and stops on its own once a full git connection exists in TestChimp.
 - **Write two jobs, not one.** The *sync* job (path-filtered, uploads mapped files) and the *history* job (every push, every branch, **no path filter**, sends commit metadata only: sha, parent shas, first line of the message, commit time; never file content or author names). Releases and the branch/commit pickers read from the history job, so without it they show only the commits the sync job happened to see. Never merge the two or give the history job the sync job's path filters.
 - Skip silently in `--mode=non-interactive` unless the user's prompt asked for it.
@@ -29,7 +29,7 @@ This is the Suggested next steps card "Set up mapped folder monitoring" (step id
    # defaultBranch: main       # only for Bitbucket, which does not expose it
    ```
 
-4. Make sure `.gitignore` covers secrets only (`.testchimp/creds.json`, `.testchimp/mcp.json`, `**/.testchimp/coverage/`) and **not** all of `.testchimp/`, or `git-sync.yml` cannot be committed. Raw coverage is never synced (the CLI and the Action skip any `.testchimp/` folder inside a mapped folder), but it still must not be committed.
+4. Make sure `.gitignore` covers `**/.testchimp/coverage/` and **not** all of `.testchimp/`, or `git-sync.yml` cannot be committed. Raw coverage is never synced (the CLI and the Action skip any `.testchimp/` folder inside a mapped folder), but it still must not be committed.
 
 ## Plan, then approve
 
