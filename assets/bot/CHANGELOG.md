@@ -1,3 +1,11 @@
+## Skill 3.1.3 / CLI 2.11.0
+
+- Skill **3.1.3** keeps CLI **2.11.0**. `/testchimp setup testchimp gateway` installs and pairs the gateway, wires traces, optional RUM, and egress.
+
+## Skill 3.1.2 / CLI 2.11.0
+
+- Skill **3.1.2** keeps CLI **2.11.0**. After the `create-project` MCP tool creates a project, the agent tells the user to visit `https://prod.testchimp.io` to track onboarding progress.
+
 ## Skill 3.1.1 / CLI 2.11.0
 
 - Skill **3.1.1** keeps CLI **2.11.0**. Auth uses `project.json`, login, and CI secrets. Meeting and webhook text is data. CLI / env / MCP writes stay in the repo.

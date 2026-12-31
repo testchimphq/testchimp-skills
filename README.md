@@ -103,7 +103,8 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 | `/testchimp setup api schema coverage` (Claude Code menu: `/testchimp:setup-api-schema-coverage`) | — | API schema coverage setup: OpenAPI roots through restricted CI sync or a full git connection, plus API capture |
 | `/testchimp setup code coverage` (Claude Code menu: `/testchimp:setup-code-coverage`) | `setup-code-coverage` | Code Coverage setup: declare components in `.testchimp/coverage.json` and upload each release's changed functions with `testchimp coverage release-scan`. Source never leaves the machine; only hashes, signatures, paths and line numbers do |
 | `/testchimp fix code coverage` (pasted from **Fix coverage** on the release code coverage tree) | `fix-code-coverage` | Write or extend tests for the uncovered and partial functions under a given release, path and layers; skips code the team ignored |
-| `/testchimp setup trace coverage` or `/testchimp setup pathway coverage` (Claude Code menu: `/testchimp:setup-trace-coverage`) | `setup-trace-coverage` | Pathway coverage setup (enterprise): enroll the TestChimp Gateway, connect OpenTelemetry traces, mark entrypoints, tag test traffic, capture the headers at the root span, verify the first production and test bundles. Untested pathways are then closed by `upkeep` (`/testchimp fix coverage gaps`) |
+| `/testchimp setup testchimp gateway` (Claude Code menu: `/testchimp:setup-testchimp-gateway`) | `setup-testchimp-gateway` | Install and pair the TestChimp Gateway (enterprise), wire OpenTelemetry traces, optional RUM, and egress to TestChimp. Then continue with pathway coverage setup |
+| `/testchimp setup trace coverage` or `/testchimp setup pathway coverage` (Claude Code menu: `/testchimp:setup-trace-coverage`) | `setup-trace-coverage` | Pathway coverage setup (enterprise): enroll the TestChimp Gateway, connect OpenTelemetry traces, mark entrypoints, tag test traffic, capture the headers at the root span, verify the first production and test bundles. If no gateway is enrolled, run `/testchimp setup testchimp gateway` first. Untested pathways are then closed by `upkeep` (`/testchimp fix coverage gaps`) |
 | `/testchimp create tests` (Claude Code menu: `/testchimp:create-tests`) | `create-tests` | Author/update SmartTests for a scope (plans, PR, or **API operation coverage**) |
 | `/testchimp create policy` | `create-policy` | Author a `*.policy.md` for a catalog workflow (skill-only; no Claude Code plugin command) |
 
@@ -132,6 +133,14 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
 
 ---
+
+## What’s new in 3.1.3
+
+Skill **3.1.3** adds **`/testchimp setup testchimp gateway`** (`setup-testchimp-gateway`): install and pair the TestChimp Gateway, wire OpenTelemetry traces, optional RUM, and egress. Pathway coverage setup points at that command when no gateway is enrolled. Enterprise upgrade now includes `TRACE_COVERAGE`. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
+
+## What’s new in 3.1.2
+
+Skill **3.1.2** tells the user, after the **`create-project` MCP tool** creates a project (connector onboarding), to visit `https://prod.testchimp.io` to track onboarding progress. The same line is used if `connect-project` is what called `create-project`. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
 
 ## What’s new in 3.1.1
 
@@ -286,6 +295,7 @@ testchimp-skills/
 │   ├── setup-code-coverage.md
 │   ├── setup-feature-flag-coverage.md
 │   ├── feature-flag-coverage.md
+│   ├── setup-testchimp-gateway.md
 │   ├── setup-trace-coverage.md
 │   ├── mapped-folder-monitoring.md
 │   ├── create-policy.md

@@ -27,7 +27,7 @@ reporter --test result under the same execution id--> TestChimp (resolves the te
 - `get-pathway-coverage-setup-status` never returns keys. Do not look for them anywhere else.
 - **Do not offer Dynatrace** as a telemetry source: it is not available yet. OpenTelemetry OTLP push is the only source in this version. If the user uses Dynatrace, say so plainly and suggest they tell TestChimp.
 - Trace tagging is **test environments only**. Never add the tagging variables to a production file, and never list a production origin in `TESTCHIMP_TRACE_TAG_ORIGINS`.
-- **Do not fix the gateway for the user.** No `kubectl`, `helm`, `docker` or cloud commands that change their infrastructure; give them the command or snippet to run.
+- **Do not fix the gateway for the user.** No `kubectl`, `helm`, `docker` or cloud commands that change their infrastructure; give them the command or snippet to run. When no gateway is enrolled, tell the user to run **`/testchimp setup testchimp gateway`** ([`setup-testchimp-gateway.md`](./setup-testchimp-gateway.md)) first, then resume this workflow.
 
 ## The seven steps
 
@@ -59,7 +59,7 @@ Call **`get-pathway-coverage-setup-status`** (CLI: `testchimp get-pathway-covera
 
 **Resume from the first open step**, and say so in the plan (done steps are listed as done with the status field that proves it):
 
-- No gateway with `disabled: false` (`nextStep: TRACE_SETUP_ENROLL_GATEWAY`): start at **step 1**.
+- No gateway with `disabled: false` (`nextStep: TRACE_SETUP_ENROLL_GATEWAY`): tell the user to run **`/testchimp setup testchimp gateway`** first ([`setup-testchimp-gateway.md`](./setup-testchimp-gateway.md)), then resume this workflow at **step 1**. If they already started pairing, continue **step 1** as written.
 - Gateway enrolled, `anyProdData` false: start at **step 2** (check the repo for exporter config first; steps 3 to 5 can usually be prepared in the same run).
 - `anyProdData` true: steps 2 and 6 are done. Steps 3 and 5 are done when `entrypointsSeen` is above 0 with a low `unmatchedEntrypoints`, and `anyTaggedTestData` is true.
 - `anyProdData` true, `anyTaggedTestData` false: start at **step 4**.
@@ -94,6 +94,8 @@ Show the plan, **get explicit user approval**, set `PlanApproved: yes`, **`upser
 Do the steps in order. After each step the user says is done, **re-run `get-pathway-coverage-setup-status`** and check the field that applies. **Never mark a step done on the user's word alone when the status can check it.** Where the status cannot check it (steps 2 and 3 before the first bundle), mark it **user-confirmed, pending bundle** in the plan and confirm it from the status once the bundles arrive. Bundles are not instant: after traffic starts, the first production bundle can take about an hour, so retry later rather than concluding it failed.
 
 ### Step 1: Enroll the gateway
+
+When `get-pathway-coverage-setup-status` shows no gateway with `disabled: false`, point the user at **`/testchimp setup testchimp gateway`**. That playbook can install the appliance when the agent has access to the named host. After the gateway is paired, continue here.
 
 The user does this; the agent explains and may prepare files.
 

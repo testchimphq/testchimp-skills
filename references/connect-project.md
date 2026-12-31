@@ -34,10 +34,11 @@ Every hosted / plugin MCP call passes `project.json`'s `projectId` as the **`pro
    - **Named in the prompt:** match that `projectName` (case-insensitive) first and confirm it in one line. The name is optional: without one, list then pick as below.
    - **No real project** (the list is empty, or holds only the sample project: `isDemo`, named `.DemoProject`): the sample project is never linked to a repo. Offer **`create-project`** first: suggest a name from the repo folder, get their yes, and call **`create-project`** `{ "projectName": "<name>" }`. Never create a project they did not ask for. If the tool is missing or answers 403 or 412, say why and give `https://prod.testchimp.io/create-project?utm_source=mcp&utm_medium=connect_project`.
    - **One project:** confirm it in one line. **Several:** suggest the likely match and let the user pick.
+   - **After the `create-project` MCP tool succeeds with `created: true`:** tell the user the project name, then: "Visit https://prod.testchimp.io to track onboarding progress." Connector onboarding calls that tool when the account has no project of its own. Skip the line when `created` is `false`, or when you only linked an existing project.
 3. **Write `.testchimp/project.json`** with the file-write tool, using the `projectId` returned by **`create-project`** when you just created, otherwise the id of the project picked above. Keep any `cliVersion` already there.
 4. **Update `.gitignore`** as above and tell the user to commit `project.json`.
 5. **Verify with one call:** **`get-eaas-config`** `{}` with `projectId` through the MCP server. Its OAuth sign-in is all this needs: do **not** ask for `testchimp login` when MCP tools work. No MCP tools: use the CLI as the fallback (log in as below, then `testchimp get-eaas-config` from inside the repo).
-   - **Success:** "Linked this repo to **<projectName>** and connected." Then the [hand-back](./onboarding-next-step.md).
+   - **Success:** "Linked this repo to **<projectName>** and connected." If `create-project` returned `created: true` in this run, and you have not already said it, add: "Visit https://prod.testchimp.io to track onboarding progress." Then the [hand-back](./onboarding-next-step.md).
    - **401 / 403:** not a member of that project, or the sign-in expired. Sign in again (`testchimp login`; Claude Code MCP: **`/mcp`**).
    - **Network error:** check `backendUrl` and the network, then run it again.
 

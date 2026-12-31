@@ -94,7 +94,7 @@ With `.testchimp/project.json` the CLI (2.9.0 or later) uses your `testchimp log
 Remote MCP is the preferred way to connect. Hosted OAuth config: [`../assets/sample-mcp.remote.json`](../assets/sample-mcp.remote.json).
 
 - **Global URL (plugin, connector, extension):** `https://mcp.testchimp.io/mcp`. The sign-in names the **user**; one install serves every project. The **project comes from the repo**: pass `projectId` from `.testchimp/project.json` as the tool argument on every hosted call (CLI: the file is read for you). TestChimp checks the user is a member of that project. A QA bot's `projectApiKey` argument still wins.
-- **Create a project (CLI ≥ 2.8.0, OAuth only, organisation admins):** `testchimp create-project --project-name <name> [--project-type web] [--initial-url <url>]` (MCP **`create-project`**, `POST /api/mcp/create_project`). Run `list-projects` first and confirm the name with the user. Returns `{projectId, projectName, workspaceUrl, created, nextStep}`, no API key. `list-projects` marks the sample project with `isDemo`.
+- **Create a project (CLI ≥ 2.8.0, OAuth only, organisation admins):** `testchimp create-project --project-name <name> [--project-type web] [--initial-url <url>]` (MCP **`create-project`**, `POST /api/mcp/create_project`). Run `list-projects` first and confirm the name with the user. Returns `{projectId, projectName, workspaceUrl, created, nextStep}`, no API key. `list-projects` marks the sample project with `isDemo`. Connector onboarding calls **`create-project`** when the account has no project of its own. After a success with **`created: true`**, tell the user: "Visit https://prod.testchimp.io to track onboarding progress."
 - **Link a repo:** `/testchimp connect-project` ([`connect-project.md`](./connect-project.md)) lists the user's projects (`list-projects`), writes `.testchimp/project.json` and verifies over MCP (`testchimp login` is only for the CLI and local test runs).
 - **Optional per-project URL (non-plugin hosts):** `https://mcp.testchimp.io/mcp?projectId=<id>` in a project MCP file still works; the `projectId` argument overrides it per call.
 - **Never** run `testchimp workspace save-creds <key>` (no key as an argument). Agents use the MCP tools and the file-write path, not that CLI command.
@@ -1728,7 +1728,7 @@ testchimp set-story-feature-flag-relevance --story-ordinal-id 12 --flag-key new-
 
 ## Pathway coverage (enterprise, `TRACE_COVERAGE`; CLI ≥ **2.1.0**, next release after 2.0.8)
 
-Which request paths production traffic takes through your services that no test exercises. Playbooks: [`upkeep.md`](./upkeep.md) § Pathway coverage (read gaps, close them with tests) and [`setup-trace-coverage.md`](./setup-trace-coverage.md) (set up the gateway and test tagging). Both tools need the `TRACE_COVERAGE` capability (granted by ops, never by trial); soft-skip silently without it. Neither tool returns gateway keys, API keys or OTLP tokens; never ask the user for any.
+Which request paths production traffic takes through your services that no test exercises. Playbooks: [`upkeep.md`](./upkeep.md) § Pathway coverage (read gaps, close them with tests) and [`setup-trace-coverage.md`](./setup-trace-coverage.md) (set up the gateway and test tagging). Both tools need the `TRACE_COVERAGE` capability (granted on enterprise upgrade or by ops, never by trial); soft-skip silently without it. Neither tool returns gateway keys, API keys or OTLP tokens; never ask the user for any.
 
 ### `get-pathway-coverage-setup-status`
 

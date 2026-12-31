@@ -14,11 +14,14 @@ At the very end of these commands (for catalog workflows, after the closing `rep
 - `/testchimp create release` (`create-release`)
 - `/testchimp invite team`
 - `/testchimp setup feature flag coverage` (`setup-feature-flag-coverage`)
+- `/testchimp setup testchimp gateway` (`setup-testchimp-gateway`)
 - `/testchimp setup trace coverage` (`setup-trace-coverage`)
 - `/testchimp configure execution of tests in CI`
 - `/testchimp init` (`init`, legacy)
 
 Skip it in `--mode=non-interactive` runs and for any other workflow.
+
+If the **`create-project` MCP tool** created the project in this run (`created: true`), tell the user once: "Visit https://prod.testchimp.io to track onboarding progress." Do this even when the rest of this hand-back is skipped. Skip it when you already said it after `create-project`.
 
 ## How
 
