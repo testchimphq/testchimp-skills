@@ -56,7 +56,7 @@ Install from this marketplace, then sign in, then init. Do not invent extra comm
    | One person, once per project | `/testchimp project-init` | Folder mapping, shared test env, optional imports of existing plans and tests |
    | Later, separately | `/testchimp configure execution of tests in CI`, `/testchimp invite team` | CI test execution (repo secret + workflow); inviting teammates |
 
-   In Claude Code you can type those same commands, or pick **`/testchimp:project-init`** / **`/testchimp:init`** (and the other core QA **`/testchimp:<name>`** aliases) from the `/` menu. Other hosts use `/testchimp project init` / `/testchimp init`. Do not use `/testchimp:testchimp …`.
+   In Claude Code you can type those same commands, or pick **`/testchimp:connect-project`** / **`/testchimp:project-init`** (and the other core QA **`/testchimp:<name>`** aliases) from the `/` menu. Other hosts use `/testchimp connect-project` / `/testchimp project init`. Do not use `/testchimp:testchimp …`.
 
    **Time:** project-init typically takes about **5-8 minutes**. To avoid approving each tool call, allow the required TestChimp tools first (below).
 
@@ -88,14 +88,14 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 |---------|-------------|--------------|
 | `/testchimp connect-project` (Claude Code menu: `/testchimp:connect-project`) | — | Per-developer first step: links the repo to a TestChimp project and proves the agent is connected. Replaces `/testchimp check connectivity` |
 | `/testchimp invite team` (Claude Code menu: `/testchimp:invite-team`) | — | Invite teammates by email (`invite-team-members`) |
-| `/testchimp init` (Claude Code menu: `/testchimp:init`) | `init` (One-Off) | Legacy per-developer workstation setup; new setups use connect-project |
+| `/testchimp init` (Claude Code menu: `/testchimp:init`) | `init` (One-Off) | Not recommended: use `/testchimp connect-project` per teammate instead |
 | `/testchimp project-init` (Claude Code menu: `/testchimp:project-init`) / `/testchimp project init` | `project-init` (One-Off) | One-time project setup: folder mapping, shared env, CI, optional imports |
 | `/testchimp setup mapped folder monitoring` (Claude Code menu: `/testchimp:setup-mapped-folder-monitoring`) | `setup-mapped-folder-monitoring` | Suggested next step (not main launchpad): wires CI (GitHub, GitLab, Bitbucket, other) to sync only the mapped plans / tests / OpenAPI folders to TestChimp. No GitHub App needed; the agent never sees the CI key |
 | `/testchimp import` (Claude Code menu: `/testchimp:import-tests`) | `import` (One-Off) | Import existing E2E into SmartTests (Playwright as-is or translate) |
 | `/testchimp import plans` (Claude Code menu: `/testchimp:import-plans`) | `import-plans` (One-Off) | Import existing plan markdown into mapped `plans/` |
 | `/testchimp import-perf-tests` | `import-perf-tests` (One-Off) | Import existing Locust/k6/JMeter/etc. into the TestChimp `k6/` folder (skill-only; no Claude Code plugin command) |
 | `/testchimp run QA` (Claude Code menu: `/testchimp:run-qa`) | `run-qa` | Full PR QA composite (plans → env → tests → smart smoke → ExploreChimp → TrueCoverage) |
-| `/testchimp upkeep` (Claude Code menu: `/testchimp:upkeep`) | `upkeep` | Coverage / TrueCoverage / cleanup composite (periodic maintenance) |
+| `/testchimp upkeep` (Claude Code menu: `/testchimp:upkeep`) | `upkeep` | Gap closer: coverage / TrueCoverage / cleanup composite, run on your release cadence |
 | `/testchimp implement` | `implement` | Implement a story/scenario or a finetuned plan file end-to-end (skill-only; no Claude Code plugin command) |
 | `/testchimp explore` (Claude Code menu: `/testchimp:explore`) | `run-explorechimp` | ExploreChimp UX analytics on SmartTest pathways |
 | `/testchimp instrument` (Claude Code menu: `/testchimp:instrument-truecoverage`) | `instrument-truecoverage` | TrueCoverage / RUM instrumentation |
@@ -427,8 +427,8 @@ Repeat that block (or re-clone) when you need updates.
 ## Usage examples
 
 ```
-/testchimp init
-/testchimp:init
+/testchimp connect-project
+/testchimp:connect-project
 /testchimp project-init
 /testchimp:project-init
 /testchimp project init
@@ -453,7 +453,7 @@ Natural-language equivalents still route correctly (e.g. “Write tests for this
 
 2. **Stdio (local process)**: `npx -y @testchimp/cli@latest mcp`. Use at project level (`.cursor/mcp.json` or `.mcp.json`) only when you are not using the plugin. Template: `assets/sample-mcp.json` (`command` and `args` only).
 
-During **`/testchimp init`**, agents keep a plugin-provided server if it is already connected. They do not write a second TestChimp entry. Full steps: **`references/init-testchimp.md`** (Workstation gate). Agents verify CLI compatibility via **Preamble checks** in **`SKILL.md`**.
+During setup, agents keep a plugin-provided server if it is already connected. They do not write a second TestChimp entry. Full steps: **`references/init-testchimp.md`** (Workstation gate). Agents verify CLI compatibility via **Preamble checks** in **`SKILL.md`**.
 
 Policy / workflow MCP tools (skill **2.0.7** requires MCP API **2.0.0** and **`@testchimp/cli` ≥ 2.0.5**): **`get-policies`**, **`upsert-policy`**, **`list-workflow-catalog`**, **`report-agent-action`**, **`get-workflow-executions`** (`workflowId` + `latestOnly=true` for last run), **`list-issues`**, **`create-security-scan`**, **`upsert-release`** (`focusAreas`), **`get-onboarding-status`**. Feature Flag Coverage (skill **2.1.0**, **`@testchimp/cli` ≥ 2.0.8**): **`get-feature-flag-setup-status`**, **`get-feature-flag-coverage`**, **`set-story-feature-flag-relevance`**. Pathway coverage (skill **2.2.0**, enterprise, **`@testchimp/cli` ≥ 2.0.9**): **`get-pathway-coverage`**, **`get-pathway-coverage-setup-status`**.
 
