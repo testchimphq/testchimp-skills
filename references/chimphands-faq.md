@@ -214,8 +214,8 @@ Requires `@testchimp/cli@latest` on the runner (`npm install -g @testchimp/cli@l
 
 Wrong host or missing key — not GitHub App token expiry.
 
-1. Export `TESTCHIMP_BACKEND_URL` / `TESTCHIMP_INGRESS_URL` from project MCP when configured.
-2. Export `TESTCHIMP_API_KEY` from the same entry (never print).
+1. Export `TESTCHIMP_BACKEND_URL` / `TESTCHIMP_INGRESS_URL` from `project.json` or process env when configured.
+2. Confirm CI set `TESTCHIMP_API_KEY` (never print).
 3. Retry. See `SKILL.md` Preamble **#4**.
 
 ---

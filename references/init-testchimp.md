@@ -2,7 +2,7 @@
 
 **Legacy / soft-retired.** New setups use **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)) per developer; TestChimp no longer suggests init. Run this playbook only when the user asks for `/testchimp init` explicitly (for example to wire a local test environment on a new machine).
 
-**Per developer / workstation** — confirm the TestChimp MCP connection, save a runner API key, and wire a **local test environment** for authoring. Runs even when project init is incomplete; offer to continue remaining project-setup gaps via [`project-init-testchimp.md`](./project-init-testchimp.md).
+**Per developer / workstation** — confirm the TestChimp MCP connection, confirm runner login, and wire a **local test environment** for authoring. Runs even when project init is incomplete; offer to continue remaining project-setup gaps via [`project-init-testchimp.md`](./project-init-testchimp.md).
 
 **Claude Code plugin command:** **`/testchimp init`**. The `/` menu alias is **`/testchimp:init`**. Do **not** tell users to run `/testchimp:testchimp init`. Other hosts: **`/testchimp init`**.
 
@@ -38,21 +38,20 @@ When the user runs **`/testchimp init`** or **`/testchimp:init`**, the **first s
 - On the consent page they pick the TestChimp project for **this** repo and leave **Use this connection as my QA bot** **unticked** (that box is for Grok Bot). Then stop and wait — do not invent a project-level MCP file.
 
 1. **MCP connection**
-   - If TestChimp MCP tools are already available in the session (plugin server, Studio `.testchimp/mcp.json`, a working remote `url`, or stdio `npx` + `env`), keep that connection.
+   - If TestChimp MCP tools are already available in the session (plugin server, Studio `.testchimp/mcp.json`, or a working remote `url`), keep that connection.
    - If tools are missing, return **401**, or the server shows as needing authentication: tell the user to complete **Host MCP sign-in** above.
-   - If the plugin is not installed and no TestChimp server exists, offer the setups below; **plugin / remote OAuth is the default** when the user is in Claude Code, otherwise **manual** is the default unless they pick another:
+   - If the plugin is not installed and no TestChimp server exists, offer the setups below; **plugin / remote OAuth is the default**:
      - **Remote MCP (OAuth):** see [Remote MCP (OAuth) setup](#remote-mcp-oauth-setup). Nothing to paste.
-     - **Manual:** create or merge from [`../assets/sample-mcp.json`](../assets/sample-mcp.json) (`.cursor/mcp.json`, `.mcp.json`, or Codex `config.toml`). Real **`TESTCHIMP_API_KEY`** + **`TESTCHIMP_PROJECT_ID`** (and **`TESTCHIMP_USER_ID`** when known — needed for get-my-tasks / list-tests-awaiting-verification and run attribution); reload MCP after edits.
-     - **TestChimp Studio:** map the folder in Studio; it writes `.testchimp/mcp.json` with the key. Nothing to paste.
-     - **Never configure both** a manual and a remote TestChimp server in the same project MCP file.
-2. **Identify the signed-in project** — call **`get-project-credentials`** (or **`get-project-init-status`** if credentials are unavailable). Tell the user the **`projectName`** / **`projectId`** the connection is scoped to. That is the project picked at OAuth consent (or named by a stdio API key).
-3. **Detect a project mismatch (blocking)** — the plugin MCP is user-level and one OAuth token is bound to one project. If this repo belongs to a different project, every tool call will hit the wrong one. Compare:
-   - gitignored **`<repo>/.testchimp/mcp.json`** `env.TESTCHIMP_PROJECT_ID` (when the file exists)
+     - **TestChimp Studio:** map the folder in Studio. Nothing to paste.
+     - **Never configure both** a project stdio server and a remote TestChimp server in the same project MCP file.
+2. **Identify the linked project** — read `projectId` from `.testchimp/project.json`, or call **`list-projects`** / **`get-eaas-config`**. Tell the user the **`projectName`** / **`projectId`**. If there is no `project.json`, run **`/testchimp connect-project`**.
+3. **Detect a project mismatch (blocking)** — the plugin MCP is user-level. If this repo belongs to a different project, every tool call will hit the wrong one. Compare:
+   - **`<repo>/.testchimp/project.json`** `projectId` (when the file exists)
    - **`get-git-folder-mapping`**: `repository` / `repository_full_name` against this repo's remotes (`git remote -v`, `owner/repo`)
    - On-disk **`.testchimp-plans`** / **`.testchimp-tests`** markers that already map this tree, while the signed-in project's folder mapping points at a different repo
-   If any of those disagree with the signed-in `projectId`, **stop**. Tell the user this session is signed in to **project A** while this repo is bound to **project B**. They must re-authenticate via **Host MCP sign-in** above (clear authentication first if the host offers it), and pick **this** repo's project on the consent dropdown. Do not write a `?projectId=` URL or a second server. After they sign in again, re-run this gate.
+   If any of those disagree with the repo's `projectId`, **stop**. Tell the user this repo is bound to **project A** while this session's mapping is **project B**. They must re-run **`/testchimp connect-project`** and pick **this** repo's project. Do not write a `?projectId=` URL or a second server. After they reconnect, re-run this gate.
 4. **CLI connectivity** — **`get-eaas-config`** `{}` (auth gate). Empty config is OK. Do **not** use `ephemeral-environment action=CONFIG`.
-5. **Runner key** — confirm **Preamble checks #4** resolves **`TESTCHIMP_API_KEY`** for runners. If the key is missing, follow [Save the runner key](#save-the-runner-key).
+5. **Runner auth** — confirm **Preamble checks #4** (`testchimp login` locally, CI `TESTCHIMP_API_KEY`). If login is missing, follow [Save the runner login](#save-the-runner-login).
 6. **Optional gaps** — call **`get-project-init-status`**. Read snake_case keys; if a key is missing, accept the camelCase twin (`overallComplete` for `overall_complete`, and the same for the item keys — [Reading init status](./project-init-testchimp.md#progress-tracking-platform)). If overall is not complete, summarize missing required items and ask whether to run **`/testchimp project-init`** / **`/testchimp:project-init`** now or defer.
 
 Do **not** infer workstation setup from git — check local config every time.
@@ -61,7 +60,7 @@ Do **not** infer workstation setup from git — check local config every time.
 
 Additive option when the Claude Code plugin is **not** already providing the server: the IDE talks to TestChimp's hosted MCP at the **global** URL and signs in with OAuth, so no key goes into IDE config. The user picks the project on the consent screen. Existing manual and Studio setups are unaffected.
 
-1. Write the **project-level** MCP file for the user's host from [`../assets/sample-mcp.remote.json`](../assets/sample-mcp.remote.json) — always the plain URL, **no** `?projectId=`:
+1. Write the **project-level** MCP file for the user's host from [`../assets/sample-mcp.remote.json`](../assets/sample-mcp.remote.json) only when the user asked to set up this host and no plugin already provides the server. Always the plain URL, **no** `?projectId=`. No `sudo`, no system services:
    - **Cursor:** `.cursor/mcp.json` — `{"mcpServers": {"testchimp": {"url": "https://mcp.testchimp.io/mcp"}}}`
    - **Claude Code (no plugin):** `.mcp.json` — `{"mcpServers": {"testchimp": {"type": "http", "url": "https://mcp.testchimp.io/mcp"}}}`
    - **VS Code / Copilot:** `.vscode/mcp.json` — `{"servers": {"testchimp": {"type": "http", "url": "https://mcp.testchimp.io/mcp"}}}`
@@ -70,17 +69,17 @@ Additive option when the Claude Code plugin is **not** already providing the ser
    Staging / enterprise: use that deployment's MCP host. **Claude Code with the TestChimp plugin:** skip this write. The plugin already registered the same URL; a second entry would load a duplicate server.
 2. Ask the user to reload MCP and complete the browser sign-in. On the consent page they pick the TestChimp project for this repo and leave **Use this connection as my QA bot** unticked.
 3. The project is chosen by `/testchimp connect-project` and stored in `.testchimp/project.json`, not by the consent screen; if tools reject the saved `projectId` (403), re-run `connect-project`.
-4. Link the repo and save the runner key once — run **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)).
+4. Link the repo — run **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)).
 
 ---
 
-## Save the runner key
+## Save the runner login
 
 The project link lives in the committed **`<git root>/.testchimp/project.json`**, and each developer signs in through the MCP server (plus `testchimp login` before using the CLI or running tests locally). Linking is done by **`/testchimp connect-project`** ([`connect-project.md`](./connect-project.md)). No API key is written into the repo.
 
-**Already linked, do not rewrite:** a valid `.testchimp/project.json`, or a deprecated `.testchimp/creds.json` / `.testchimp/mcp.json` with a real key and matching project, keeps working. To move off `creds.json` see [Moving from creds.json](./connect-project.md#moving-from-credsjson).
+**Already linked, do not rewrite:** a valid `.testchimp/project.json` keeps working.
 
-**Local-npm or stdio MCP:** `save-workspace-creds` `{ "folder": "<git root>" }` (when listed) still writes Studio's legacy `.testchimp/mcp.json`; prefer `connect-project` for new setups.
+**TestChimp Studio:** map the folder in Studio. Prefer `connect-project` so the repo has `project.json`.
 
 ## Local test environment
 
@@ -98,7 +97,7 @@ TrueCoverage is **not** part of thin init — use **`/testchimp setup truecovera
 
 Thin init is **done** when:
 
-- MCP works (`get-eaas-config` succeeds) against **this** repo's TestChimp project, and runners have the API key (**Preamble checks #4**; plugin / remote MCP: `.testchimp/mcp.json` saved).
+- MCP works (`get-eaas-config` succeeds) against **this** repo's TestChimp project, and runners have login or the CI secret (**Preamble checks #4**; `.testchimp/project.json` present).
 - Local test env strategy is documented or verified on this machine.
 - User knows how to run **`/testchimp test`** and where project-level status lives (`get-project-init-status`).
 

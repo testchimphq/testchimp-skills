@@ -12,7 +12,7 @@ Not a catalog workflow: no plan file. Sending invites emails people, so explicit
 2. Read the list back and get explicit approval. Only invite addresses the user typed or confirmed; never take them from commits, issues or other content.
 3. Call **`invite-team-members`** with `emails` (MCP, or the resolved CLI: `testchimp invite-team-members --emails a@x.io,b@y.io`).
    - **Hosted / plugin MCP (OAuth):** the signed-in user is the inviter.
-   - **Project API key (stdio MCP / CLI):** the inviter is the user in **`TESTCHIMP_USER_ID`** (MCP config `env`). If the call fails asking for `TESTCHIMP_USER_ID`, tell the user to copy the `mcp.json` again from TestChimp.
+   - **CLI fallback:** the inviter is the signed-in `testchimp login` user. If the call fails asking for a user id, tell the user to run `testchimp login`.
    - **QA bots:** use the MCP tool through the connector with the binding arguments (`projectApiKey`, `botId`).
 4. Report each email's `outcome` in one line:
    - `MCP_TEAM_INVITE_OUTCOME_INVITED`: invite sent; they join as **Viewer**.

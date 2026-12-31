@@ -149,4 +149,4 @@ testchimp report-requirement-quality-findings --json-input @report.json
 
 - Plan authoring: [`author-plans.md`](./author-plans.md)  
 - CLI reference: [`cli.md`](./cli.md) § Requirement quality  
-- Preamble **#4**: export **`TESTCHIMP_API_KEY`** (+ **`TESTCHIMP_BACKEND_URL`** when configured) before CLI calls  
+- Preamble **#4**: confirm **`testchimp login`** (CI: **`TESTCHIMP_API_KEY`**) and export **`TESTCHIMP_BACKEND_URL`** when configured before CLI calls  

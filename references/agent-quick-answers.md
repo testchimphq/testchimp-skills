@@ -100,7 +100,7 @@ Never commit to default or base branch. One **`testchimp-*`** agent branch + one
 | Order | Action |
 | --- | --- |
 | 1 | **MCP tools** (preferred) |
-| 2 | **`testchimp` CLI** only if MCP fails — after exporting MCP `env` (`TESTCHIMP_API_KEY`, `TESTCHIMP_USER_ID`, `TESTCHIMP_BACKEND_URL`, `TESTCHIMP_INGRESS_URL`) into the shell, using the CLI resolved below |
+| 2 | **`testchimp` CLI** only if MCP fails — after **`testchimp login`** (CI: `TESTCHIMP_API_KEY` already in the job env) and exporting `TESTCHIMP_BACKEND_URL` / `TESTCHIMP_INGRESS_URL` from `project.json` when set, using the CLI resolved below |
 
 Never narrate API results without tool output.
 
@@ -110,7 +110,7 @@ Never narrate API results without tool output.
 
 Every CLI call (MCP fallback, `testchimp …` in playbooks, runners) runs `npx -y @testchimp/cli@latest <subcommand>`. When a playbook writes `testchimp <subcommand>`, run it that way. Do not use the repo's `node_modules/.bin/testchimp`, a global `testchimp`, or a version pinned in an MCP config: any of them may be old.
 
-The one exception: a `cliVersion` in `project.json` (or legacy `creds.json`), set by the user to test a release candidate → `npx -y @testchimp/cli@<cliVersion> <subcommand>`.
+The one exception: a `cliVersion` in `project.json`, set by the user to test a release candidate → `npx -y @testchimp/cli@<cliVersion> <subcommand>`.
 
 ---
 
@@ -142,7 +142,7 @@ Before spawning the test runner on ChimpHands / GHA:
 
 ```bash
 export TESTCHIMP_EXECUTION_SOURCE=CLOUD_AGENT
-# Plus TESTCHIMP_API_KEY, TESTCHIMP_BACKEND_URL, TESTCHIMP_INGRESS_URL from project MCP env
+# CI already has TESTCHIMP_API_KEY; export TESTCHIMP_BACKEND_URL / TESTCHIMP_INGRESS_URL from project.json when set
 # execute-tests release scope: export TESTCHIMP_RELEASE=<label>
 # execute-tests named test-run scope: export TESTCHIMP_TEST_RUN_ID=<id>
 ```

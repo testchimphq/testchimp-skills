@@ -1,6 +1,6 @@
 # Environment provisioning (Local vs CI)
 
-Use this reference when deciding **where tests run** and **how environments are provisioned** for **per‑PR testing-before-merge**.
+Use this reference when deciding **where tests run** and **how environments are provisioned** for **per‑PR testing-before-merge**. Provision **test** environments only. Prefer existing compose / documented bring-up. No `sudo`, no system services, no `/etc`, no OS startup items, and no production changes. Destroy ephemeral envs when the run is done.
 
 **Project contract first:** **`plans/knowledge/policies/connect-to-test-env.policy.md`** (`## Local Agent`, **`## CI / Cloud`**) is the **authoritative** write/read target for startup, health, and `BASE_URL` / backend URL resolution. Follow that policy **exactly** during `/testchimp test` and related flows. **Legacy only:** if **`plans/knowledge/ai-test-instructions.md` already exists**, you may still read **`## Environment Provision Strategy`** / the FAQ as a fallback — do **not** create that file solely for env connectivity. This document **supplements** the policy with general patterns; it does **not** override a persisted project decision. If you hit env blockers, re-read the policy (and the legacy FAQ only when present) before improvising—see **[Binding: test-env contract](run-qa.md#binding-test-env-contract-policy-and-legacy-faq)** in [`run-qa.md`](./run-qa.md).
 

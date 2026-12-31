@@ -164,7 +164,7 @@ Recommended takeover loop:
 
 7. **Screen / state atlas workflow (`markScreenState`)** — follow this exact sequence (CLI details: [`cli.md`](./cli.md) § **Screen-state atlas**):
 
-   - **Before any Playwright run whose purpose is placing or changing `markScreenState` names:** load the project atlas **first**. In **agent shells**, prefer the **CLI** (after **`export TESTCHIMP_API_KEY=…`** from the SmartTests-root MCP walk-up per **`SKILL.md`**; **never print** the key): run **`testchimp list-screen-states`** (optional **`--environment <s>`**), parse **stdout JSON**, and keep existing **`screen` / `states[]`** pairs in working memory for reuse. **MCP** **`list-screen-states`** is equivalent when the bridge works.
+   - **Before any Playwright run whose purpose is placing or changing `markScreenState` names:** load the project atlas **first**. In **agent shells**, prefer the **CLI** (after **`testchimp login`**, or CI **`TESTCHIMP_API_KEY`** already in the job env; **never print** the key): run **`testchimp list-screen-states`** (optional **`--environment <s>`**), parse **stdout JSON**, and keep existing **`screen` / `states[]`** pairs in working memory for reuse. **MCP** **`list-screen-states`** is equivalent when the bridge works.
 
    - **During authoring iterations (Execute):** focus only on getting the test stable and passing. **Do not** finalize atlas vocabulary in those early runs (it slows iteration and causes rename churn).
 
@@ -208,7 +208,7 @@ SmartTests live under whatever folder the team mapped as **tests** in TestChimp 
 - **`setup/`** — Global setup runs **before** browser tests via Playwright [project dependencies](https://playwright.dev/docs/test-global-setup-teardown#option-1-project-dependencies). Use for expensive one-time work (e.g. auth storage state). Usually excluded from the main test project with `testIgnore` in config. Auth reuse patterns: [`auth-flows.md`](./auth-flows.md).
 - **`e2e/`** (and siblings) — SmartTests use **`*.spec.{js,ts}`** under the tests root.
 - **`assets/`** — Static files (uploads, etc.).
-- **`.env-*`** — Per-environment variables for **exercising the app under test** (e.g. **`BASE_URL`**); **QA** is a common default. Read with `process.env.VAR_NAME`. **Not** for **`TESTCHIMP_API_KEY`** (use shell + MCP config).
+- **`.env-*`** — Per-environment variables for **exercising the app under test** (e.g. **`BASE_URL`**); **QA** is a common default. Read with `process.env.VAR_NAME`. **Not** for **`TESTCHIMP_API_KEY`** (local: `testchimp login`; CI: job secret).
 - **`playwright.config.js`** — Playwright config; projects using TestChimp add **`@testchimp/playwright`** reporter (≥ **0.2.0** for **`executionContext`** / per-platform coverage rollup).
 
 Keep **`@playwright/test`** and **`playwright`** on the **same** version; use npm `overrides` if dependencies pull mismatched Playwright versions. TestChimp requires **`@playwright/test`** **>= 1.59.0** in **`SKILL.md`**. Agents should run the **Playwright toolchain check** in **`SKILL.md` Preamble checks** before authoring or executing SmartTests so the install is real, not assumed.

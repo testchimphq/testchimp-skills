@@ -99,48 +99,11 @@ if command -v git >/dev/null 2>&1; then
   TOP="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 fi
 
-# --- Repo project identity: .testchimp/creds.json (preferred over any mcp.json) ---
-# Walks up from $PWD to the git root. Nothing secret is printed; projectId is not a secret and is printed
+# --- Committed project identity: .testchimp/project.json (no secrets) ---
+# Walks up from $PWD to the git root. projectId is not a secret and is printed
 # because hosted/plugin MCP calls must pass it as the `projectId` argument.
-CREDS_FOUND="no"
-if command -v node >/dev/null 2>&1; then
-  eval "$(TOP_DIR="${TOP:-}" node - <<'NODE' 2>/dev/null || true
-const fs=require('fs'), path=require('path');
-const top=process.env.TOP_DIR ? path.resolve(process.env.TOP_DIR) : '';
-let dir=process.cwd();
-const out=(k,v)=>process.stdout.write(`${k}=${JSON.stringify(String(v))}\n`);
-for(;;){
-  const f=path.join(dir,'.testchimp','creds.json');
-  if(fs.existsSync(f)){
-    try{
-      const mode=fs.statSync(f).mode & 0o077;
-      const j=JSON.parse(fs.readFileSync(f,'utf8'));
-      const key=String(j.projectApiKey||'').trim();
-      const real=key && !/paste_your|placeholder|changeme|^\$\{?[A-Za-z_]/i.test(key);
-      if(mode && process.platform!=='win32'){ out('CREDS_IGNORED',f); }
-      else if(real){
-        out('CREDS_FOUND','yes'); out('CREDS_PATH',f);
-        const pid=String(j.projectId||'').trim();
-        if(/^[A-Za-z0-9_-]{1,64}$/.test(pid)) out('CREDS_PROJECT_ID',pid);
-        out('CREDS_HAS_USER_ID', String(j.userId||'').trim()?'yes':'no');
-        if(j.projectName) out('CREDS_PROJECT_NAME',String(j.projectName).replace(/[\r\n]/g,' ').slice(0,120));
-        if(j.backendUrl) out('CREDS_BACKEND_URL',String(j.backendUrl).trim());
-        if(j.ingressUrl) out('CREDS_INGRESS_URL',String(j.ingressUrl).trim());
-        if(/^[0-9A-Za-z.+-]{1,40}$/.test(String(j.cliVersion||''))) out('CREDS_CLI_VERSION',j.cliVersion);
-        break;
-      }
-    }catch{}
-  }
-  if(top && dir===top) break;
-  const parent=path.dirname(dir);
-  if(parent===dir) break;
-  dir=parent;
-}
-NODE
-  )"
-fi
-# --- Committed project identity: .testchimp/project.json (no secrets; wins over creds.json) ---
 PJ_PATH=""
+CREDS_FOUND="no"
 if command -v node >/dev/null 2>&1; then
   eval "$(TOP_DIR="${TOP:-}" node - <<'NODE' 2>/dev/null || true
 const fs=require('fs'), path=require('path');
@@ -170,56 +133,17 @@ for(;;){
 NODE
   )"
 fi
-# A key left in creds.json: suggest moving to login, unless the user said "not now" in the last 14 days.
-if [ "${CREDS_FOUND}" = "yes" ]; then
-  _later="$(dirname "$CREDS_PATH")/.auth-migration-later"
-  if [ ! -f "$_later" ] || [ -n "$(find "$_later" -mtime +14 2>/dev/null)" ]; then
-    _say "AUTH_MIGRATION_RECOMMENDED: $CREDS_PATH holds a project API key (deprecated) - see references/connect-project.md#moving-from-credsjson"
-  fi
-fi
 if [ -n "$PJ_PATH" ]; then
+  CREDS_FOUND="yes"
   _say "TESTCHIMP_PROJECT_JSON: $PJ_PATH"
   _say "TESTCHIMP_PROJECT_ID: $PJ_PROJECT_ID - pass as the projectId argument on every hosted/plugin MCP call"
   _say "TESTCHIMP_AUTH: the CLI and runners use your 'testchimp login' (check with: npx @testchimp/cli@latest whoami)"
   [ -n "${PJ_BACKEND_URL:-}" ] && _say "TESTCHIMP_BACKEND_URL: $PJ_BACKEND_URL (from project.json)"
   [ -n "${PJ_INGRESS_URL:-}" ] && _say "TESTCHIMP_INGRESS_URL: $PJ_INGRESS_URL (from project.json)"
   [ -n "${PJ_CLI_VERSION:-}" ] && _say "TESTCHIMP_CLI_VERSION: $PJ_CLI_VERSION (from project.json cliVersion: release candidate testing only)"
-fi
-if [ -n "${CREDS_IGNORED:-}" ]; then
-  _warn "WARN: ignoring $CREDS_IGNORED: it must be private (chmod 600 .testchimp/creds.json, chmod 700 .testchimp)"
-fi
-if [ -n "$PJ_PATH" ]; then
-  :
-elif [ "${CREDS_FOUND}" = "yes" ]; then
-  _say "TESTCHIMP_CREDS: $CREDS_PATH"
-  _say "TESTCHIMP_PROJECT_ID: ${CREDS_PROJECT_ID:-missing}${CREDS_PROJECT_NAME:+ ($CREDS_PROJECT_NAME)} — pass as the projectId argument on every hosted/plugin MCP call"
-  [ "${CREDS_HAS_USER_ID:-no}" = "yes" ] || _warn "WARN: creds.json has no userId (needed for per-user attribution); re-run /testchimp connect-project"
-  [ -n "${CREDS_BACKEND_URL:-}" ] && _say "TESTCHIMP_BACKEND_URL: $CREDS_BACKEND_URL (from creds.json) — export into every CLI/runner shell"
-  [ -n "${CREDS_INGRESS_URL:-}" ] && _say "TESTCHIMP_INGRESS_URL: $CREDS_INGRESS_URL (from creds.json) — export into every runner shell"
-  [ -n "${CREDS_CLI_VERSION:-}" ] && _say "TESTCHIMP_CLI_VERSION: $CREDS_CLI_VERSION (from creds.json cliVersion — run npx @testchimp/cli@$CREDS_CLI_VERSION)"
-  _say "TESTCHIMP_API_KEY: present in creds.json (not printed)"
 else
-  _say "TESTCHIMP_CREDS: none (no .testchimp/project.json — run /testchimp connect-project, or legacy mcp.json is used below)"
+  _say "TESTCHIMP_PROJECT_JSON: none (run /testchimp connect-project)"
 fi
-
-# Older setups keep the key in .testchimp/mcp.json: suggest the same move.
-if [ -z "$PJ_PATH" ] && [ "${CREDS_FOUND}" != "yes" ]; then
-  _dir="$PWD"
-  while :; do
-    if [ -f "$_dir/.testchimp/mcp.json" ] && grep -q 'TESTCHIMP_PROJECT_ID' "$_dir/.testchimp/mcp.json"; then
-      _later="$_dir/.testchimp/.auth-migration-later"
-      if [ ! -f "$_later" ] || [ -n "$(find "$_later" -mtime +14 2>/dev/null)" ]; then
-        _say "AUTH_MIGRATION_RECOMMENDED: $_dir/.testchimp/mcp.json holds the project setup (deprecated) - see references/connect-project.md#moving-from-credsjson"
-      fi
-      break
-    fi
-    if [ "$_dir" = "${TOP:-}" ] || [ "$_dir" = "/" ] || [ -z "$_dir" ]; then break; fi
-    _dir="$(dirname "$_dir")"
-  done
-fi
-
-# From here on CREDS_FOUND means "this repo is linked to a project".
-[ -n "$PJ_PATH" ] && CREDS_FOUND="yes"
 
 # --- MCP config / TESTCHIMP_* discoverability (no printing) ---
 # Prefer a file that actually contains TestChimp MCP; search common paths then shallow find.
@@ -302,8 +226,8 @@ if [ -z "${MCP_JSON:-}" ]; then
   done
 fi
 
-# Hosted / plugin HTTP (session MCP) vs local creds file (.testchimp/mcp.json).
-# Always detect both: a runner creds file is stdio-shaped and must not hide the
+# Hosted / plugin HTTP (session MCP) vs a local stdio-shaped mcp.json.
+# Always detect both: a stdio-shaped file must not hide the
 # plugin's hosted server (https://mcp.testchimp.io/mcp).
 _is_hosted_testchimp_mcp() {
   local f="$1"
@@ -448,7 +372,6 @@ try{
     }
   }
   const env=entry?.env || {};
-  const key=env.TESTCHIMP_API_KEY;
   const uid=env.TESTCHIMP_USER_ID;
   const pid=env.TESTCHIMP_PROJECT_ID;
   const backend=env.TESTCHIMP_BACKEND_URL;
@@ -462,7 +385,6 @@ try{
   process.stdout.write(`HAS_SERVER=${hasServer?'yes':'no'}\n`);
   process.stdout.write(`IS_REMOTE=${isRemote?'yes':'no'}\n`);
   process.stdout.write(`IS_STDIO=${isStdio?'yes':'no'}\n`);
-  process.stdout.write(`HAS_KEY=${ok(key)?'yes':'no'}\n`);
   process.stdout.write(`HAS_USER_ID=${ok(uid)?'yes':'no'}\n`);
   process.stdout.write(`HAS_PROJECT_ID=${ok(pid)?'yes':'no'}\n`);
   process.stdout.write(`HAS_BACKEND_URL=${backendConfigured?'yes':'no'}\n`);
@@ -479,26 +401,20 @@ try{
     process.stdout.write(`TESTCHIMP_INGRESS_URL=${String(ingress).trim()}\n`);
   }
 }catch{
-  process.stdout.write('HAS_SERVER=no\nIS_REMOTE=no\nIS_STDIO=no\nHAS_KEY=no\nHAS_USER_ID=no\nHAS_PROJECT_ID=no\nHAS_BACKEND_URL=no\nHAS_INGRESS_URL=no\n');
+  process.stdout.write('HAS_SERVER=no\nIS_REMOTE=no\nIS_STDIO=no\nHAS_USER_ID=no\nHAS_PROJECT_ID=no\nHAS_BACKEND_URL=no\nHAS_INGRESS_URL=no\n');
 }
 NODE
   )"
-  _creds_file="no"
-  case "${MCP_JSON:-}" in
-    *.testchimp/mcp.json) _creds_file="yes" ;;
-  esac
   if [ "${HAS_SERVER:-no}" != "yes" ]; then
     if [ "${USER_LEVEL_TESTCHIMP:-no}" = "yes" ] || [ "${HOSTED_MCP:-no}" = "yes" ]; then
-      _say "NOTE: No project-level testchimp server found, but plugin/user-level server detected ($PLUGIN_SOURCE). If testchimp MCP tools are available in your session, MCP is satisfied. Do not write a second server at project level unless you need per-project config (e.g. stdio with different API keys)."
+      _say "NOTE: No project-level testchimp server found, but plugin/user-level server detected ($PLUGIN_SOURCE). If testchimp MCP tools are available in your session, MCP is satisfied. Do not write a second server at project level unless you need per-project config."
       _say "TESTCHIMP_SERVER_MODE: hosted / plugin HTTP (session MCP)"
     else
-      _warn "BLOCKER (unless the testchimp MCP tools are already available in this session, e.g. via a plugin): mcpServers.testchimp missing at project level — run /testchimp init Workstation gate or merge assets/sample-mcp.json"
+      _warn "BLOCKER (unless the testchimp MCP tools are already available in this session, e.g. via a plugin): mcpServers.testchimp missing at project level — run /testchimp connect-project or add assets/sample-mcp.remote.json"
     fi
   else
     if [ "${HOSTED_MCP:-no}" = "yes" ]; then
-      if [ "${_creds_file}" = "yes" ]; then
-        _say "TESTCHIMP_SERVER_MODE: hosted / plugin HTTP (session MCP); local creds file present ($MCP_JSON)"
-      elif [ "${IS_REMOTE:-no}" = "yes" ]; then
+      if [ "${IS_REMOTE:-no}" = "yes" ]; then
         _say "TESTCHIMP_SERVER_MODE: hosted / plugin HTTP (session MCP)"
       else
         _say "TESTCHIMP_SERVER_MODE: hosted / plugin HTTP (session MCP); local MCP config is stdio-shaped ($MCP_JSON)"
@@ -514,20 +430,12 @@ NODE
     _session_hosted="yes"
   fi
   if [ "${_session_hosted}" = "yes" ]; then
-    if [ "${HAS_KEY:-no}" = "yes" ]; then
-      _say "TESTCHIMP_API_KEY: present in config (not needed for MCP but useful for test runners; not printed)"
-    else
-      _say "MCP: hosted / remote (OAuth) session${REMOTE_PROJECT_ID:+, projectId $REMOTE_PROJECT_ID} — no key in IDE config (expected)"
-      if [ "${CREDS_FOUND}" != "yes" ]; then
-        _warn "ACTION: this repo is not linked to a TestChimp project yet — run /testchimp connect-project (lists your projects, then writes .testchimp/project.json and logs you in). Never put the key in a shell command. Never print the key. See references/connect-project.md."
-      fi
+    _say "MCP: hosted / remote (OAuth) session${REMOTE_PROJECT_ID:+, projectId $REMOTE_PROJECT_ID}"
+    if [ "${CREDS_FOUND}" != "yes" ]; then
+      _warn "ACTION: this repo is not linked to a TestChimp project yet — run /testchimp connect-project (lists your projects, then writes .testchimp/project.json). See references/connect-project.md."
     fi
   else
-    if [ "${HAS_KEY:-no}" = "yes" ]; then
-      _say "TESTCHIMP_API_KEY: present (not printed)"
-    else
-      [ "${CREDS_FOUND}" = "yes" ] || _warn "BLOCKER: TESTCHIMP_API_KEY missing/blank/placeholder in MCP config (or unresolved \${TESTCHIMP_API_KEY} — set secret in process env / host; reload MCP after setting)"
-    fi
+    [ "${CREDS_FOUND}" = "yes" ] || _warn "BLOCKER: this repo is not linked (.testchimp/project.json missing). Run /testchimp connect-project. CI / cloud: set TESTCHIMP_API_KEY in the job secret store."
   fi
   if [ "${HAS_USER_ID:-no}" = "yes" ]; then
     _say "TESTCHIMP_USER_ID: present (not printed)"

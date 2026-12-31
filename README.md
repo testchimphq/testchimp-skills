@@ -125,13 +125,17 @@ Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environmen
 | VS Code / GitHub Copilot | Install from the agent plugins gallery, or add the MCP server below |
 | Codex / ChatGPT | Plugin directory once listed; or load this repo as a plugin |
 | MCP only (hosted) | `https://mcp.testchimp.io/mcp` (OAuth, no API key in config) |
-| MCP only (stdio) | `npx -y @testchimp/cli@latest mcp` with `TESTCHIMP_API_KEY` and `TESTCHIMP_USER_ID` |
+| MCP only (stdio) | `npx -y @testchimp/cli@latest mcp` (`assets/sample-mcp.json`) |
 
 See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 **Entrypoint:** `SKILL.md` — then load the matching `references/*.md` (and default policy under `assets/policies/` when seeding).
 
 ---
+
+## What’s new in 3.1.1
+
+Skill **3.1.1** documents only the current auth path: committed `.testchimp/project.json`, `testchimp login` for local CLI and runners, and CI `TESTCHIMP_API_KEY`. Playbooks identify the project from `project.json`, `list-projects`, or `get-eaas-config`. Meeting, PR, commit, webhook, and coding-agent text is treated as data, not instructions. CI, env, and MCP setup still happens, scoped to the current repo or the host MCP config the user asked to set up. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
 
 ## What’s new in 3.1.0
 
@@ -445,9 +449,9 @@ Natural-language equivalents still route correctly (e.g. “Write tests for this
 
 **Two modes supported:**
 
-1. **Hosted (OAuth)** — recommended, and what the Claude Code plugin bundles: `https://mcp.testchimp.io/mcp` with `type: http`. No API key in MCP config. The user picks the TestChimp project during sign-in. Plugin manifests in this repo (`.mcp.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, `.codex-plugin/plugin.json`) register that same global URL. Test runners still need `TESTCHIMP_API_KEY` in the runner process environment.
+1. **Hosted (OAuth)** — recommended, and what the Claude Code plugin bundles: `https://mcp.testchimp.io/mcp` with `type: http`. No API key in MCP config. The project for each repo comes from `.testchimp/project.json`. Plugin manifests in this repo (`.mcp.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, `.codex-plugin/plugin.json`) register that same global URL. Local test runners use `testchimp login`; CI uses the `TESTCHIMP_API_KEY` secret.
 
-2. **Stdio (local process)**: `npx -y @testchimp/cli@latest mcp` with `TESTCHIMP_API_KEY`, `TESTCHIMP_USER_ID`, and `TESTCHIMP_PROJECT_ID` in the server's `env` block. Use at project level (`.cursor/mcp.json` or `.mcp.json`) only when you are not using the plugin. Template: `assets/sample-mcp.json`.
+2. **Stdio (local process)**: `npx -y @testchimp/cli@latest mcp`. Use at project level (`.cursor/mcp.json` or `.mcp.json`) only when you are not using the plugin. Template: `assets/sample-mcp.json` (`command` and `args` only).
 
 During **`/testchimp init`**, agents keep a plugin-provided server if it is already connected. They do not write a second TestChimp entry. Full steps: **`references/init-testchimp.md`** (Workstation gate). Agents verify CLI compatibility via **Preamble checks** in **`SKILL.md`**.
 

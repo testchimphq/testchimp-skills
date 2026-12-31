@@ -32,7 +32,7 @@ Whenever you finish work on a lens (set it up, or wrote tests or instrumentation
 | Real user behaviour coverage | `<app>/truecoverage?project_id=<projectId>` |
 | Trace pathway coverage | `<app>/insights/pathway-coverage?project_id=<projectId>` |
 
-- `<projectId>` comes from `.testchimp/project.json` (older repos: `.testchimp/creds.json`).
+- `<projectId>` comes from `.testchimp/project.json`.
 - `<app>` is `https://testchimp.io`. If `backendUrl` in that file is `https://featureservice-staging.testchimp.io`, use `https://staging.testchimp.io`. For any other `backendUrl`, do not guess: name the page under **Insights** instead.
 - Give the full URL with the real project id, never the placeholders.
 - Say truthfully what they will see. If results have arrived (you checked with the lens's read tool), give one real number or name from them. If not, give the link and say what still has to happen first, such as a deploy, a CI secret or a test run.

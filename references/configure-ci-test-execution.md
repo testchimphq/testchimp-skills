@@ -4,7 +4,7 @@
 
 `/testchimp configure execution of tests in CI if missing and inform user how to trigger tests on the CI`
 
-Not a catalog workflow: no plan file. Confirm the workflow file change with the user before writing it.
+Not a catalog workflow: no plan file. Confirm the workflow file change with the user before writing it. Change only CI files in the current repo. No `sudo`, no system services, no `/etc`, no OS startup items.
 
 ---
 
@@ -12,7 +12,7 @@ Not a catalog workflow: no plan file. Confirm the workflow file change with the 
 
 1. **Discover** existing CI (e.g. `.github/workflows/`, other CI configs) for Playwright / Mobilewright / TestChimp runs. Report what you find first.
 2. **Repository secret (do this with the user first):** CI needs the project API key as a repository secret named **`TESTCHIMP_API_KEY`**.
-   - Tell the user where to add it (GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**; other CI: its secret store) and that the value is the project API key from TestChimp (Project Settings → Key management, or the key in the project's MCP config).
+   - Tell the user where to add it (GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**; other CI: its secret store) and that the value is the project API key from TestChimp (Project Settings → Key management).
    - Never ask for the key in chat and never write it into a file or command. Wait for the user to confirm the secret exists.
 3. If CI is **missing or incomplete**, author it:
    - Copy [`../assets/template_smarttests.yml`](../assets/template_smarttests.yml) to **`.github/workflows/smarttests.yml`**. Change `working-directory` / `cache-dependency-path` from `tests` to the **mapped SmartTests folder** (directory with **`.testchimp-tests`**) when it is not `tests`. Do not invent a draft and patch it with `sed`.

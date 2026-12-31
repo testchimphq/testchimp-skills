@@ -41,25 +41,18 @@ Restart the session so the plugin loads, then `/mcp` → **plugin:testchimp:test
 
 ## Option B: local stdio server
 
-Requires Node.js 18+ and a TestChimp project API key (TestChimp app: Project Settings, API key). Use this only when you are not using the plugin.
+Requires Node.js 18+. Prefer hosted OAuth (Option A). Use stdio only when the host has no plugin or remote server. Template: `assets/sample-mcp.json` (`command` and `args` only). Link the repo with `/testchimp connect-project`. Local CLI and runners use `testchimp login`. CI uses the `TESTCHIMP_API_KEY` secret.
 
 ```json
 {
   "mcpServers": {
     "testchimp": {
       "command": "npx",
-      "args": ["-y", "@testchimp/cli@latest", "mcp"],
-      "env": {
-        "TESTCHIMP_API_KEY": "<your project API key>",
-        "TESTCHIMP_USER_ID": "<your user ID>",
-        "TESTCHIMP_PROJECT_ID": "<your project ID>"
-      }
+      "args": ["-y", "@testchimp/cli@latest", "mcp"]
     }
   }
 }
 ```
-
-`TESTCHIMP_USER_ID` is optional but needed for get-my-tasks, list-tests-awaiting-verification, and run attribution.
 
 ## Skill
 
