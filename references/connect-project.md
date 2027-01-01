@@ -2,6 +2,8 @@
 
 **Links this repo to one TestChimp project** by writing `.testchimp/project.json`. Run it once per repo. Natural language is enough (a slash command is not required): “connect this repo to TestChimp”, “create a TestChimp project for this repo”, “connect this repo to TestChimp project <name>”, “connect this repo to one of my TestChimp projects”. The project name is optional: without it, `list-projects` plus a picker. The agent's MCP sign-in is enough to connect; `testchimp login` is asked for only when the CLI or a local test runner needs it.
 
+**Chat-only (ChatGPT, Codex in an empty folder, or any session with no repository):** pass `projectId` from **`list-projects`** on every project-scoped tool call and proceed. Do not write `.testchimp/project.json` and do not refuse tools: that file is only for repository workflows. Verify with **`get-eaas-config`**. This command remains the bind path for a repository.
+
 **Claude Code plugin command:** **`/testchimp connect-project`** (menu alias **`/testchimp:connect-project`**). Other hosts: the same words or the natural-language phrases above. `/testchimp init` delegates here. `/testchimp check connectivity` is retired (see [`check-connectivity.md`](./check-connectivity.md)).
 
 Not a catalog workflow: no plan file, no approval, no `report-agent-action`.
@@ -70,5 +72,6 @@ npx -y "@testchimp/cli@latest" allow-required-tools --host <claude-code|codex|cu
 ## Rules for every other workflow
 
 - Read `projectId` from `project.json` (the preamble prints it as `TESTCHIMP_PROJECT_ID:`) and pass it on **every** hosted / plugin MCP tool call. Never use a project id from memory or from a different repo.
-- No `project.json` and a hosted / plugin server: stop and run this command first.
+- No `project.json` in a repository and a hosted / plugin server: stop and run this command first.
+- Chat-only (no repository): pass `projectId` from **`list-projects`** and proceed; do not write `.testchimp/project.json`.
 - Several repos or worktrees: use the file at or above the directory you are working in.

@@ -93,7 +93,7 @@ With `.testchimp/project.json` the CLI (2.9.0 or later) uses your `testchimp log
 
 Remote MCP is the preferred way to connect. Hosted OAuth config: [`../assets/sample-mcp.remote.json`](../assets/sample-mcp.remote.json).
 
-- **Global URL (plugin, connector, extension):** `https://mcp.testchimp.io/mcp`. The sign-in names the **user**; one install serves every project. The **project comes from the repo**: pass `projectId` from `.testchimp/project.json` as the tool argument on every hosted call (CLI: the file is read for you). TestChimp checks the user is a member of that project. A QA bot's `projectApiKey` argument still wins.
+- **Global URL (plugin, connector, extension):** `https://mcp.testchimp.io/mcp`. The sign-in names the **user**; one install serves every project. In a repository, the **project comes from the repo**: pass `projectId` from `.testchimp/project.json` as the tool argument on every hosted call (CLI: the file is read for you). Chat-only (no repository): pass `projectId` from **`list-projects`** and proceed; do not write `.testchimp/project.json`. TestChimp checks the user is a member of that project. A QA bot's `projectApiKey` argument still wins.
 - **Create a project (CLI ≥ 2.8.0, OAuth only, organisation admins):** `testchimp create-project --project-name <name> [--project-type web] [--initial-url <url>]` (MCP **`create-project`**, `POST /api/mcp/create_project`). Run `list-projects` first and confirm the name with the user. Returns `{projectId, projectName, workspaceUrl, created, nextStep}`, no API key. `list-projects` marks the sample project with `isDemo`. Connector onboarding calls **`create-project`** when the account has no project of its own. After a success with **`created: true`**, tell the user: "Visit https://prod.testchimp.io to track onboarding progress."
 - **Link a repo:** `/testchimp connect-project` ([`connect-project.md`](./connect-project.md)) lists the user's projects (`list-projects`), writes `.testchimp/project.json` and verifies over MCP (`testchimp login` is only for the CLI and local test runs).
 - **Optional per-project URL (non-plugin hosts):** `https://mcp.testchimp.io/mcp?projectId=<id>` in a project MCP file still works; the `projectId` argument overrides it per call.
@@ -219,7 +219,7 @@ Answers: **which top N scenarios should we cover next?** Agents should expand **
 | `--include-manual` | No | `recordTypes` | Convenience: include manual **session** coverage in addition to automated (equivalent to `--record-types smart_test,manual`). Not the default. |
 | `--include-perf` | No | `recordTypes` | Convenience: include **PERF_TEST** journey coverage in addition to automated. Opt-in; does not replace SMART_TEST/MANUAL. |
 | `--manual-only` | No | `recordTypes` | Convenience: manual-only coverage (equivalent to `--record-types manual`). |
-| `--lifecycle-statuses <csv>` | No | `scenarioLifecycleStatuses` | Allowlist. Empty/omit = no status filter (UI Insights). Agent: policy **`ready`** → `ready`; policy **Draft+** / `lifecycle_status: draft` → `draft,ready`. Blank scenario status is treated as `ready`. |
+| `--lifecycle-statuses <csv>` | No | `scenarioLifecycleStatuses` | Allowlist: **`draft`**, **`ready`**, **`blocked`** (also **`archived`**, **`suggested`**, **`in progress`**, **`done`**). Empty/omit = no status filter (UI Insights). Invalid values such as **`approved`** return **400** listing valid statuses. Agent: policy **`ready`** → `ready`; policy **Draft+** / `lifecycle_status: draft` → `draft,ready`. Blank scenario status is treated as `ready`. |
 | `--limit <n>` | No | `limit` | After filter+rank, return only top N **gaps** in **`rankedScenarios`**. Server clamps to **200** (also the max when only `consider_*` is set without `--limit`). |
 | `--consider-scenario-priority` | No | `considerScenarioPriority` | Rank high → medium → low → unset (from policy `scenario_priority`). |
 | `--consider-semantic-coverage` | No | `considerSemanticCoverage` | Pack ranked gaps by scenario-embedding novelty vs scenarios that already have linked SmartTests. Pass when policy `semantic_coverage: true`. |
@@ -227,7 +227,7 @@ Answers: **which top N scenarios should we cover next?** Agents should expand **
 | `--include-manual-verification` | No | `autoVerificationOnly: false` | Escape hatch to include manual-verification scenarios (overrides `--auto-verification-only`). |
 | `--file-paths <csv>` | No | `scope.filePaths` | Comma-separated paths under **platform tests or plans** root. |
 | `--folder-path <path>` | No | `scope.folderPath` | Slash-separated folder under tests or plans root; sent as normalized path segments. Omit both `--folder-path` and `--file-paths` to cover the whole project. |
-| `--json-input …` | No | (merge) | e.g. `includeNonCoveredUserStories`, `includeNonCoveredTestScenarios`, or `scope.folderPath` as **array** of segments. |
+| `--json-input …` | No | (merge) | e.g. `includeNonCoveredUserStories`, `includeNonCoveredTestScenarios`, or `scope.folderPath` as **array** of segments. Stories with **zero scenarios** are returned as uncovered whenever **`includeNonCoveredUserStories`** is true, including when **`includeNonCoveredTestScenarios`** is also true. Stories whose linked scenarios were all filtered out by lifecycle/auto still stay out. |
 
 **`rankedScenarios[]` shape (when `--limit` or any `consider_*` is set):** flat, server-sorted list of **gap** scenarios only (empty coverage, only `NOT_ATTEMPTED`, or partial multi-platform gaps with at least one `NOT_ATTEMPTED`). Fully covered scenarios are omitted. `archived` and `suggested` scenarios are left out unless `--lifecycle-statuses` lists them. Each row has `scenarioOrdinalId`, `scenarioTitle`, `scenarioLifecycleStatus`, `scenarioPriority`, and `coverageRecords`. Sort: full gaps before partial gaps; then priority when requested; tie-break ordinal ascending. Nested `userStories` / `unmappedScenarios` remain for tree views — agents targeting gaps prefer **`rankedScenarios`** (eligibility = present there).
 
@@ -249,6 +249,8 @@ testchimp get-requirement-coverage \
 
 **API:** `POST /api/mcp/list_execution_history`
 
+With no `--test-id`, `--scenario-id`, or scope (`--folder-path` / `--file-paths`), returns **project-wide** history, including recent failures, still applying branch, environment, release, time window, platform / `dimensionFilters`, `aggregate`, and `limit`. An empty `scope` object is the same as omitting scope. With a scope, limits to tests in that folder or file selection.
+
 | Flag | Required | Maps to JSON field | Notes |
 |------|----------|-------------------|--------|
 | `--release <s>` | No | `release` | |
@@ -258,18 +260,19 @@ testchimp get-requirement-coverage \
 | `--test-id <id>` | No | `testId` | SmartTest id (e.g. from `fetch-execution-report`). Returns top 5 recent runs for that test. No folder/scenario scope required. Requires CLI ≥ **0.1.25**. |
 | `--platform <web\|ios\|android>` | No | `platform` | Optional platform filter (`web`, `ios`, `android`). Prefer `dimensionFilters` for device/OS/resolution/orientation. |
 | `--file-paths <csv>` | No | `scope.filePaths` | Comma-separated under platform tests or plans root. |
-| `--folder-path <path>` | No | `scope.folderPath` | Slash-separated; same normalization as coverage. |
+| `--folder-path <path>` | No | `scope.folderPath` | Slash-separated; same normalization as coverage. Omit together with `--file-paths`, `--test-id`, and `--scenario-id` for project-wide history. |
 | `--json-input …` | No | (merge) | e.g. `dimensionFilters` (`[{ "dimension": "PLATFORM_EXECUTION_JOB_FILTER_DIMENSION", "values": ["WEB"] }]`), `limit`, `offset`. |
 | `--aggregate` | No | `aggregate` | `true` rolls up full-suite duration / test-count (`testCount`, `sumSuccessMeanSecs`, `slowTestCount`, …) for bloat checks vs `global.policy.md`. Same filters as the list. |
 
-**`aggregate=true`:** full-suite execution rollup for **bloat checks** against **`global.policy.md`** (`max_full_suite_duration_minutes`, `max_test_count`). Soft notify (not a hard blocker) when planning/authoring new tests (`upkeep`, `create-tests`, `run-qa`). Treat **`0`** as unlimited. Call before planning large suite growth in **`/testchimp upkeep`**. Compare `sumSuccessMeanSecs` / `testCount` to policy yourself (this tool only returns stats). Example: `testchimp get-execution-history --aggregate --folder-path tests`.
+**`aggregate=true`:** full-suite execution rollup for **bloat checks** against **`global.policy.md`** (`max_full_suite_duration_minutes`, `max_test_count`). Soft notify (not a hard blocker) when planning/authoring new tests (`upkeep`, `create-tests`, `run-qa`). Treat **`0`** as unlimited. Call before planning large suite growth in **`/testchimp upkeep`**. Compare `sumSuccessMeanSecs` / `testCount` to policy yourself (this tool only returns stats). Example: `testchimp get-execution-history --aggregate` (project-wide) or `--aggregate --folder-path tests`.
 
-**There is no separate “list failing tests” command.** For **`/testchimp upkeep`** / fix-recent-failures discovery: call with `--folder-path tests` (or scoped paths), group `records[]` by `testId`, keep tests whose **latest** `status` is `SMART_TEST_EXECUTION_FAILED`, then deepen with **`fetch-execution-report --job-id <executionJobId>`** and optional **`--test-id`** history. See [`upkeep.md`](./upkeep.md) § Recently failing tests and [`fix-test-execution.md`](./fix-test-execution.md) §0.
+**There is no separate “list failing tests” command.** For **`/testchimp upkeep`** / fix-recent-failures discovery: call with no test/scenario/scope (project-wide, including recent failures) or with `--folder-path tests` (or scoped paths) to narrow, group `records[]` by `testId`, keep tests whose **latest** `status` is `SMART_TEST_EXECUTION_FAILED`, then deepen with **`fetch-execution-report --job-id <executionJobId>`** and optional **`--test-id`** history. See [`upkeep.md`](./upkeep.md) § Recently failing tests and [`fix-test-execution.md`](./fix-test-execution.md) §0.
 
 **Example — discover recently failing tests (upkeep):**
 
 ```bash
-testchimp get-execution-history --folder-path tests
+testchimp get-execution-history
+# Or narrow: testchimp get-execution-history --folder-path tests
 # Then for each latest-failed test's executionJobId:
 testchimp fetch-execution-report --job-id "<execution-job-id>"
 testchimp get-execution-history --test-id "<test-uuid>"
@@ -328,6 +331,7 @@ Coverage records include a **`platform`** field when multiple platforms are retu
 
 | Mode | How |
 |------|-----|
+| Project-wide | Omit `testId`, `scenarioId`, and scope (or pass an empty `scope`). Recent runs for the project, including failures. Prefer omitting `environment`. |
 | Test id | `testId` / `--test-id` = SmartTest UUID (from `fetch-execution-report`). Top 5 recent runs. Prefer omitting `environment`. |
 | Folder scope | `scope.folderPath` / `scope.filePaths` (same as coverage). Top 5 recent runs per test. |
 | Scenario scope | `scenarioId` = platform scenario UUID (Insights execution history). Omit folder scope or combine per server rules. |

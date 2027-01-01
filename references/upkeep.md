@@ -106,7 +106,7 @@ See **`ExecutionScope`** in [`instrument-truecoverage.md`](./instrument-truecove
 - Call **`get-requirement-coverage`** as a **top-N gap recommender**. Omit `scope` for the whole project, or pass `scope.folderPath` to narrow it. Expand **`global.policy.md`**:
   - **Coverage target → `lifecycle_status`:** **`ready`** → `--lifecycle-statuses ready`; **Draft+** / `lifecycle_status: draft` → `--lifecycle-statuses draft,ready`.
   - **Prioritization signals:** `scenario_priority: true` → `--consider-scenario-priority`; `semantic_coverage: true` → `--consider-semantic-coverage` (packs unlinked scenario gaps by embedding novelty vs linked scenarios).
-  - Prefer **`--limit`** (e.g. 20); when omitted, server uses `max_new_tests_per_workflow_execution` from policy if `>0`, else **20**. Always set **`includeNonCoveredUserStories` / `includeNonCoveredTestScenarios`: true**.
+  - Prefer **`--limit`** (e.g. 20); when omitted, server uses `max_new_tests_per_workflow_execution` from policy if `>0`, else **20**. Always set **`includeNonCoveredUserStories` / `includeNonCoveredTestScenarios`: true**. Stories with **zero scenarios** are returned as uncovered whenever **`includeNonCoveredUserStories`** is true (including when **`includeNonCoveredTestScenarios`** is also true). Do not send invalid lifecycle values such as **`approved`** (the API returns **400**; valid: **`draft`**, **`ready`**, **`blocked`**, plus allowlist **`archived`**, **`suggested`**, **`in progress`**, **`done`**).
   - Prefer response **`rankedScenarios`** as the work queue (eligibility = present there — with semantic on, server returns **unlinked** scenario gaps; without semantic, execution gaps including partial multi-platform `NOT_ATTEMPTED`). Nested `userStories` is for tree views only.
 - **Ready-only empty / inadequate fallback:** When policy is **`lifecycle_status: ready`** and the first query returns **empty** `rankedScenarios` (or clearly inadequate vs `--limit` / expected gaps — e.g. zero uncovered candidates while the suite has draft scenarios), **retry once** with Draft+ (`--lifecycle-statuses draft,ready`). Note in the plan that results include draft scenarios (users may have forgotten to flip status to ready). Prefer still targeting **ready** first when both are present; when only drafts appear, call that out and optionally suggest promoting them to ready. Do **not** broaden further (no blocked/archived). If policy is already Draft+, no second query.
 - On **mobile** or **multi-platform** projects, read **per-platform** rows (`platform`: web / ios / android) — a scenario can be covered on iOS but not Android. Omit **`platform`** to see all expected platforms; pass **`platform`: `ios`** or **`android`** to focus one stack ([`cli.md`](./cli.md) § Platform execution reporting). Requires ingested runs from **`@testchimp/playwright` ≥ 0.2.0**.
@@ -123,11 +123,11 @@ Applies when Analyze/Plan proposes **new** scenarios/stories from **API operatio
 
 ### Suite size (soft hints)
 
-Call **`get-execution-history` (`aggregate=true`)** and compare to **`max_full_suite_duration_minutes`** / **`max_test_count`** / **`max_new_tests_per_workflow_execution`**. If over or **close** (e.g. within ~10% of a non-zero cap), **inform the user**. Not a hard blocker — sizing are hints so the user stays aware. Prefer prune/consolidate suggestions when informing ([`cleanup.md`](./cleanup.md)).
+Call **`get-execution-history` (`aggregate=true`, omit `testId` / `scenarioId` / scope for project-wide)** and compare to **`max_full_suite_duration_minutes`** / **`max_test_count`** / **`max_new_tests_per_workflow_execution`**. If over or **close** (e.g. within ~10% of a non-zero cap), **inform the user**. Not a hard blocker — sizing are hints so the user stays aware. Prefer prune/consolidate suggestions when informing ([`cleanup.md`](./cleanup.md)).
 
 ### Execution history
 
-- **`get-execution-history`** with the same scope shape — flakiness, failures, error patterns.
+- **`get-execution-history`** with no `testId`, `scenarioId`, or scope returns **project-wide** history, including recent failures. Pass the same scope shape as coverage to narrow. Flakiness, failures, error patterns.
 - For a specific scenario, use **`scenarioId`** (platform UUID) plus optional **`platform`** or **`dimensionFilters`** to inspect device-level runs ([`write-smarttests.md`](./write-smarttests.md)).
 
 ### Recently failing tests (`fix-test-execution`)
@@ -136,13 +136,14 @@ Call **`get-execution-history` (`aggregate=true`)** and compare to **`max_full_s
 
 **CLI / MCP support (no dedicated “list failing tests” command):**
 
-1. **Discover candidates** — `get-execution-history` with a platform tests scope (default **`--folder-path tests`**, or the scoped folder/files for this run). Omit `--branch-name` unless analytics must be limited to one Git branch. Prefer omitting `--environment` so history is not env-scoped. Server default time window is **~30 days** when `timeWindow` is omitted.
+1. **Discover candidates** — `get-execution-history` with no `testId`, `scenarioId`, or scope for **project-wide** history (including recent failures). Narrow with a platform tests scope (**`--folder-path tests`**, or the scoped folder/files for this run) when the evolve plan is folder-scoped. Omit `--branch-name` unless analytics must be limited to one Git branch. Prefer omitting `--environment` so history is not env-scoped. Server default time window is **~30 days** when `timeWindow` is omitted.
 
    ```bash
-   testchimp get-execution-history --folder-path tests
+   testchimp get-execution-history
+   # Or narrow: testchimp get-execution-history --folder-path tests
    ```
 
-   MCP: `get-execution-history` with `{ "scope": { "folderPath": "tests" } }`.
+   MCP: `get-execution-history` with `{}` (project-wide), or `{ "scope": { "folderPath": "tests" } }` to narrow.
 
 2. **Select recently failing tests** from the response:
    - Group `records[]` by `testId`.
@@ -236,7 +237,7 @@ Do **not** open Phase 2 until **all** are satisfied. Same bar as [`init-testchim
 - [ ] TrueCoverage subsection **skipped intentionally** (not in scope under the opt-in rule, **or** `TRUE_COVERAGE` capability off: see [Org capabilities](#org-capabilities-soft-gate--call-before-truecoverage--api-operation-analyze)) **or** scopes chosen and at least one pass of **`query-truecoverage`** (`view=events`) completed.
 - [ ] Requirement coverage pulled with gap-friendly flags **or** scoped intentionally narrow with user direction.
 - [ ] Execution history reviewed for the same scope/time mental model.
-- [ ] **Recently failing tests:** `get-execution-history` (folder/file scope) → latest-failing filter → `fetch-execution-report` for failure reasons → per-`testId` history for clusters — **or** **`N/A`** (no recent failures in scope).
+- [ ] **Recently failing tests:** `get-execution-history` (project-wide, or folder/file scope to narrow) → latest-failing filter → `fetch-execution-report` for failure reasons → per-`testId` history for clusters — **or** **`N/A`** (no recent failures in scope).
 - [ ] API operation coverage reviewed via `get-api-operations` (or **`N/A`** — OAS not configured, **or** `API_CONTRACT_COVERAGE` capability off); top gaps include available runtime-observation window/sync/volume/error/latency evidence and any performance-workflow nominations.
 - [ ] **Feature flag arms:** `get-feature-flag-coverage` reviewed for the scope (untested arms prioritized) — **or** **`N/A`** (no flag evaluations ingested yet, skipped silently).
 - [ ] **Pathway coverage:** `get-pathway-coverage` reviewed for the scope, gaps ranked by `score` (highest first), **or** **`N/A`** (`TRACE_COVERAGE` off, tool missing, or setup status shows an open step: skipped silently, with the one-line `/testchimp setup trace coverage` pointer only in the open-step case).

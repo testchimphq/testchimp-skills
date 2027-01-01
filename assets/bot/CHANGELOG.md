@@ -1,6 +1,8 @@
 ## Skill 3.1.3 / CLI 2.11.0
 
 - Skill **3.1.3** keeps CLI **2.11.0**. `/testchimp setup testchimp gateway` installs and pairs the gateway, wires traces, optional RUM, and egress.
+- `SKILL.md` is a router under the host size budget; playbook detail lives in `references/`.
+- Docs match companion backend TestChimp/Aware#653 and MCP TestChimp/testchimp-mcp-client#50 (not yet merged, no version bump): `get-execution-history` with no testId, scenarioId, or scope returns project-wide history including recent failures; `get-requirement-coverage` reports user stories with zero scenarios as uncovered whenever `includeNonCoveredUserStories` is true; `scenarioLifecycleStatuses` valid values are draft, ready, blocked (plus archived, suggested, in progress, done as allowlist values) and invalid values such as approved return a 400; chat-only (no repository) passes `projectId` from `list-projects` and does not write `.testchimp/project.json`. `get-eaas-config` stays the connectivity check.
 
 ## Skill 3.1.2 / CLI 2.11.0
 

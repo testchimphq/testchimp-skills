@@ -2,7 +2,7 @@
 
 TestChimp is QA posture monitoring and feedback-loop orchestration for coding agents. This repository is the **Claude Code plugin** (skill + hosted MCP) and the same skill pack other agents install from Git. Agents run pre-defined playbooks under **`references/`**; project-specific decisions live in **`plans/knowledge/policies/*.policy.md`**. Bonobi is TestChimp's QA bot (the same bot, not a separate product) and lives in the skill's bot playbooks.
 
-The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-in is OAuth and names **you**, not a project: install once and use it across every TestChimp project. Each repo records its project in a committed, secret-free **`.testchimp/project.json`**, written by **`/testchimp connect-project`**. Type **`/testchimp connect-project`** and **`/testchimp project-init`** (same as other hosts). Claude Code’s `/` menu also lists **`/testchimp:<name>`** aliases for core QA commands (`commands/*.md`). One person runs project-init once per repo. Every developer runs connect-project once per repo. Plain language such as “set up TestChimp for this repo” also starts the skill.
+The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-in is OAuth and names **you**, not a project: install once and use it across every TestChimp project. Each repo records its project in a committed, secret-free **`.testchimp/project.json`**, written by **`/testchimp connect-project`**. In a chat-only session with no repository (ChatGPT, Codex in an empty folder), pass `projectId` from **`list-projects`** on every project-scoped call and do not write that file. Type **`/testchimp connect-project`** and **`/testchimp project-init`** (same as other hosts). Claude Code’s `/` menu also lists **`/testchimp:<name>`** aliases for core QA commands (`commands/*.md`). One person runs project-init once per repo. Every developer runs connect-project once per repo. Plain language such as “set up TestChimp for this repo” also starts the skill.
 
 ## Install (any agent)
 
@@ -17,7 +17,7 @@ The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-i
    ```
 
    If the `npx` route gets in the way, copy the install prompt from TestChimp's create-project wizard ("copy prompt to install the skill") into your agent; it does the same install and ends by running `/testchimp connect-project`.
-3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo. No project for it yet? The agent offers to create one.
+3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo. No project for it yet? The agent offers to create one. Chat-only (no repository): skip the file; pass `projectId` from **`list-projects`** and verify with **`get-eaas-config`**.
 
 **Manual link (no hosted MCP):** create the committed `.testchimp/project.json` (`{"schemaVersion": 1, "projectId": "<id>"}`), then run `npx -y @testchimp/cli@latest login`. CI and cloud agents set `TESTCHIMP_API_KEY` as a secret. See [`references/connect-project.md`](references/connect-project.md).
 
@@ -125,7 +125,7 @@ Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environmen
 | Google Antigravity | `agy plugin install https://github.com/testchimphq/testchimp-skills` (skill + hosted MCP). Skill-only: clone into `~/.gemini/config/skills/testchimp` |
 | Kiro | Powers panel: import this repo (Agent Plugins `plugin.json`) |
 | VS Code / GitHub Copilot | Install from the agent plugins gallery, or add the MCP server below |
-| Codex / ChatGPT | Plugin directory once listed; or load this repo as a plugin |
+| Codex / ChatGPT | Plugin directory once listed; or load this repo as a plugin. Chat-only: pass `projectId` from `list-projects`; do not write `.testchimp/project.json` |
 | MCP only (hosted) | `https://mcp.testchimp.io/mcp` (OAuth, no API key in config) |
 | MCP only (stdio) | `npx -y @testchimp/cli@latest mcp` (`assets/sample-mcp.json`) |
 
@@ -137,7 +137,9 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ## What’s new in 3.1.3
 
-Skill **3.1.3** adds **`/testchimp setup testchimp gateway`** (`setup-testchimp-gateway`): install and pair the TestChimp Gateway, wire OpenTelemetry traces, optional RUM, and egress. Pathway coverage setup points at that command when no gateway is enrolled. Enterprise upgrade now includes `TRACE_COVERAGE`. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
+Skill **3.1.3** adds **`/testchimp setup testchimp gateway`** (`setup-testchimp-gateway`): install and pair the TestChimp Gateway, wire OpenTelemetry traces, optional RUM, and egress. Pathway coverage setup points at that command when no gateway is enrolled. Enterprise upgrade now includes `TRACE_COVERAGE`. `SKILL.md` is a router (body budget 22KB, under the 24KB Antigravity preload); playbook detail lives in `references/`. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
+
+Docs on this branch match companion backend [TestChimp/Aware#653](https://github.com/TestChimp/Aware/pull/653) and MCP [TestChimp/testchimp-mcp-client#50](https://github.com/TestChimp/testchimp-mcp-client/pull/50) (not yet merged, no skill version bump): `get-execution-history` with no `testId`, `scenarioId`, or scope returns project-wide history including recent failures; `get-requirement-coverage` reports user stories with zero scenarios as uncovered whenever `includeNonCoveredUserStories` is true; `scenarioLifecycleStatuses` valid values are `draft`, `ready`, `blocked` (plus `archived`, `suggested`, `in progress`, `done` as allowlist values) and invalid values such as `approved` return a 400; in chat-only contexts with no repository, pass `projectId` from `list-projects` and do not write `.testchimp/project.json`. `get-eaas-config` stays the connectivity check.
 
 ## What’s new in 3.1.2
 
@@ -149,7 +151,7 @@ Skill **3.1.1** documents only the current auth path: committed `.testchimp/proj
 
 ## What’s new in 3.1.0
 
-Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet; the low-level fallback lives in [`references/cli.md`](references/cli.md#mcp-2110-truecoverage-consolidation). Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps the develop wording for safety, approval, credential, and P0 rules. Deep slimming of `SKILL.md` is deferred. MCP API stays **2.0.0**. `connect-project` follows `list-projects` `next_step` as written (confirm a name and offer `create-project` first when the account has no project of its own); skill **3.0.6** and earlier gave the web app link first. Natural language such as “connect this repo to TestChimp” or “create a TestChimp project for this repo” routes to connect-project (a slash command is not required); a prompt that already asks to create treats that as the ask.
+Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet; the low-level fallback lives in [`references/cli.md`](references/cli.md#mcp-2110-truecoverage-consolidation). Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps always-on safety, approval, credential, and P0 rules in the router (full wording in `references/`). Deep slimming of `SKILL.md` landed in **3.1.3**. MCP API stays **2.0.0**. `connect-project` follows `list-projects` `next_step` as written (confirm a name and offer `create-project` first when the account has no project of its own); skill **3.0.6** and earlier gave the web app link first. Natural language such as “connect this repo to TestChimp” or “create a TestChimp project for this repo” routes to connect-project (a slash command is not required); a prompt that already asks to create treats that as the ask.
 
 ---
 
@@ -275,7 +277,7 @@ testchimp-skills/
 ├── .mcp.json                # hosted MCP, global URL (Claude / Cursor / Codex)
 ├── mcp_config.json          # hosted MCP for native Antigravity plugins
 ├── mcp.json                 # Agent Plugins portable MCP (Kiro / gallery)
-├── SKILL.md                 # Entrypoint: preamble, routing, guardrails
+├── SKILL.md                 # Router: hard rules + which references/ playbook to load
 ├── skills/testchimp/        # Antigravity skill path (symlinks to root SKILL.md + references/assets/scripts)
 ├── commands/                # Claude Code only: core QA /testchimp:<name> menu aliases (see SKILL.md Command routing)
 ├── README.md                # Install + 1.0 overview (this file)
@@ -284,7 +286,9 @@ testchimp-skills/
 │   ├── testchimp-preamble-check
 │   ├── check-latest-versions
 │   └── check-skill-size
-├── docs/contributors/AGENTS.md  # Same contributor rules as README (not at root; plugin hosts skip it)
+├── docs/contributors/
+│   ├── AGENTS.md            # Same contributor rules as README (not at root; plugin hosts skip it)
+│   └── skill-capability-map.md  # Router inventory: every old SKILL.md capability → current file
 ├── references/              # One playbook (or deep dive) per concern
 │   ├── init-testchimp.md
 │   ├── project-init-testchimp.md
@@ -492,12 +496,12 @@ These rules are for maintainers of this repository. They are also in [`docs/cont
 
 When you change `SKILL.md`:
 
-1. Keep safety, approval, ordering, credential, and P0 rules in their original wording. Do not paraphrase, add, or remove conditions on those rules.
-2. Delete text only when the same instruction is already on the same path. If a block of detail leaves `SKILL.md`, copy it verbatim into a reference and replace it with a one-line pointer that says when the agent must read it. If the detail is needed on every invocation, keep it inline.
-3. Do not rewrite original wording just for brevity, and do not strip existing em dashes.
-4. Compare the old and new `SKILL.md` for changed behaviour, and check that markdown links and anchors still resolve.
+1. Treat it as a **router**: always-on hard rules plus an index of which `references/` playbook to load. Full wording of those rules lives in `references/always-on-rules.md`. Do not drop a condition when compacting.
+2. If a block of detail leaves `SKILL.md`, put it in a reference (reuse an existing playbook when one already holds it) and replace it with a pointer that says when the agent must read it.
+3. Do not use em dashes in new router wording. Never write "AI QA engineer". Keep "approved scenarios in your repo".
+4. Compare behaviour (same intents still reach the same playbooks). Keep old `SKILL.md#…` headings that other files link. Edit root files only; `skills/testchimp/` is symlinks.
 
-`SKILL.md` has a contributor size budget of **11,100** words. `scripts/check-skill-size` fails when the entry file is longer than that.
+`scripts/check-skill-size` fails when the `SKILL.md` **body** exceeds **22,000** bytes (Antigravity preloads 24,000), the description exceeds **1,024** characters, the body exceeds **500** lines, or a new reference exceeds **46,080** bytes. Capability inventory: [`docs/contributors/skill-capability-map.md`](docs/contributors/skill-capability-map.md).
 
 ## Privacy and support
 
