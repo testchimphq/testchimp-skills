@@ -19,9 +19,13 @@ Before adding a new `/testchimp ...` command, workflow playbook, or always-loade
 
 1. Name the existing command or playbook that was considered and why it could not absorb the change.
 2. If a tool or command name changes, add the old-to-new row to [`references/cli.md`](../../references/cli.md) migration map (and keep the old name working as a synonym or callable alias where the CLI still accepts it).
-3. Keep plugin manifests (`plugin.json`, `.claude-plugin`, `.cursor-plugin`, `.codex-plugin`, `gemini-extension.json`) on the same skill version.
+3. Keep plugin manifests (`plugin.json`, `.antigravity-plugin`, `.claude-plugin`, `.cursor-plugin`, `.codex-plugin`, `gemini-extension.json`) on the same skill version.
 4. Keep `get-eaas-config` standalone. Do not merge story/scenario create and update. Do not merge the coverage setup playbooks.
 5. Run locally: `scripts/check-skill-size` and `scripts/check-latest-versions`.
+
+## `@testchimp/k6` pin
+
+The optional k6 reporter is fetched from jsDelivr at run time, so it cannot use npm `@latest`. The pin is `K6_REPORTER_PIN` in [`assets/k6/scripts/prepare.sh`](../../assets/k6/scripts/prepare.sh). Bump that value when `@testchimp/k6` publishes. Do not switch the CDN URL back to `@latest`.
 
 ## Companion CLI
 

@@ -56,7 +56,7 @@ test; flag that in the report.
 From SmartTests root:
 
 ```bash
-# fetch @testchimp/k6 latest (no git vendoring)
+# fetch pinned @testchimp/k6 (no git vendoring)
 k6/scripts/prepare.sh
 
 # suite (all journeys; load then volume)
@@ -100,10 +100,13 @@ external is stubbed with realistic latency (env stubs and/or
 `k6/lib/mock-external.js` / `mock-llm.js`). Do not run load/volume against
 live externals or 0 ms stubs unless the approved plan says so.
 
-`prepare.sh` (and every `run-journey.sh`) always downloads npm `@testchimp/k6`
-**latest** into gitignored `k6/lib/`. Do **not** pin `K6_REPORTER_VERSION`.
-Dogfood an unpublished checkout with `K6_REPORTER_LOCAL_DIR`, or skip refresh
-offline with `K6_REPORTER_SKIP_REFRESH=1`.
+`prepare.sh` (and every `run-journey.sh`) downloads the pinned `@testchimp/k6`
+(currently **0.3.0**) into gitignored `k6/lib/`. The pin is `K6_REPORTER_PIN`
+in `k6/scripts/prepare.sh` (copied from skill `assets/k6/scripts/prepare.sh`).
+Bump that value when the reporter publishes; do not switch the CDN URL to
+`@latest`. `K6_REPORTER_VERSION` is ignored. Dogfood an unpublished checkout
+with `K6_REPORTER_LOCAL_DIR`, or skip refresh offline with
+`K6_REPORTER_SKIP_REFRESH=1`.
 
 ```bash
 k6/scripts/prepare.sh

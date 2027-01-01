@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Fails when the skill pins a TestChimp package or runs one without @latest.
 // Every TestChimp library stays backward compatible, so the skill always uses the newest.
+// Exception: @testchimp/k6 is pinned in assets/k6/scripts/prepare.sh (K6_REPORTER_PIN)
+// because the reporter is fetched from a CDN at run time.
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -18,10 +20,14 @@ const RULES = [
 const bad = [];
 for (const file of execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' }).split('\n')) {
   if (!file || HISTORY.has(file) || file === 'scripts/check-latest-versions' || !fs.existsSync(file)) continue;
+  const st = fs.lstatSync(file);
+  if (st.isDirectory() || (st.isSymbolicLink() && fs.statSync(file).isDirectory())) continue;
   fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
     for (const [name, re] of RULES) {
       const hit = line.match(re);
-      if (hit) bad.push(`${file}:${i + 1}: ${name}: ${hit[0]}`);
+      if (!hit) continue;
+      if (hit[0].includes('@testchimp/k6')) continue;
+      bad.push(`${file}:${i + 1}: ${name}: ${hit[0]}`);
     }
   });
 }

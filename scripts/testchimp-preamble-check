@@ -18,10 +18,14 @@ _is_placeholder() {
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export SKILL_DIR
 
-# Cursor plugin-cache / marketplace installs must not self-update via git pull.
+# Plugin-cache / marketplace installs must not self-update via git pull.
 CURSOR_PLUGIN_INSTALL=no
 if echo "$SKILL_DIR" | grep -qE '\.cursor/plugins|\.cursor/extensions'; then
   CURSOR_PLUGIN_INSTALL=yes
+fi
+ANTIGRAVITY_PLUGIN_INSTALL=no
+if echo "$SKILL_DIR" | grep -qE '\.gemini/config/plugins'; then
+  ANTIGRAVITY_PLUGIN_INSTALL=yes
 fi
 
 # --- Skill update check (git-based; canonical source of truth) ---
@@ -40,6 +44,8 @@ fi
 
 if [ "${CURSOR_PLUGIN_INSTALL}" = "yes" ]; then
   _say "CURSOR_PLUGIN_INSTALL: yes. Update through Cursor's Plugins panel or the marketplace listing, not git pull"
+elif [ "${ANTIGRAVITY_PLUGIN_INSTALL}" = "yes" ]; then
+  _say "ANTIGRAVITY_PLUGIN_INSTALL: yes. Update with agy plugin install https://github.com/testchimphq/testchimp-skills, not git pull"
 elif [ -d "$SKILL_DIR/.git" ]; then
   git -C "$SKILL_DIR" fetch origin main >/dev/null 2>&1 || true
   if command -v node >/dev/null 2>&1; then
@@ -272,7 +278,7 @@ _mark_hosted() {
 # Plugin / extension already registered the hosted HTTP server
 if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ]; then
   _mark_hosted "CLAUDE_PLUGIN_ROOT ($CLAUDE_PLUGIN_ROOT)"
-elif echo "$SKILL_DIR" | grep -qE '\.claude/plugins|\.cursor/plugins|\.gemini/extensions'; then
+elif echo "$SKILL_DIR" | grep -qE '\.claude/plugins|\.cursor/plugins|\.gemini/extensions|\.gemini/config/plugins'; then
   _mark_hosted "skill location ($SKILL_DIR under plugin cache)"
 fi
 
@@ -300,6 +306,10 @@ if [ "${HOSTED_MCP}" = "no" ] && [ -d "$HOME/.gemini/extensions" ]; then
       break
     fi
   done
+fi
+
+if [ "${HOSTED_MCP}" = "no" ] && [ -d "$HOME/.gemini/config/plugins/testchimp" ]; then
+  _mark_hosted "Antigravity plugin ($HOME/.gemini/config/plugins/testchimp)"
 fi
 
 if [ "${HOSTED_MCP}" = "no" ] && [ -d "$HOME/.cursor/extensions" ]; then
