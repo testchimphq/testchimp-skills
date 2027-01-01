@@ -18,6 +18,8 @@ const RULES = [
 const bad = [];
 for (const file of execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' }).split('\n')) {
   if (!file || HISTORY.has(file) || file === 'scripts/check-latest-versions' || !fs.existsSync(file)) continue;
+  const st = fs.lstatSync(file);
+  if (st.isDirectory() || (st.isSymbolicLink() && fs.statSync(file).isDirectory())) continue;
   fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
     for (const [name, re] of RULES) {
       const hit = line.match(re);

@@ -112,7 +112,7 @@ The plugin does not run a local MCP process and does not put an API key in Claud
 
 Thin / nested playbooks (also invokable on their own): **`connect-to-test-env`**, **`create-tests`**, **`execute-tests`**, **`run-smart-smoke`**, **`author-plans`**, **`fix-test-execution`**, **`fix-issue`**, **`cleanup`**, security scans, requirement quality, and more — see [Command routing](SKILL.md#command-routing) in **`SKILL.md`**.
 
-Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environments-skill](https://github.com/bunnyshell/bunnyshell-environments-skill)): **`SKILL.md` at the repository root**, with **`references/`** and **`assets/`** beside it. **`name` in `SKILL.md` is `testchimp`**, so a git-clone install directory must be named **`testchimp`** (see [Agent Skills spec — `name` matches directory](https://agentskills.io/specification)).
+Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environments-skill](https://github.com/bunnyshell/bunnyshell-environments-skill)): **`SKILL.md` at the repository root**, with **`references/`** and **`assets/`** beside it. **`name` in `SKILL.md` is `testchimp`**, so a git-clone install directory must be named **`testchimp`** (see [Agent Skills spec — `name` matches directory](https://agentskills.io/specification)). Antigravity also loads **`skills/testchimp/`**, which is a set of relative symlinks to that same root skill (no duplicated body).
 
 ## Install by host
 
@@ -122,6 +122,7 @@ Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environmen
 | Any agent (skill only) | `npx skills add testchimphq/testchimp-skills` |
 | Cursor | [cursor.directory/plugins/testchimp](https://cursor.directory/plugins/testchimp), or clone this repo into `~/.cursor/plugins/local/testchimp` |
 | Gemini CLI | `gemini extensions install https://github.com/testchimphq/testchimp-skills` |
+| Google Antigravity | `agy plugin install https://github.com/testchimphq/testchimp-skills` (skill + hosted MCP). Skill-only: clone into `~/.gemini/config/skills/testchimp` |
 | Kiro | Powers panel: import this repo (Agent Plugins `plugin.json`) |
 | VS Code / GitHub Copilot | Install from the agent plugins gallery, or add the MCP server below |
 | Codex / ChatGPT | Plugin directory once listed; or load this repo as a plugin |
@@ -266,11 +267,16 @@ Overview docs: [QA on Autopilot (TestChimp + Claude)](https://docs.testchimp.io/
 
 ```text
 testchimp-skills/
+├── .antigravity-plugin/
+│   └── plugin.json          # Antigravity Marketplace manifest (displayName, logo, starter prompts)
 ├── .claude-plugin/
 │   ├── plugin.json          # Claude Code / directory manifest
 │   └── marketplace.json     # self-hosted marketplace "testchimp"
-├── .mcp.json                # hosted MCP, global URL
+├── .mcp.json                # hosted MCP, global URL (Claude / Cursor / Codex)
+├── mcp_config.json          # hosted MCP for native Antigravity plugins
+├── mcp.json                 # Agent Plugins portable MCP (Kiro / gallery)
 ├── SKILL.md                 # Entrypoint: preamble, routing, guardrails
+├── skills/testchimp/        # Antigravity skill path (symlinks to root SKILL.md + references/assets/scripts)
 ├── commands/                # Claude Code only: core QA /testchimp:<name> menu aliases (see SKILL.md Command routing)
 ├── README.md                # Install + 1.0 overview (this file)
 ├── LICENSE
@@ -395,7 +401,7 @@ Restart the IDE or CLI session if the skill does not appear.
 
 ## Updating
 
-Use this when the user or workflow wants the **latest skill content** from `main` (same as **`/testchimp skill upgrade`** / **`/testchimp update`**). Claude Code plugin installs should use **`/plugin marketplace update testchimp`** instead. Cursor plugin installs should update from Cursor's Plugins panel, or from the marketplace listing once it is listed.
+Use this when the user or workflow wants the **latest skill content** from `main` (same as **`/testchimp skill upgrade`** / **`/testchimp update`**). Claude Code plugin installs should use **`/plugin marketplace update testchimp`** instead. Cursor plugin installs should update from Cursor's Plugins panel, or from the marketplace listing once it is listed. Antigravity plugin installs should use **`agy plugin install https://github.com/testchimphq/testchimp-skills`** (or Plugins > Installed / Marketplace once listed).
 
 1. Resolve the skill root **`SKILL_DIR`** (the directory that contains **`SKILL.md`** and **`.git`**), e.g. `~/.claude/skills/testchimp` or `.cursor/skills/testchimp`.
 2. Run:
@@ -415,7 +421,7 @@ git -C "$SKILL_DIR" pull origin main
 
 **If `SKILL_DIR` has no `.git`** (old copy-only install): run a fresh **clone** into a temp path, then replace the skill folder contents, or remove **`SKILL_DIR`** and re-run [Skill-only install](#skill-only-install-git-clone).
 
-**Agents:** Search the user machine for **`testchimp/SKILL.md`** under known parents (`~/.claude/skills`, `~/.cursor/skills`, `~/.kiro/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, project `.claude/skills`, `.cursor/skills`, `.kiro/skills`, `.agents/skills`, `.github/skills`) and use that directory as **`SKILL_DIR`**.
+**Agents:** Search the user machine for **`testchimp/SKILL.md`** under known parents (`~/.claude/skills`, `~/.cursor/skills`, `~/.kiro/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, `~/.gemini/config/plugins/testchimp/skills`, project `.claude/skills`, `.cursor/skills`, `.kiro/skills`, `.agents/skills`, `.github/skills`) and use that directory as **`SKILL_DIR`**.
 
 ---
 
@@ -459,7 +465,7 @@ Natural-language equivalents still route correctly (e.g. “Write tests for this
 
 **Two modes supported:**
 
-1. **Hosted (OAuth)** — recommended, and what the Claude Code plugin bundles: `https://mcp.testchimp.io/mcp` with `type: http`. No API key in MCP config. The project for each repo comes from `.testchimp/project.json`. Plugin manifests in this repo (`.mcp.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, `.codex-plugin/plugin.json`) register that same global URL. Local test runners use `testchimp login`; CI uses the `TESTCHIMP_API_KEY` secret.
+1. **Hosted (OAuth)** — recommended, and what the Claude Code plugin bundles: `https://mcp.testchimp.io/mcp` with `type: http`. No API key in MCP config. The project for each repo comes from `.testchimp/project.json`. Plugin manifests in this repo (`.mcp.json`, `mcp.json`, `mcp_config.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, `.codex-plugin/plugin.json`) register that same global URL. Local test runners use `testchimp login`; CI uses the `TESTCHIMP_API_KEY` secret.
 
 2. **Stdio (local process)**: `npx -y @testchimp/cli@latest mcp`. Use at project level (`.cursor/mcp.json` or `.mcp.json`) only when you are not using the plugin. Template: `assets/sample-mcp.json` (`command` and `args` only).
 
