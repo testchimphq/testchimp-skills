@@ -254,11 +254,11 @@ These tools are provided by the **`@testchimp/cli`** package when it is installe
 | `scope` | object | Narrow by files or folder. Omit to cover the whole project. |
 | `scope.folderPath` | string[] **or** string | Platform-rooted path: array of segments **or** a single slash-separated string (e.g. `"tests/checkout"` → `["tests","checkout"]`). |
 | `scope.filePaths` | string[] | Paths to SmartTest files **relative to the platform tests folder root** (e.g. `e2e/checkout.spec.ts`). Prefer this over internal file ids. |
-| `includeNonCoveredUserStories` | boolean | Include user stories with no coverage. |
+| `includeNonCoveredUserStories` | boolean | Include user stories with no coverage. Stories with **zero scenarios** are returned as uncovered whenever this is true, including when `includeNonCoveredTestScenarios` is also true. |
 | `includeNonCoveredTestScenarios` | boolean | Include scenarios with no coverage. |
 | `branchName` | string | Optional Git branch name when results must be limited to **one** branch. **Omit** for cross-branch coverage (default for Analyze in `/testchimp test`): aggregates all active branch copies; execution jobs are deduped by stable hash of tests-root-relative file path + Playwright test name. |
 | `platform` | string | Optional: `web`, `ios`, or `android`. When set, each scenario returns at most one coverage record for that platform. When omitted, rollup follows project scaffold (see [`cli.md`](./cli.md) § Platform execution reporting). Requires **`@testchimp/cli` ≥ 0.1.6** and ingested runs from **`@testchimp/playwright` ≥ 0.2.0**. |
-| `scenarioLifecycleStatuses` | string[] | Allowlist (e.g. `["ready"]` or `["draft","ready"]`). Empty/omit = no status filter; `rankedScenarios` then leaves out `archived` and `suggested` scenarios. |
+| `scenarioLifecycleStatuses` | string[] | Allowlist of **`draft`**, **`ready`**, **`blocked`** (also **`archived`**, **`suggested`**, **`in progress`**, **`done`**). Empty/omit = no status filter; `rankedScenarios` then leaves out `archived` and `suggested` scenarios. Invalid values such as **`approved`** return a **400** listing valid statuses. |
 | `limit` | number | Top N into **`rankedScenarios`** after filter+rank (server clamps to **200**). When omitted, server uses `max_new_tests_per_workflow_execution` from `global.policy.md` if `>0`, else **20**. |
 | `considerScenarioPriority` | boolean | Rank by priority high→medium→low→unset. |
 | `considerSemanticCoverage` | boolean | Pack `rankedScenarios` by scenario-embedding novelty vs scenarios that already have linked SmartTests (linear-sweep min cosine distance), optionally weighed with `considerScenarioPriority`. |
@@ -292,17 +292,18 @@ These tools are provided by the **`@testchimp/cli`** package when it is installe
 
 ### Tool: `get-execution-history`
 
-**Purpose:** Recent SmartTest execution history — folder-scoped like coverage, or **scenario-scoped** when `scenarioId` is set (runs for tests linked to that scenario).
+**Purpose:** Recent SmartTest execution history. With no `testId`, `scenarioId`, or scope (`folderPath` / `fileIds` / `filePaths`), returns **project-wide** history, including recent failures. With a scope, limits to tests in that folder or file selection. **`testId`** returns recent runs for one test; **`scenarioId`** returns runs of tests linked to that scenario.
 
 **Arguments:** Same as `get-requirement-coverage` except there are no `includeNonCoveredUserStories` / `includeNonCoveredTestScenarios` fields. Additional fields:
 
 | Field | Type | Description |
 |-------|------|-------------|
+| `testId` | string | SmartTest UUID (e.g. from `fetch-execution-report`). Recent runs for that one test. Prefer this when you have it. |
 | `scenarioId` | string | Platform scenario UUID. Restricts to linked SmartTests; returns device fields (`platform`, `deviceFamily`, `osVersion`, `screenResolution`, `screenOrientation`) per run. |
 | `platform` | string | Optional `web` \| `ios` \| `android` — applied as a platform dimension filter. |
 | `dimensionFilters` | array | `{ dimension, values[] }` — enum dimension names (e.g. `PLATFORM_EXECUTION_JOB_FILTER_DIMENSION`) and values (`WEB`, `IOS`, `ANDROID`, device family strings, etc.). OR within dimension, AND across dimensions. |
-| `limit` | number | Scenario history pagination (default 100, max 500). |
-| `offset` | number | Pagination offset when `scenarioId` is set. |
+| `limit` | number | Pagination (default 100, max 500). Applied on project-wide and scenario history. |
+| `offset` | number | Pagination offset. |
 
 ### Tool: `mark-plan-items-implementation-done`
 
@@ -322,6 +323,15 @@ These tools are provided by the **`@testchimp/cli`** package when it is installe
     "scenarioOrdinalIds": [107],
     "userStoryOrdinalIds": [118]
   }
+}
+```
+
+**Example (project-wide execution history, including recent failures):**
+
+```json
+{
+  "tool": "get-execution-history",
+  "arguments": {}
 }
 ```
 

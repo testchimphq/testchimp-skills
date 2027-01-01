@@ -22,7 +22,7 @@ Provide **one** of:
 
 - **Batch run**: `batch_invocation_id` (from the webapp URL query param)
 - **Single run**: `job_id` (from the webapp URL query param)
-- **Discovery (upkeep / no id)**: no batch/job id — discover recently failing tests via `get-execution-history` (below), then call `fetch-execution-report` per failing `executionJobId` (or a known batch id if one surfaces)
+- **Discovery (upkeep / no id)**: no batch/job id — discover recently failing tests via `get-execution-history` (project-wide when no testId/scenarioId/scope, below), then call `fetch-execution-report` per failing `executionJobId` (or a known batch id if one surfaces)
 
 ## Workflow
 
@@ -30,13 +30,14 @@ Provide **one** of:
 
 Used by **`/testchimp upkeep`** and whenever the user asks to fix recent failures without pasting an execution URL.
 
-1. List recent executions for the suite (or scoped folder):
+1. List recent executions for the project (or a scoped folder):
 
    ```bash
-   testchimp get-execution-history --folder-path tests
+   testchimp get-execution-history
+   # Or narrow: testchimp get-execution-history --folder-path tests
    ```
 
-   MCP: `get-execution-history` with `{ "scope": { "folderPath": "tests" } }`. Prefer omitting `--environment` / `--branch-name` unless the user scoped them. Default server window is ~30 days.
+   MCP: `get-execution-history` with `{}` for **project-wide** history including recent failures, or `{ "scope": { "folderPath": "tests" } }` to narrow. Prefer omitting `--environment` / `--branch-name` unless the user scoped them. Default server window is ~30 days.
 
 2. Group `records[]` by `testId`, take the **latest** record per test, keep those with status **`SMART_TEST_EXECUTION_FAILED`**. Cap to a high-ROI set (shared error signatures first).
 

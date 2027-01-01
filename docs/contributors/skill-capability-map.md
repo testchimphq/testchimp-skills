@@ -12,7 +12,7 @@ Inventory of every capability `SKILL.md` provided before the router split, and w
 | Truncation recovery (hosts preload 8KB–24KB) | `SKILL.md` intro |
 | Restart if the skill / plugin is not loaded | `SKILL.md` intro; details [`skill-update.md`](../../references/skill-update.md) |
 | Plan → approve → Execute → report; `WORKFLOW_STARTED`; plan path; second upsert before Execute; no chat-only approval; `ACTION_COMPLETED` / `ACTION_FAILED` | `SKILL.md` Hard rules; [`workflow-execution-plans.md`](../../references/workflow-execution-plans.md); [`policies-and-traceability.md`](../../references/policies-and-traceability.md); [`always-on-rules.md`](../../references/always-on-rules.md) |
-| Project binding from `.testchimp/project.json`; `projectId` on every MCP call | `SKILL.md` Hard rules; [`connect-project.md`](../../references/connect-project.md) |
+| Project binding: repo `.testchimp/project.json`; chat-only `projectId` from `list-projects` (do not write the repo file); `projectId` on every MCP call | `SKILL.md` Hard rules; [`connect-project.md`](../../references/connect-project.md); [`always-on-rules.md`](../../references/always-on-rules.md) |
 | `connect-project` writes `.testchimp/project.json` | Command routing → [`connect-project.md`](../../references/connect-project.md) |
 | `create-project` with `created: true` → visit `https://prod.testchimp.io` | `SKILL.md` Hard rules; [`connect-project.md`](../../references/connect-project.md); [`mcp-and-cli.md`](../../references/mcp-and-cli.md) |
 | **`get-eaas-config` `{}` standalone connectivity check** (empty OK; 401 not; never `ephemeral-environment action=CONFIG`) | `SKILL.md` Hard rules; [`mcp-tool-catalog.md`](../../references/mcp-tool-catalog.md); [`connect-project.md`](../../references/connect-project.md) |
@@ -131,7 +131,8 @@ Natural language and `/testchimp …` (Claude Code also `/testchimp:<name>` via 
 | --- | --- |
 | MCP vs CLI | `SKILL.md` Hard rules; [`agent-quick-answers.md`](../../references/agent-quick-answers.md) |
 | Missing skill / plugin in a running session | `SKILL.md` Restart if the skill is not loaded |
-| No `project.json` | `/testchimp connect-project` |
+| No `project.json` in a repository | `/testchimp connect-project` |
+| Chat-only (no repository) | pass `projectId` from `list-projects`; do not write `.testchimp/project.json` |
 | `create-project` when account has no own project | [`connect-project.md`](../../references/connect-project.md) following `list-projects` `next_step` |
 | `403 / not a member` | re-run connect-project |
 | Policy missing | `plans/knowledge/ai-test-instructions.md` |
