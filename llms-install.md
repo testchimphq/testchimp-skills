@@ -39,6 +39,19 @@ Restart the session so the plugin loads, then `/mcp` → **plugin:testchimp:test
 }
 ```
 
+Keep `"type": "http"` for Claude Code, VS Code, and other hosts that register Streamable HTTP that way. **Cline** documents the same transport as `"type": "streamableHttp"` (omitting `type` falls back to legacy SSE). If you are installing in Cline, use:
+
+```json
+{
+  "mcpServers": {
+    "testchimp": {
+      "type": "streamableHttp",
+      "url": "https://mcp.testchimp.io/mcp"
+    }
+  }
+}
+```
+
 ## Option B: local stdio server
 
 Requires Node.js 18+. Prefer hosted OAuth (Option A). Use stdio only when the host has no plugin or remote server. Template: `assets/sample-mcp.json` (`command` and `args` only). Link the repo with `/testchimp connect-project`. Local CLI and runners use `testchimp login`. CI uses the `TESTCHIMP_API_KEY` secret.

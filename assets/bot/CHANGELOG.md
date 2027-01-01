@@ -1,6 +1,7 @@
 ## Skill 3.1.3 / CLI 2.11.0
 
 - Skill **3.1.3** keeps CLI **2.11.0**. `/testchimp setup testchimp gateway` installs and pairs the gateway, wires traces, optional RUM, and egress.
+- `SKILL.md` is a router under the host size budget; playbook detail lives in `references/`.
 
 ## Skill 3.1.2 / CLI 2.11.0
 

@@ -137,7 +137,7 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 
 ## What’s new in 3.1.3
 
-Skill **3.1.3** adds **`/testchimp setup testchimp gateway`** (`setup-testchimp-gateway`): install and pair the TestChimp Gateway, wire OpenTelemetry traces, optional RUM, and egress. Pathway coverage setup points at that command when no gateway is enrolled. Enterprise upgrade now includes `TRACE_COVERAGE`. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
+Skill **3.1.3** adds **`/testchimp setup testchimp gateway`** (`setup-testchimp-gateway`): install and pair the TestChimp Gateway, wire OpenTelemetry traces, optional RUM, and egress. Pathway coverage setup points at that command when no gateway is enrolled. Enterprise upgrade now includes `TRACE_COVERAGE`. `SKILL.md` is a router (body budget 22KB, under the 24KB Antigravity preload); playbook detail lives in `references/`. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
 
 ## What’s new in 3.1.2
 
@@ -149,7 +149,7 @@ Skill **3.1.1** documents only the current auth path: committed `.testchimp/proj
 
 ## What’s new in 3.1.0
 
-Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet; the low-level fallback lives in [`references/cli.md`](references/cli.md#mcp-2110-truecoverage-consolidation). Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps the develop wording for safety, approval, credential, and P0 rules. Deep slimming of `SKILL.md` is deferred. MCP API stays **2.0.0**. `connect-project` follows `list-projects` `next_step` as written (confirm a name and offer `create-project` first when the account has no project of its own); skill **3.0.6** and earlier gave the web app link first. Natural language such as “connect this repo to TestChimp” or “create a TestChimp project for this repo” routes to connect-project (a slash command is not required); a prompt that already asks to create treats that as the ask.
+Skill **3.1.0** requires **`@testchimp/cli` ≥ 2.11.0** (CLI PR [#44](https://github.com/TestChimp/testchimp-mcp-client/pull/44) must be released first). Prefer **`query-truecoverage`** and **`list-truecoverage-dimensions`** for RUM analytics, and **`get-code-coverage`** over **`get-release-code-coverage`**. Older TrueCoverage names stay callable when a host MCP has not listed the new tools yet; the low-level fallback lives in [`references/cli.md`](references/cli.md#mcp-2110-truecoverage-consolidation). Expired stubs `run-smart-regression.md` and `importing-existing-tests.md` are removed; routing synonyms remain. `SKILL.md` keeps always-on safety, approval, credential, and P0 rules in the router (full wording in `references/`). Deep slimming of `SKILL.md` landed in **3.1.3**. MCP API stays **2.0.0**. `connect-project` follows `list-projects` `next_step` as written (confirm a name and offer `create-project` first when the account has no project of its own); skill **3.0.6** and earlier gave the web app link first. Natural language such as “connect this repo to TestChimp” or “create a TestChimp project for this repo” routes to connect-project (a slash command is not required); a prompt that already asks to create treats that as the ask.
 
 ---
 
@@ -275,7 +275,7 @@ testchimp-skills/
 ├── .mcp.json                # hosted MCP, global URL (Claude / Cursor / Codex)
 ├── mcp_config.json          # hosted MCP for native Antigravity plugins
 ├── mcp.json                 # Agent Plugins portable MCP (Kiro / gallery)
-├── SKILL.md                 # Entrypoint: preamble, routing, guardrails
+├── SKILL.md                 # Router: hard rules + which references/ playbook to load
 ├── skills/testchimp/        # Antigravity skill path (symlinks to root SKILL.md + references/assets/scripts)
 ├── commands/                # Claude Code only: core QA /testchimp:<name> menu aliases (see SKILL.md Command routing)
 ├── README.md                # Install + 1.0 overview (this file)
@@ -284,7 +284,9 @@ testchimp-skills/
 │   ├── testchimp-preamble-check
 │   ├── check-latest-versions
 │   └── check-skill-size
-├── docs/contributors/AGENTS.md  # Same contributor rules as README (not at root; plugin hosts skip it)
+├── docs/contributors/
+│   ├── AGENTS.md            # Same contributor rules as README (not at root; plugin hosts skip it)
+│   └── skill-capability-map.md  # Router inventory: every old SKILL.md capability → current file
 ├── references/              # One playbook (or deep dive) per concern
 │   ├── init-testchimp.md
 │   ├── project-init-testchimp.md
@@ -492,12 +494,12 @@ These rules are for maintainers of this repository. They are also in [`docs/cont
 
 When you change `SKILL.md`:
 
-1. Keep safety, approval, ordering, credential, and P0 rules in their original wording. Do not paraphrase, add, or remove conditions on those rules.
-2. Delete text only when the same instruction is already on the same path. If a block of detail leaves `SKILL.md`, copy it verbatim into a reference and replace it with a one-line pointer that says when the agent must read it. If the detail is needed on every invocation, keep it inline.
-3. Do not rewrite original wording just for brevity, and do not strip existing em dashes.
-4. Compare the old and new `SKILL.md` for changed behaviour, and check that markdown links and anchors still resolve.
+1. Treat it as a **router**: always-on hard rules plus an index of which `references/` playbook to load. Full wording of those rules lives in `references/always-on-rules.md`. Do not drop a condition when compacting.
+2. If a block of detail leaves `SKILL.md`, put it in a reference (reuse an existing playbook when one already holds it) and replace it with a pointer that says when the agent must read it.
+3. Do not use em dashes in new router wording. Never write "AI QA engineer". Keep "approved scenarios in your repo".
+4. Compare behaviour (same intents still reach the same playbooks). Keep old `SKILL.md#…` headings that other files link. Edit root files only; `skills/testchimp/` is symlinks.
 
-`SKILL.md` has a contributor size budget of **11,100** words. `scripts/check-skill-size` fails when the entry file is longer than that.
+`scripts/check-skill-size` fails when the `SKILL.md` **body** exceeds **22,000** bytes (Antigravity preloads 24,000), the description exceeds **1,024** characters, the body exceeds **500** lines, or a new reference exceeds **46,080** bytes. Capability inventory: [`docs/contributors/skill-capability-map.md`](docs/contributors/skill-capability-map.md).
 
 ## Privacy and support
 

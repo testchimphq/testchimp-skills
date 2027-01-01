@@ -4,24 +4,35 @@ These rules are for people and coding agents that change this repository (testch
 
 ## Changing `SKILL.md`
 
-`SKILL.md` is loaded whenever the skill triggers. The contributor size budget is **11,100** words. A smaller entry file is useful only when behaviour stays the same.
+`SKILL.md` is a **router**. Hosts load it whenever the skill triggers. Keep it under the size budget in `scripts/check-skill-size`:
 
-1. Keep safety, approval, ordering, credential, and P0 rules in `SKILL.md` in their original wording. Do not paraphrase, add, or remove conditions on those rules.
-2. Delete text only when the same instruction is already present on the same path. If a block of detail leaves `SKILL.md`, copy that block verbatim into a reference and replace it with a one-line pointer that says when the agent must read it. If the detail is needed on every invocation, keep it inline.
-3. Do not rewrite original wording just for brevity, and do not strip existing em dashes.
-4. After a change, compare the old and new `SKILL.md` for changed behaviour, and check that markdown links and anchors still resolve.
+| Limit | Why |
+| --- | --- |
+| Body ≤ **22,000** bytes | Google Antigravity preloads only the first **24,000** bytes of the body (after frontmatter) and truncates the rest. Budget leaves headroom. |
+| Description ≤ **1,024** characters | Agent Skills spec (also Codex catalog cap). |
+| Body ≤ **500** lines | Agent Skills spec / Claude Code / Gemini CLI guidance. |
+| New `references/*.md` ≤ **46,080** bytes | Antigravity per-read ceiling (45 KiB / 800 lines). Existing oversized playbooks are allowlisted in the check script; do not grow them. |
 
-`scripts/check-skill-size` fails when `SKILL.md` is longer than 11,100 words.
+Codex truncates the **whole file** (frontmatter included) at **8,000** bytes. Keep identity, truncation recovery, hard rules, preamble script, and Command routing **at the top** so a truncated load still routes. Cursor and Claude Code recommend the same progressive-disclosure shape (lean `SKILL.md`, detail in `references/`).
+
+1. Instructions that must apply on every turn stay in `SKILL.md` (hard rules, connectivity check, command index). Put the full wording of those rules in [`references/always-on-rules.md`](../../references/always-on-rules.md) and compact them in `SKILL.md` without dropping a condition.
+2. If a block of detail leaves `SKILL.md`, copy that block into a reference (reuse an existing playbook when one already holds it) and replace it with a pointer that says **when** the agent must read it.
+3. Do not use em dashes in new router wording. Never write "AI QA engineer". Keep the phrase "approved scenarios in your repo".
+4. After a change, compare behaviour (same intents still reach the same playbooks), and check that markdown links and anchors still resolve. Old `SKILL.md#…` headings that other files link stay as stubs.
+5. `skills/testchimp/` is a set of **relative symlinks** to the root skill (`SKILL.md`, `references/`, `assets/`, `scripts/`). Edit the root files only; do not replace the symlinks with copies.
+
+`scripts/check-skill-size` fails when the body, description, line count, or a non-allowlisted reference is over budget.
 
 ## New command or workflow
 
 Before adding a new `/testchimp ...` command, workflow playbook, or always-loaded `SKILL.md` section:
 
 1. Name the existing command or playbook that was considered and why it could not absorb the change.
-2. If a tool or command name changes, add the old-to-new row to [`references/cli.md`](../../references/cli.md) migration map (and keep the old name working as a synonym or callable alias where the CLI still accepts it).
-3. Keep plugin manifests (`plugin.json`, `.antigravity-plugin`, `.claude-plugin`, `.cursor-plugin`, `.codex-plugin`, `gemini-extension.json`) on the same skill version.
-4. Keep `get-eaas-config` standalone. Do not merge story/scenario create and update. Do not merge the coverage setup playbooks.
-5. Run locally: `scripts/check-skill-size` and `scripts/check-latest-versions`.
+2. Add a Command routing row in `SKILL.md` **and** the matching row in [`references/command-routing.md`](../../references/command-routing.md). Add the capability to [`docs/contributors/skill-capability-map.md`](skill-capability-map.md).
+3. If a tool or command name changes, add the old-to-new row to [`references/cli.md`](../../references/cli.md) migration map (and keep the old name working as a synonym or callable alias where the CLI still accepts it).
+4. Keep plugin manifests (`plugin.json`, `.antigravity-plugin`, `.claude-plugin`, `.cursor-plugin`, `.codex-plugin`, `gemini-extension.json`) on the same skill version.
+5. Keep `get-eaas-config` standalone. Do not merge story/scenario create and update. Do not merge the coverage setup playbooks.
+6. Run locally: `scripts/check-skill-size` and `scripts/check-latest-versions`.
 
 ## `@testchimp/k6` pin
 

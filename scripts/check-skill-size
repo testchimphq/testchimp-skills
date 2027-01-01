@@ -1,20 +1,86 @@
 #!/usr/bin/env node
-// Fails when SKILL.md exceeds the contributor size budget.
-// Contributor rules: README.md (Contributors) and docs/contributors/AGENTS.md.
+// Fails when SKILL.md exceeds the host-load budget, or a new reference exceeds
+// the per-read ceiling. Contributor rules: README.md (Contributors) and
+// docs/contributors/AGENTS.md.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
-const BUDGET = 11100;
-const skillPath = path.join(__dirname, '..', 'SKILL.md');
-const text = fs.readFileSync(skillPath, 'utf8');
-const words = text.trim().split(/\s+/).filter(Boolean).length;
+// Antigravity preloads only the first 24,000 bytes of the SKILL.md body
+// (after YAML frontmatter). Codex truncates the whole file at 8,000 bytes
+// (router + hard rules are at the top so a truncated load still routes).
+// Agent Skills spec: description <= 1024 chars; body under 500 lines / ~5k tokens.
+const BODY_BUDGET = 22000; // bytes; 24,000 Antigravity cap with headroom
+const DESC_BUDGET = 1024;
+const LINE_BUDGET = 500;
+const REF_BUDGET = 46080; // Antigravity per-read ceiling (45 KiB)
 
-console.log(`SKILL.md: ${words} words (budget ${BUDGET})`);
-if (words > BUDGET) {
-  console.error(
-    `FAIL: SKILL.md is ${words} words (budget ${BUDGET}). Move workflow detail into references/ only when behaviour stays intact.`
-  );
+// Playbooks that already exceeded REF_BUDGET before the router split.
+// Do not add files here; split them instead. Listed paths are repo-relative.
+const REF_ALLOWLIST = new Set([
+  'references/cli.md',
+  'references/run-qa.md',
+  'references/upkeep.md',
+]);
+
+const root = path.join(__dirname, '..');
+const skillPath = path.join(root, 'SKILL.md');
+const text = fs.readFileSync(skillPath, 'utf8');
+const parts = text.split(/^---\s*$/m);
+if (parts.length < 3) {
+  console.error('FAIL: SKILL.md is missing YAML frontmatter.');
   process.exit(1);
 }
-console.log('OK: SKILL.md within size budget.');
+const frontmatter = parts[1];
+const body = parts.slice(2).join('---');
+const bodyBytes = Buffer.byteLength(body, 'utf8');
+const fileBytes = Buffer.byteLength(text, 'utf8');
+const words = text.trim().split(/\s+/).filter(Boolean).length;
+const lines = body.split(/\n/).length;
+const descMatch = frontmatter.match(/^description:\s*"([\s\S]*?)"\s*$/m);
+const desc = descMatch ? descMatch[1] : '';
+
+let failed = false;
+const notes = [];
+
+function fail(msg) {
+  failed = true;
+  console.error(`FAIL: ${msg}`);
+}
+
+console.log(
+  `SKILL.md: ${fileBytes} file bytes, ${bodyBytes} body bytes (budget ${BODY_BUDGET}), ${words} words, ${lines} body lines, description ${desc.length} chars`
+);
+
+if (bodyBytes > BODY_BUDGET) {
+  fail(
+    `SKILL.md body is ${bodyBytes} bytes (budget ${BODY_BUDGET}). Keep the router short; move playbook detail into references/.`
+  );
+}
+if (desc.length > DESC_BUDGET) {
+  fail(`frontmatter description is ${desc.length} characters (budget ${DESC_BUDGET}).`);
+}
+if (lines > LINE_BUDGET) {
+  fail(`SKILL.md body is ${lines} lines (budget ${LINE_BUDGET}, Agent Skills spec).`);
+}
+
+function walk(dir, rel) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const r = path.join(rel, ent.name);
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) walk(p, r);
+    else if (ent.isFile() && ent.name.endsWith('.md')) {
+      const n = fs.statSync(p).size;
+      if (n > REF_BUDGET && !REF_ALLOWLIST.has(r)) {
+        fail(`${r} is ${n} bytes (per-reference budget ${REF_BUDGET}). Split or add a focused file.`);
+      } else if (n > REF_BUDGET) {
+        notes.push(`allowlisted ${r}: ${n} bytes`);
+      }
+    }
+  }
+}
+walk(path.join(root, 'references'), 'references');
+
+for (const n of notes) console.log(`note: ${n}`);
+if (failed) process.exit(1);
+console.log('OK: SKILL.md and references within size budget.');
