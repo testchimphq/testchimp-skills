@@ -1,31 +1,21 @@
 #!/usr/bin/env bash
 # Refresh @testchimp/k6 into k6/lib (gitignored). Never vendor a copy in git.
-# Always download npm @latest so a new publish reaches users on the next
-# prepare / run. Do not pin a semver — K6_REPORTER_VERSION is ignored.
+# Pin lives here: bump K6_REPORTER_PIN when @testchimp/k6 publishes a new
+# version. Marketplace rules require a versioned CDN URL, not npm @latest.
 # Keep original filenames so handleSummary.js can import ./ingest.js.
 set -euo pipefail
+
+# Maintainers: set this to the latest published @testchimp/k6 version.
+K6_REPORTER_PIN="0.3.0"
+
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 LIB="$ROOT/lib"
 mkdir -p "$LIB"
 
-if [ -n "${K6_REPORTER_VERSION:-}" ] && [ "${K6_REPORTER_VERSION}" != "latest" ]; then
-  echo "warning: K6_REPORTER_VERSION=${K6_REPORTER_VERSION} is ignored; @testchimp/k6 always uses npm latest." >&2
+if [ -n "${K6_REPORTER_VERSION:-}" ] && [ "${K6_REPORTER_VERSION}" != "latest" ] \
+    && [ "${K6_REPORTER_VERSION}" != "${K6_REPORTER_PIN}" ]; then
+  echo "warning: K6_REPORTER_VERSION=${K6_REPORTER_VERSION} is ignored; @testchimp/k6 is pinned to ${K6_REPORTER_PIN} in k6/scripts/prepare.sh." >&2
 fi
-
-resolve_latest() {
-  if command -v npm >/dev/null 2>&1; then
-    local resolved
-    resolved="$(npm view @testchimp/k6 version 2>/dev/null || true)"
-    if [ -n "$resolved" ]; then
-      echo "$resolved"
-      return 0
-    fi
-  fi
-  # jsDelivr accepts @latest; stamp file will record "latest" if npm is offline.
-  echo "latest"
-}
-
-VERSION="$(resolve_latest)"
 
 pin_from_dir() {
   local src="$1"
@@ -46,7 +36,7 @@ pin_from_dir() {
   fi
 }
 
-fetch_latest() {
+fetch_pinned() {
   local version="$1"
   local base="https://cdn.jsdelivr.net/npm/@testchimp/k6@${version}"
   local tmp
@@ -61,7 +51,7 @@ fetch_latest() {
       cp "$tmp/downsample.js" "$LIB/downsample.js"
     else
       echo "Warning: downsample.js is not on CDN for @testchimp/k6@${version}." >&2
-      echo "Re-run k6/scripts/prepare.sh (always fetches npm latest)." >&2
+      echo "Re-run k6/scripts/prepare.sh after bumping K6_REPORTER_PIN if a newer reporter added it." >&2
     fi
     echo "$version" >"$LIB/.version"
   else
@@ -82,6 +72,6 @@ elif [ "${K6_REPORTER_SKIP_REFRESH:-}" = "1" ] \
   echo "Skipped refresh (K6_REPORTER_SKIP_REFRESH=1); using $LIB ($(cat "$LIB/.version" 2>/dev/null || echo unknown))"
   exit 0
 else
-  fetch_latest "$VERSION"
+  fetch_pinned "$K6_REPORTER_PIN"
 fi
-echo "Fetched @testchimp/k6@$(cat "$LIB/.version") (npm latest) -> $LIB"
+echo "Fetched @testchimp/k6@$(cat "$LIB/.version") -> $LIB"
