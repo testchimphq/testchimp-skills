@@ -149,7 +149,7 @@ When the prompt is `/testchimp create tests for …` with an **API operation** i
 5. Only when **no suitable scenario exists**, propose new scenario(s) — and a parent **story** only if no relevant story exists (link an existing story when one fits). Record titles, rationale, linked signal, and that the existence check found none.
 6. **Explicit user approval** (Plan → approve) before creating any new story/scenario. Do not create plan entities on a silent path.
 7. Close gaps by **updating existing tests** and/or **authoring new ones** (UI e2e that hits the API counts). Prefer extending an existing journey; a dedicated API test is not required per gap. Create **only approved missing** plan items as lifecycle **`ready`** + verification **`auto`**, then author SmartTests with scenario `annotation` links. No phantom ids; never duplicate a scenario that already covers the gap. Operation-level covering tests do **not** imply field/response-code coverage — use detail for those gaps.
-8. **Suite size soft hint:** call `get-execution-history` (`aggregate=true`) vs `global.policy.md` caps; if over or within ~10% of a non-zero cap, inform the user (not a hard blocker).
+8. **Suite size soft hint:** call `get-execution-history` (`aggregate=true`, omit `testId` / `scenarioId` / scope for project-wide) vs `global.policy.md` caps; if over or within ~10% of a non-zero cap, inform the user (not a hard blocker).
 9. **Standalone Plan** for API scopes: list the target operation(s)/fields, existence-check outcome, chosen vehicle tests (update vs new, UI vs `api/`), and Arrange/Act/Assert for each new or changed test — then upsert + approve as usual.
 
 ---

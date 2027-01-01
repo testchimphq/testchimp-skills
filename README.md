@@ -2,7 +2,7 @@
 
 TestChimp is QA posture monitoring and feedback-loop orchestration for coding agents. This repository is the **Claude Code plugin** (skill + hosted MCP) and the same skill pack other agents install from Git. Agents run pre-defined playbooks under **`references/`**; project-specific decisions live in **`plans/knowledge/policies/*.policy.md`**. Bonobi is TestChimp's QA bot (the same bot, not a separate product) and lives in the skill's bot playbooks.
 
-The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-in is OAuth and names **you**, not a project: install once and use it across every TestChimp project. Each repo records its project in a committed, secret-free **`.testchimp/project.json`**, written by **`/testchimp connect-project`**. Type **`/testchimp connect-project`** and **`/testchimp project-init`** (same as other hosts). Claude Code’s `/` menu also lists **`/testchimp:<name>`** aliases for core QA commands (`commands/*.md`). One person runs project-init once per repo. Every developer runs connect-project once per repo. Plain language such as “set up TestChimp for this repo” also starts the skill.
+The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-in is OAuth and names **you**, not a project: install once and use it across every TestChimp project. Each repo records its project in a committed, secret-free **`.testchimp/project.json`**, written by **`/testchimp connect-project`**. In a chat-only session with no repository (ChatGPT, Codex in an empty folder), pass `projectId` from **`list-projects`** on every project-scoped call and do not write that file. Type **`/testchimp connect-project`** and **`/testchimp project-init`** (same as other hosts). Claude Code’s `/` menu also lists **`/testchimp:<name>`** aliases for core QA commands (`commands/*.md`). One person runs project-init once per repo. Every developer runs connect-project once per repo. Plain language such as “set up TestChimp for this repo” also starts the skill.
 
 ## Install (any agent)
 
@@ -17,7 +17,7 @@ The plugin talks to the hosted MCP at **`https://mcp.testchimp.io/mcp`**. Sign-i
    ```
 
    If the `npx` route gets in the way, copy the install prompt from TestChimp's create-project wizard ("copy prompt to install the skill") into your agent; it does the same install and ends by running `/testchimp connect-project`.
-3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo. No project for it yet? The agent offers to create one.
+3. **Link each repo to its project:** run **`/testchimp connect-project`** in the repo. No project for it yet? The agent offers to create one. Chat-only (no repository): skip the file; pass `projectId` from **`list-projects`** and verify with **`get-eaas-config`**.
 
 **Manual link (no hosted MCP):** create the committed `.testchimp/project.json` (`{"schemaVersion": 1, "projectId": "<id>"}`), then run `npx -y @testchimp/cli@latest login`. CI and cloud agents set `TESTCHIMP_API_KEY` as a secret. See [`references/connect-project.md`](references/connect-project.md).
 
@@ -125,7 +125,7 @@ Layout matches common single-skill repos (e.g. [bunnyshell/bunnyshell-environmen
 | Google Antigravity | `agy plugin install https://github.com/testchimphq/testchimp-skills` (skill + hosted MCP). Skill-only: clone into `~/.gemini/config/skills/testchimp` |
 | Kiro | Powers panel: import this repo (Agent Plugins `plugin.json`) |
 | VS Code / GitHub Copilot | Install from the agent plugins gallery, or add the MCP server below |
-| Codex / ChatGPT | Plugin directory once listed; or load this repo as a plugin |
+| Codex / ChatGPT | Plugin directory once listed; or load this repo as a plugin. Chat-only: pass `projectId` from `list-projects`; do not write `.testchimp/project.json` |
 | MCP only (hosted) | `https://mcp.testchimp.io/mcp` (OAuth, no API key in config) |
 | MCP only (stdio) | `npx -y @testchimp/cli@latest mcp` (`assets/sample-mcp.json`) |
 
@@ -138,6 +138,8 @@ See [`llms-install.md`](llms-install.md) for copy-paste MCP config.
 ## What’s new in 3.1.3
 
 Skill **3.1.3** adds **`/testchimp setup testchimp gateway`** (`setup-testchimp-gateway`): install and pair the TestChimp Gateway, wire OpenTelemetry traces, optional RUM, and egress. Pathway coverage setup points at that command when no gateway is enrolled. Enterprise upgrade now includes `TRACE_COVERAGE`. `SKILL.md` is a router (body budget 22KB, under the 24KB Antigravity preload); playbook detail lives in `references/`. CLI floor stays **2.11.0**. MCP API stays **2.0.0**.
+
+Docs on this branch match companion backend [TestChimp/Aware#653](https://github.com/TestChimp/Aware/pull/653) and MCP [TestChimp/testchimp-mcp-client#50](https://github.com/TestChimp/testchimp-mcp-client/pull/50) (not yet merged, no skill version bump): `get-execution-history` with no `testId`, `scenarioId`, or scope returns project-wide history including recent failures; `get-requirement-coverage` reports user stories with zero scenarios as uncovered whenever `includeNonCoveredUserStories` is true; `scenarioLifecycleStatuses` valid values are `draft`, `ready`, `blocked` (plus `archived`, `suggested`, `in progress`, `done` as allowlist values) and invalid values such as `approved` return a 400; in chat-only contexts with no repository, pass `projectId` from `list-projects` and do not write `.testchimp/project.json`. `get-eaas-config` stays the connectivity check.
 
 ## What’s new in 3.1.2
 

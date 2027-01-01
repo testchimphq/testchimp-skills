@@ -34,11 +34,15 @@ tags:
 ## Notes for agents
 
 When running run-qa / create-tests / upkeep, honor coverage target, prioritization
-signals, and suite size limits above. Prefer get-execution-history (`aggregate=true`) for bloat
-checks; if over or within ~10% of a non-zero cap, inform the user (soft hint).
+signals, and suite size limits above. Prefer get-execution-history (`aggregate=true`,
+omit testId / scenarioId / scope for project-wide history including recent failures)
+for bloat checks; if over or within ~10% of a non-zero cap, inform the user (soft hint).
 For top-N requirement gaps, expand lifecycle_status into get-requirement-coverage
 --lifecycle-statuses (ready → ready; draft/Draft+ → draft,ready) plus consider_*
-flags and --limit; prefer rankedScenarios (server returns gaps only). Weighted
+flags and --limit; prefer rankedScenarios (server returns gaps only). Valid
+lifecycle values: draft, ready, blocked (also archived, suggested, in progress,
+done); invalid values such as approved return 400. Stories with no scenarios are
+uncovered whenever includeNonCoveredUserStories is true. Weighted
 coverage when scenario_priority is true: high=5, medium=3, low=1; coverage % =
 covered_points / total_points.
 0 means unlimited for max_full_suite_duration_minutes, max_test_count,
