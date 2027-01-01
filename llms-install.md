@@ -26,7 +26,7 @@ Restart the session so the plugin loads, then `/mcp` → **plugin:testchimp:test
 
 - URL: `https://mcp.testchimp.io/mcp`
 - Auth: OAuth 2.1. The client opens a browser sign-in on first use, where you sign in as yourself; no API key is stored in config. The project for each repo is picked by `/testchimp connect-project` and stored in `.testchimp/project.json`.
-- Plugin installs: the `.mcp.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, and `.codex-plugin/plugin.json` files in this repo register that same global URL. The token names the user, not a project. To work on a different project's repo, run `/testchimp connect-project` in that repo; no re-authentication is needed.
+- Plugin installs: the `.mcp.json`, `mcp.json`, `mcp_config.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, and `.codex-plugin/plugin.json` files in this repo register that same global URL. The token names the user, not a project. To work on a different project's repo, run `/testchimp connect-project` in that repo; no re-authentication is needed. Antigravity: `agy plugin install https://github.com/testchimphq/testchimp-skills`.
 
 ```json
 {
