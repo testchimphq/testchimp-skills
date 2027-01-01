@@ -23,6 +23,10 @@ Before adding a new `/testchimp ...` command, workflow playbook, or always-loade
 4. Keep `get-eaas-config` standalone. Do not merge story/scenario create and update. Do not merge the coverage setup playbooks.
 5. Run locally: `scripts/check-skill-size` and `scripts/check-latest-versions`.
 
+## `@testchimp/k6` pin
+
+The optional k6 reporter is fetched from jsDelivr at run time, so it cannot use npm `@latest`. The pin is `K6_REPORTER_PIN` in [`assets/k6/scripts/prepare.sh`](../../assets/k6/scripts/prepare.sh). Bump that value when `@testchimp/k6` publishes. Do not switch the CDN URL back to `@latest`.
+
 ## Companion CLI
 
 Skill floor `metadata.required_cli_version` must match a released `@testchimp/cli`. When adopting a consolidation that lands in an unreleased CLI PR, state that the CLI release is a prerequisite in the skill PR body.

@@ -176,7 +176,7 @@ Execute only approved checklist items:
    `scripts/suite-worklist.py`, `scripts/run-volume-staircase.sh`;
    update `profiles/volume.js` to honor `K6_VOLUME_STEPS` unless the project
    customized that file—then merge the step-duration logic) and **refresh**
-   `scripts/prepare.sh` (always npm `@testchimp/k6` latest).
+   `scripts/prepare.sh` (pinned `@testchimp/k6`; bump `K6_REPORTER_PIN` in that script).
 2. Add journey files with stable metadata and real scenario ordinals.
    Each `default` function is **one user passing through the journey**:
    sequential steps, `thinkTime()` between user-visible actions and at the

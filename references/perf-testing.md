@@ -83,12 +83,13 @@ env (`TESTCHIMP_PERF_META`) so ingest works.
 **no ingest**. Missing wrapper `--out json` + attach means ingest **without
 Executions charts**.
 
-`k6/scripts/prepare.sh` (also invoked by every `run-journey.sh`) always
-downloads **npm `latest`** `@testchimp/k6` into gitignored `k6/lib/` — a new
-publish reaches users on the next prepare/run. Do **not** pin
-`K6_REPORTER_VERSION`. `K6_REPORTER_LOCAL_DIR` dogfoods an unpublished
-checkout; `K6_REPORTER_SKIP_REFRESH=1` reuses an already-downloaded lib
-offline. Do **not** vendor the reporter into the app repo.
+`k6/scripts/prepare.sh` (also invoked by every `run-journey.sh`) downloads
+the pinned `@testchimp/k6` (currently **0.3.0**) into gitignored `k6/lib/`.
+The pin lives in that script as `K6_REPORTER_PIN`; bump it when the reporter
+publishes. Do not switch the CDN URL to `@latest`. `K6_REPORTER_VERSION` is
+ignored. `K6_REPORTER_LOCAL_DIR` dogfoods an unpublished checkout;
+`K6_REPORTER_SKIP_REFRESH=1` reuses an already-downloaded lib offline. Do
+**not** vendor the reporter into the app repo.
 
 ### Timeseries (Executions charts)
 

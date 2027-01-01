@@ -475,7 +475,7 @@ The hosted MCP server at https://mcp.testchimp.io/mcp uses OAuth. You pick the T
 
 Local Playwright runs authenticate with your `testchimp login`; no key is written into the repository.
 
-Data is hosted in the US. The SOC 2 Type 2 audit is in progress.
+Data is hosted in the US. TestChimp is SOC 2 Type II compliant (audit completed 30 Oct 2026).
 
 - **Privacy policy:** https://testchimp.io/privacy-policy
 - **Terms:** https://testchimp.io/terms-conditions
